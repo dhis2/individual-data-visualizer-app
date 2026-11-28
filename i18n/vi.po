@@ -1,17 +1,17 @@
 # Translators:
 # Andres Miguel Rubio, 2026
+# Philip Larsen Donnelly, 2026
+# Thuy Nguyen <thuynguyen@hispvietnam.org>, 2026
 # Mai Nguyen <thanhmai.jica@gmail.com>, 2026
 # Viktor Varland <viktor@dhis2.org>, 2026
-# Philip Larsen Donnelly, 2026
 # Em Le <em.hispvietnam@gmail.com>, 2026
-# Thuy Nguyen <thuynguyen@hispvietnam.org>, 2026
 # 
 msgid ""
 msgstr ""
 "Project-Id-Version: i18next-conv\n"
-"POT-Creation-Date: 2026-11-19T14:34:40.520Z\n"
+"POT-Creation-Date: 2026-11-27T09:26:35.196Z\n"
 "PO-Revision-Date: 2026-07-23 07:34+0000\n"
-"Last-Translator: Thuy Nguyen <thuynguyen@hispvietnam.org>, 2026\n"
+"Last-Translator: Em Le <em.hispvietnam@gmail.com>, 2026\n"
 "Language-Team: Vietnamese (https://app.transifex.com/hisp-uio/teams/100509/vi/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
@@ -26,21 +26,21 @@ msgid "This app could not retrieve required data."
 msgstr "Ứng dụng này không thể truy xuất dữ liệu cần thiết."
 
 msgid ""
-"Some dimensions were not added because they cannot be used in a "
-"{{visTypeName}}: {{list}}."
+"Some dimensions were not added because they cannot be used in a {{- "
+"visTypeName}}: {{- list}}."
 msgstr ""
 
 msgid ""
 "Some dimensions were not added because they cannot be combined with {{- "
-"layoutTetName}} dimensions: {{list}}."
+"layoutTetName}} dimensions: {{- list}}."
 msgstr ""
 
 msgid "This app needs a newer version of DHIS2"
 msgstr ""
 
 msgid ""
-"This server is running version {{currentVersion}}. Individual Data "
-"Visualizer needs {{requiredVersion}} or later."
+"This server is running version {{- currentVersion}}. Individual Data "
+"Visualizer needs {{- requiredVersion}} or later."
 msgstr ""
 
 msgid "Changes not applied"
@@ -76,7 +76,7 @@ msgstr "Sự kiện được lặp lại"
 msgid "and"
 msgstr "và"
 
-msgid "{{valueType}} type dimensions cannot be filtered."
+msgid "{{- valueType}} type dimensions cannot be filtered."
 msgstr ""
 
 msgid "This dimension cannot be filtered."
@@ -91,8 +91,9 @@ msgstr ""
 msgid "Add filter"
 msgstr "Thêm bộ lọc"
 
-msgid "{{- legends}} and {{- remainingCount}} more"
-msgstr ""
+msgid "{{- count}} more"
+msgid_plural "{{- count}} more"
+msgstr[0] ""
 
 msgid "Grouping"
 msgstr ""
@@ -314,6 +315,9 @@ msgstr ""
 msgid "Not valid with event programs"
 msgstr ""
 
+msgid "Not valid with first or last value aggregation"
+msgstr ""
+
 msgid "Not valid with Completed on"
 msgstr ""
 
@@ -333,6 +337,9 @@ msgid "Add at least one dimension to columns or rows"
 msgstr ""
 
 msgid "Add at least one dimension to columns"
+msgstr ""
+
+msgid "Select at least one item for every period and org unit dimension"
 msgstr ""
 
 msgid "Select at least one period"
@@ -381,12 +388,33 @@ msgid "Convert to {{- visType}}"
 msgstr ""
 
 msgid ""
-"{{- names}} will be removed because program indicators are not supported in "
-"pivot tables. Are you sure?"
+"{{- names}} will be removed from the layout because program indicators are "
+"not supported in pivot tables."
 msgstr ""
+
+msgid ""
+"{{- names}} will be removed from the layout because it is not supported in "
+"pivot tables."
+msgid_plural ""
+"{{- names}} will be removed from the layout because it is not supported in "
+"pivot tables."
+msgstr[0] ""
+
+msgid ""
+"{{- names}} has no items. In a pivot table every org unit and period "
+"dimension needs at least one item, so the default selection will be used: "
+"{{- defaults}}."
+msgid_plural ""
+"{{- names}} has no items. In a pivot table every org unit and period "
+"dimension needs at least one item, so the default selection will be used: "
+"{{- defaults}}."
+msgstr[0] ""
 
 msgid "Cancel"
 msgstr "Hủy"
+
+msgid "Use defaults and convert"
+msgstr ""
 
 msgid "Convert"
 msgstr ""
@@ -449,6 +477,9 @@ msgid "{{- formattedCount}} event"
 msgid_plural "{{- formattedCount}} event"
 msgstr[0] ""
 
+msgid "{{- formattedCount}} {{- pluralLabel}}"
+msgstr ""
+
 msgid "most recent"
 msgstr "mới nhất"
 
@@ -459,6 +490,9 @@ msgid "oldest {{- repeatEventIndex}}"
 msgstr ""
 
 msgid "most recent {{- repeatEventIndex}}"
+msgstr ""
+
+msgid "{{- label}} ({{- repetition}})"
 msgstr ""
 
 msgid "Column sub-totals"
@@ -635,8 +669,24 @@ msgstr ""
 msgid "Show without filters"
 msgstr "Hiển thị không có bộ lọc"
 
-msgid "Page {{page}} not found, returned to page {{shownPage}}"
+msgid "Page {{- page}} not found, returned to page {{- shownPage}}"
 msgstr ""
+
+msgid "Discard unsaved changes?"
+msgstr "Hủy bỏ các thay đổi?"
+
+msgid ""
+"Are you sure you want to leave this visualization? Any unsaved changes will "
+"be lost."
+msgstr ""
+"Bạn có muốn thoát khỏi ứng dụng trực quan hóa dữ liệu? Những thay đổi không "
+"được lưu sẽ bị mất."
+
+msgid "No, cancel"
+msgstr "Không, hủy bỏ"
+
+msgid "Yes, leave"
+msgstr "Có, thoát ra"
 
 msgid "Create a {{- visType}} before updating"
 msgstr ""
@@ -999,15 +1049,15 @@ msgstr "Không trả lời"
 msgid "No value"
 msgstr "Không có giá trị"
 
+msgid "{{- label}}: {{- value}}"
+msgstr ""
+
 msgid ""
 "{{- dataSourceTetName}} dimensions cannot be combined with {{- "
 "layoutTetName}} dimensions already in the layout."
 msgstr ""
 
-msgid "Cannot be used in a {{visType}}."
-msgstr ""
-
-msgid "Created on"
+msgid "Cannot be used in a {{- visType}}."
 msgstr ""
 
 msgid "Last updated on"
@@ -1015,6 +1065,9 @@ msgstr "Cập nhật lần cuối vào lúc"
 
 msgid "Last updated by"
 msgstr "Cập nhật lần cuối bởi"
+
+msgid "Created on"
+msgstr ""
 
 msgid "Created by"
 msgstr "Được tạo bởi"
@@ -1055,15 +1108,7 @@ msgstr "Các cấp độ"
 msgid "Groups"
 msgstr "Nhóm"
 
-msgid "Enrollment date"
-msgstr "Ngày đăng ký vào chương trình"
-
-msgid "Restricted access"
-msgstr "Giới hạn truy cập"
-
-msgid ""
-"You don't have access to the data in this visualization. Contact a system "
-"administrator."
+msgid "{{- programName}}, {{- stageName}}"
 msgstr ""
 
 msgid "Visualization not found"
@@ -1075,6 +1120,14 @@ msgid ""
 msgstr ""
 "Không thể tìm thấy hình ảnh trực quan mà bạn đang cố gắng xem, ID có thể "
 "không chính xác hoặc có thể đã bị xóa."
+
+msgid "Restricted access"
+msgstr "Giới hạn truy cập"
+
+msgid ""
+"You don't have access to the data in this visualization. Contact a system "
+"administrator."
+msgstr ""
 
 msgid ""
 "Your account cannot access any items in one or more dimensions. Contact a "
@@ -1171,6 +1224,17 @@ msgstr "Không có dữ liệu"
 msgid ""
 "The selected dimensions didn't return any data. There may be no data, or you"
 " may not have access to it."
+msgstr ""
+
+msgid "Logged out"
+msgstr ""
+
+msgid "Your session has ended. Log in again in another tab, then retry."
+msgstr ""
+
+msgid ""
+"Your account doesn't have permission to do this. Contact a system "
+"administrator."
 msgstr ""
 
 msgid "Analytics request error"
