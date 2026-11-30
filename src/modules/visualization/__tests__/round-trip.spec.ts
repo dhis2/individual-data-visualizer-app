@@ -18,18 +18,23 @@ import eventPivotTable from '@modules/visualization/__fixtures__/round-trip/save
 import trackedEntityLineListOneProgram from '@modules/visualization/__fixtures__/round-trip/saved/tracked-entity-line-list-one-program.json'
 import trackedEntityLineListTrackedEntityType from '@modules/visualization/__fixtures__/round-trip/saved/tracked-entity-line-list-tracked-entity-type.json'
 import trackedEntityLineListTwoPrograms from '@modules/visualization/__fixtures__/round-trip/saved/tracked-entity-line-list-two-programs.json'
+import persistedProperties from '@modules/visualization/__fixtures__/round-trip/schema/event-visualization-persisted-properties.json'
 import {
     buildCurrentVisFromVisUiConfig,
     toCurrentVis,
 } from '@modules/visualization/current-vis'
 import { normalizeApiSavedVisualization } from '@modules/visualization/normalize-legacy'
-import { getSaveableVisualization } from '@modules/visualization/save'
+import {
+    getSaveableVisualization,
+    getSavePayload,
+} from '@modules/visualization/save'
 import { areVisualizationsEquivalent } from '@modules/visualization/state'
 import { getVisualizationUiConfig } from '@modules/visualization/ui-config'
 import type { VisUiConfigState } from '@store/vis-ui-config-slice'
 import type { ApiSavedVisualization, Layout, SavedVisualization } from '@types'
 import { describe, expect, it } from 'vitest'
 import { sidebarIds } from './round-trip-test-utils'
+import { AXES, getSaveDiff, PROPERTY_RULES } from './save-diff'
 
 /* Loading a saved visualization and applying the ui config derived from it
  * must give back an equivalent visualization, and deriving the ui config
@@ -388,6 +393,117 @@ describe.each([...savedCases, ...legacyCases])(
                 expectedLayout
             )
         })
+    }
+)
+
+it('has a save rule for every property the server persists', () => {
+    expect(Object.keys(PROPERTY_RULES).sort()).toEqual(
+        persistedProperties.map(({ key }) => key).sort()
+    )
+})
+
+/* Save sends the visualization rebuilt by Update, or the loaded one as it is
+ * when nothing but a column-header sort changed. */
+const getSavePayloads = (fixture: unknown) => {
+    const savedVis = normalizeApiSavedVisualization(
+        fixture as ApiSavedVisualization
+    )
+    const { currentVisFromApiVis, currentVisFromVisUiConfig } =
+        roundTrip(fixture)
+    const nameAndDescription = {
+        name: savedVis.name,
+        description: savedVis.description,
+    }
+
+    return {
+        afterUpdate: getSavePayload(
+            currentVisFromVisUiConfig as SavedVisualization,
+            nameAndDescription
+        ),
+        asLoaded: getSavePayload(
+            currentVisFromApiVis as SavedVisualization,
+            nameAndDescription
+        ),
+    }
+}
+
+describe.each(savedCases)('saving $name', ({ fixture }) => {
+    it('sends back every property it loaded, after Update', () => {
+        expect(
+            getSaveDiff(fixture, getSavePayloads(fixture).afterUpdate)
+        ).toEqual([])
+    })
+
+    it('sends back every property it loaded, as loaded', () => {
+        expect(getSaveDiff(fixture, getSavePayloads(fixture).asLoaded)).toEqual(
+            []
+        )
+    })
+})
+
+/* A legacy visualization is saved as a copy in the current format. Its layout
+ * is upgraded (see the layout tests above), the title and subtitle are hidden
+ * when it had none, and the properties the app doesn't handle are not sent. */
+const UPGRADED_TITLES = [
+    { property: 'hideSubtitle', loaded: false, sent: true },
+    { property: 'hideTitle', loaded: false, sent: true },
+]
+
+const notHandled = (property: string, loaded: unknown) => ({
+    property,
+    loaded,
+    sent: undefined,
+    finding: 'not handled by the app',
+})
+
+const legacySaveCases = [
+    {
+        fixture: legacyEventLineList,
+        expectedDiff: [notHandled('dataType', 'EVENTS'), ...UPGRADED_TITLES],
+    },
+    {
+        fixture: legacyEnrollmentPivotTable,
+        expectedDiff: [
+            notHandled('dataType', 'AGGREGATED_VALUES'),
+            ...UPGRADED_TITLES,
+        ],
+    },
+    {
+        fixture: legacyEventPivotTableAttribute,
+        expectedDiff: [
+            notHandled('dataType', 'AGGREGATED_VALUES'),
+            {
+                property: 'eventStatus',
+                loaded: 'ACTIVE',
+                sent: undefined,
+                finding: 'S2',
+            },
+            ...UPGRADED_TITLES,
+        ],
+    },
+    {
+        fixture: legacyEventPivotTableCustomValue,
+        expectedDiff: [
+            notHandled('dataType', 'AGGREGATED_VALUES'),
+            ...UPGRADED_TITLES,
+            {
+                property: 'value',
+                loaded: { id: 'UXz7xuGCEhU', programStage: undefined },
+                sent: { id: 'UXz7xuGCEhU', programStage: BIRTH },
+            },
+        ],
+    },
+]
+
+it.each(legacySaveCases)(
+    'saves $fixture.name as a copy in the current format',
+    ({ fixture, expectedDiff }) => {
+        const diff = getSaveDiff(
+            fixture,
+            getSavePayloads(fixture).afterUpdate
+        ).filter(({ property }) => !AXES.includes(property))
+
+        expect(diff).toEqual(expectedDiff)
     }
 )
 

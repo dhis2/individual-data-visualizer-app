@@ -1,0 +1,374 @@
+[
+    {
+        "key": "aggregationType",
+        "propertyType": "CONSTANT"
+    },
+    {
+        "key": "attributeDimensions",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "attributeValueDimension",
+        "propertyType": "REFERENCE"
+    },
+    {
+        "key": "attributeValues",
+        "propertyType": "COMPLEX"
+    },
+    {
+        "key": "baseLineLabel",
+        "propertyType": "TEXT"
+    },
+    {
+        "key": "baseLineValue",
+        "propertyType": "NUMBER"
+    },
+    {
+        "key": "categoryDimensions",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "categoryOptionGroupSetDimensions",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "code",
+        "propertyType": "IDENTIFIER"
+    },
+    {
+        "key": "colSubTotals",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "colTotals",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "collapseDataDimensions",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "columnDimensions",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "completedOnly",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "created",
+        "propertyType": "DATE"
+    },
+    {
+        "key": "createdBy",
+        "propertyType": "REFERENCE"
+    },
+    {
+        "key": "cumulativeValues",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "dataElementDimensions",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "dataElementValueDimension",
+        "propertyType": "REFERENCE"
+    },
+    {
+        "key": "dataType",
+        "propertyType": "CONSTANT"
+    },
+    {
+        "key": "description",
+        "propertyType": "TEXT"
+    },
+    {
+        "key": "digitGroupSeparator",
+        "propertyType": "CONSTANT"
+    },
+    {
+        "key": "displayDensity",
+        "propertyType": "CONSTANT"
+    },
+    {
+        "key": "domainAxisLabel",
+        "propertyType": "TEXT"
+    },
+    {
+        "key": "endDate",
+        "propertyType": "DATE"
+    },
+    {
+        "key": "eventStatus",
+        "propertyType": "CONSTANT"
+    },
+    {
+        "key": "favorites",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "filterDimensions",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "fixColumnHeaders",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "fixRowHeaders",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "fontSize",
+        "propertyType": "CONSTANT"
+    },
+    {
+        "key": "hideEmptyColumns",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "hideEmptyRowItems",
+        "propertyType": "CONSTANT"
+    },
+    {
+        "key": "hideEmptyRows",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "hideLegend",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "hideNaData",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "hideSubtitle",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "hideTitle",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "id",
+        "propertyType": "IDENTIFIER"
+    },
+    {
+        "key": "interpretations",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "itemOrganisationUnitGroups",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "lastUpdated",
+        "propertyType": "DATE"
+    },
+    {
+        "key": "lastUpdatedBy",
+        "propertyType": "REFERENCE"
+    },
+    {
+        "key": "legacy",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "legend",
+        "propertyType": "COMPLEX"
+    },
+    {
+        "key": "name",
+        "propertyType": "TEXT"
+    },
+    {
+        "key": "noSpaceBetweenColumns",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "orgUnitField",
+        "propertyType": "TEXT"
+    },
+    {
+        "key": "organisationUnitGroupSetDimensions",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "organisationUnitLevels",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "organisationUnits",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "outputType",
+        "propertyType": "CONSTANT"
+    },
+    {
+        "key": "percentStackedValues",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "periods",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "program",
+        "propertyType": "REFERENCE"
+    },
+    {
+        "key": "programIndicatorDimensions",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "programStage",
+        "propertyType": "REFERENCE"
+    },
+    {
+        "key": "programStageValueDimension",
+        "propertyType": "REFERENCE"
+    },
+    {
+        "key": "programStatus",
+        "propertyType": "CONSTANT"
+    },
+    {
+        "key": "rangeAxisDecimals",
+        "propertyType": "INTEGER"
+    },
+    {
+        "key": "rangeAxisLabel",
+        "propertyType": "TEXT"
+    },
+    {
+        "key": "rangeAxisMaxValue",
+        "propertyType": "NUMBER"
+    },
+    {
+        "key": "rangeAxisMinValue",
+        "propertyType": "NUMBER"
+    },
+    {
+        "key": "rangeAxisSteps",
+        "propertyType": "INTEGER"
+    },
+    {
+        "key": "rawPeriods",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "regressionType",
+        "propertyType": "CONSTANT"
+    },
+    {
+        "key": "repetitions",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "rowDimensions",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "rowSubTotals",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "rowTotals",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "sharing",
+        "propertyType": "COMPLEX"
+    },
+    {
+        "key": "showData",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "showDimensionLabels",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "showHierarchy",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "simpleDimensions",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "skipRounding",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "sortOrder",
+        "propertyType": "INTEGER"
+    },
+    {
+        "key": "sorting",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "startDate",
+        "propertyType": "DATE"
+    },
+    {
+        "key": "subscribers",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "subtitle",
+        "propertyType": "TEXT"
+    },
+    {
+        "key": "targetLineLabel",
+        "propertyType": "TEXT"
+    },
+    {
+        "key": "targetLineValue",
+        "propertyType": "NUMBER"
+    },
+    {
+        "key": "timeField",
+        "propertyType": "TEXT"
+    },
+    {
+        "key": "title",
+        "propertyType": "TEXT"
+    },
+    {
+        "key": "topLimit",
+        "propertyType": "INTEGER"
+    },
+    {
+        "key": "trackedEntityType",
+        "propertyType": "REFERENCE"
+    },
+    {
+        "key": "translations",
+        "propertyType": "COLLECTION"
+    },
+    {
+        "key": "type",
+        "propertyType": "CONSTANT"
+    },
+    {
+        "key": "userOrgUnitType",
+        "propertyType": "CONSTANT"
+    },
+    {
+        "key": "userOrganisationUnit",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "userOrganisationUnitChildren",
+        "propertyType": "BOOLEAN"
+    },
+    {
+        "key": "userOrganisationUnitGrandChildren",
+        "propertyType": "BOOLEAN"
+    }
+]
