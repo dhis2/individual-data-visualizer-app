@@ -1,7 +1,6 @@
 import { api } from '@api/api'
 import type { BaseQueryApiWithExtraArg } from '@api/custom-base-query'
 import { parseEngineError } from '@api/parse-engine-error'
-import { preparePayloadForSave } from '@dhis2/analytics'
 import { parseCondition } from '@modules/conditions'
 import {
     dimensionFields,
@@ -12,7 +11,7 @@ import {
     programStageFields,
 } from '@modules/query'
 import { normalizeApiSavedVisualization } from '@modules/visualization/normalize-legacy'
-import { getSaveableVisualization } from '@modules/visualization/save'
+import { getSavePayload } from '@modules/visualization/save'
 import type {
     ApiSavedVisualization,
     CurrentUser,
@@ -311,9 +310,7 @@ export const eventVisualizationsApi = api.injectEndpoints({
                         id: visualization.id,
                         data: {
                             // prepare the visualization payload with the new name/description
-                            ...preparePayloadForSave({
-                                visualization:
-                                    getSaveableVisualization(visualization),
+                            ...getSavePayload(visualization, {
                                 name: args.name,
                                 description: args.description,
                             }),

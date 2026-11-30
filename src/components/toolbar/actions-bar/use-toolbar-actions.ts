@@ -1,9 +1,5 @@
 import { eventVisualizationsApi } from '@api/event-visualizations-api'
 import type { EngineError } from '@api/parse-engine-error'
-import {
-    preparePayloadForSave,
-    preparePayloadForSaveAs,
-} from '@dhis2/analytics'
 import { useAlert } from '@dhis2/app-runtime'
 import i18n from '@dhis2/d2-i18n'
 import { useAppDispatch, useAppSelector } from '@hooks'
@@ -15,7 +11,7 @@ import {
     isVisualizationEmpty,
     isVisualizationPersistable,
 } from '@modules/visualization/guards'
-import { getSaveableVisualization } from '@modules/visualization/save'
+import { getSaveAsPayload, getSavePayload } from '@modules/visualization/save'
 import { getVisualizationState } from '@modules/visualization/state'
 import { getCurrentVis } from '@store/current-vis-slice'
 import { setNavigationState } from '@store/navigation-slice'
@@ -202,12 +198,9 @@ export const useToolbarActions = () => {
 
         const { data, error } = await dispatch(
             eventVisualizationsApi.endpoints.updateVisualization.initiate(
-                preparePayloadForSave({
-                    visualization: getSaveableVisualization(
-                        currentVis as SavedVisualization
-                    ),
-                    // name/description are stripped from currentVis, so read
-                    // them from savedVis
+                // name/description are stripped from currentVis, so read
+                // them from savedVis
+                getSavePayload(currentVis as SavedVisualization, {
                     name: savedVis.name,
                     description: savedVis.description,
                 })
@@ -235,16 +228,7 @@ export const useToolbarActions = () => {
         ) => {
             const { data, error } = await dispatch(
                 eventVisualizationsApi.endpoints.createVisualization.initiate(
-                    preparePayloadForSaveAs({
-                        visualization: {
-                            ...getSaveableVisualization(
-                                visualization as SavedVisualization
-                            ),
-                            // XXX: this ideally should be done in preparePayloadForSaveAs
-                            subscribers: [],
-                        },
-                        ...nameAndDescription,
-                    })
+                    getSaveAsPayload(visualization, nameAndDescription)
                 )
             )
 

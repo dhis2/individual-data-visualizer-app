@@ -1,5 +1,11 @@
+import {
+    preparePayloadForSave,
+    preparePayloadForSaveAs,
+} from '@dhis2/analytics'
 import { removeNonPersistedDimensionProperties } from '@modules/dimension/translation'
-import type { SavedVisualization } from '@types'
+import type { CurrentVisualization, SavedVisualization } from '@types'
+
+type NameAndDescription = { name?: string; description?: string }
 
 export const getSaveableVisualization = (
     vis: SavedVisualization
@@ -14,3 +20,26 @@ export const getSaveableVisualization = (
     delete result.legacy
     return result as SavedVisualization
 }
+
+export const getSavePayload = (
+    visualization: SavedVisualization,
+    { name, description }: NameAndDescription
+): SavedVisualization =>
+    preparePayloadForSave({
+        visualization: getSaveableVisualization(visualization),
+        name,
+        description,
+    })
+
+export const getSaveAsPayload = (
+    visualization: CurrentVisualization,
+    nameAndDescription: NameAndDescription
+) =>
+    preparePayloadForSaveAs({
+        visualization: {
+            ...getSaveableVisualization(visualization as SavedVisualization),
+            // A copy starts with no subscribers
+            subscribers: [],
+        },
+        ...nameAndDescription,
+    })
