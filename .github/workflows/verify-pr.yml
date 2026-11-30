@@ -1,6 +1,11 @@
 name: 'verify pr'
 
 on:
+    # Of the labels, only `e2e record` changes the run (see SHOULD_RECORD). Any
+    # other label, such as the `released` label semantic-release puts on every
+    # merged PR it releases, starts a run that skips all jobs: the `if` on the
+    # jobs that start the run, and on e2e-success, which would otherwise fail
+    # on the skipped e2e job.
     pull_request:
         types: ['opened', 'labeled', 'reopened', 'synchronize']
 
@@ -15,8 +20,10 @@ env:
     API_VERSION: '44'
     SHOULD_RECORD: ${{ contains(github.event.pull_request.labels.*.name, 'e2e record') }}
 
+# A run for an ignored label gets a group of its own, so it doesn't cancel a
+# run that is verifying the PR
 concurrency:
-    group: ${{ github.workflow}}-${{ github.ref }}
+    group: ${{ github.workflow}}-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'e2e record' && format('-{0}', github.run_id) || '' }}
     cancel-in-progress: true
 
 defaults:
@@ -25,6 +32,7 @@ defaults:
 
 jobs:
     verify-and-build:
+        if: ${{ github.event.action != 'labeled' || github.event.label.name == 'e2e record' }}
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v7
@@ -71,6 +79,7 @@ jobs:
 
     setup-matrix:
         # if: ${{ contains(github.event.pull_request.labels.*.name, 'e2e') }}
+        if: ${{ github.event.action != 'labeled' || github.event.label.name == 'e2e record' }}
         runs-on: ubuntu-latest
         outputs:
             matrix: ${{ steps.set-matrix.outputs.specs }}
@@ -125,7 +134,7 @@ jobs:
 
     e2e-success:
         needs: e2e
-        if: ${{ success() || failure() }}
+        if: ${{ (success() || failure()) && (github.event.action != 'labeled' || github.event.label.name == 'e2e record') }}
         runs-on: ubuntu-latest
         steps:
             - run: if [ "$result" != 'success' ]; then exit 1; fi;
