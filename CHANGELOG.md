@@ -1,3 +1,9 @@
+## [0.1.1](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.0...v0.1.1) (2026-11-30)
+
+### Bug Fixes
+
+* **translations:** sync translations from transifex (master) ([#513](https://github.com/dhis2/individual-data-visualizer-app/issues/513)) ([4275879](https://github.com/dhis2/individual-data-visualizer-app/commit/4275879100fd1407a097d1e86ceb37dbabad7530))
+
 # [0.1.0](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.0.10...v0.1.0) (2026-11-30)
 
 ### Features
