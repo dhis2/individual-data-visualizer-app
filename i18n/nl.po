@@ -4,15 +4,15 @@
 # Yury Rogachev <yury@dhis2.org>, 2026
 # Cherise Beek <cherise.beek@gmail.com>, 2026
 # Charel van den Elsen <zobeadzorg@gmail.com>, 2026
-# Rica, 2026
 # Transifex Bot <>, 2026
+# Rica, 2026
 # 
 msgid ""
 msgstr ""
 "Project-Id-Version: i18next-conv\n"
-"POT-Creation-Date: 2026-11-19T14:34:40.520Z\n"
+"POT-Creation-Date: 2026-11-27T09:26:35.196Z\n"
 "PO-Revision-Date: 2026-07-23 07:34+0000\n"
-"Last-Translator: Transifex Bot <>, 2026\n"
+"Last-Translator: Rica, 2026\n"
 "Language-Team: Dutch (https://app.transifex.com/hisp-uio/teams/100509/nl/)\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
@@ -27,21 +27,21 @@ msgid "This app could not retrieve required data."
 msgstr ""
 
 msgid ""
-"Some dimensions were not added because they cannot be used in a "
-"{{visTypeName}}: {{list}}."
+"Some dimensions were not added because they cannot be used in a {{- "
+"visTypeName}}: {{- list}}."
 msgstr ""
 
 msgid ""
 "Some dimensions were not added because they cannot be combined with {{- "
-"layoutTetName}} dimensions: {{list}}."
+"layoutTetName}} dimensions: {{- list}}."
 msgstr ""
 
 msgid "This app needs a newer version of DHIS2"
 msgstr ""
 
 msgid ""
-"This server is running version {{currentVersion}}. Individual Data "
-"Visualizer needs {{requiredVersion}} or later."
+"This server is running version {{- currentVersion}}. Individual Data "
+"Visualizer needs {{- requiredVersion}} or later."
 msgstr ""
 
 msgid "Changes not applied"
@@ -77,7 +77,7 @@ msgstr "Herhaalde gebeurtenissen"
 msgid "and"
 msgstr "En"
 
-msgid "{{valueType}} type dimensions cannot be filtered."
+msgid "{{- valueType}} type dimensions cannot be filtered."
 msgstr ""
 
 msgid "This dimension cannot be filtered."
@@ -92,8 +92,10 @@ msgstr ""
 msgid "Add filter"
 msgstr "Voeg filter toe"
 
-msgid "{{- legends}} and {{- remainingCount}} more"
-msgstr ""
+msgid "{{- count}} more"
+msgid_plural "{{- count}} more"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Grouping"
 msgstr ""
@@ -317,6 +319,9 @@ msgstr ""
 msgid "Not valid with event programs"
 msgstr ""
 
+msgid "Not valid with first or last value aggregation"
+msgstr ""
+
 msgid "Not valid with Completed on"
 msgstr ""
 
@@ -336,6 +341,9 @@ msgid "Add at least one dimension to columns or rows"
 msgstr ""
 
 msgid "Add at least one dimension to columns"
+msgstr ""
+
+msgid "Select at least one item for every period and org unit dimension"
 msgstr ""
 
 msgid "Select at least one period"
@@ -384,12 +392,35 @@ msgid "Convert to {{- visType}}"
 msgstr ""
 
 msgid ""
-"{{- names}} will be removed because program indicators are not supported in "
-"pivot tables. Are you sure?"
+"{{- names}} will be removed from the layout because program indicators are "
+"not supported in pivot tables."
 msgstr ""
+
+msgid ""
+"{{- names}} will be removed from the layout because it is not supported in "
+"pivot tables."
+msgid_plural ""
+"{{- names}} will be removed from the layout because it is not supported in "
+"pivot tables."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"{{- names}} has no items. In a pivot table every org unit and period "
+"dimension needs at least one item, so the default selection will be used: "
+"{{- defaults}}."
+msgid_plural ""
+"{{- names}} has no items. In a pivot table every org unit and period "
+"dimension needs at least one item, so the default selection will be used: "
+"{{- defaults}}."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Cancel"
 msgstr "Annuleren"
+
+msgid "Use defaults and convert"
+msgstr ""
 
 msgid "Convert"
 msgstr ""
@@ -453,6 +484,9 @@ msgid_plural "{{- formattedCount}} event"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "{{- formattedCount}} {{- pluralLabel}}"
+msgstr ""
+
 msgid "most recent"
 msgstr "meest recente"
 
@@ -463,6 +497,9 @@ msgid "oldest {{- repeatEventIndex}}"
 msgstr ""
 
 msgid "most recent {{- repeatEventIndex}}"
+msgstr ""
+
+msgid "{{- label}} ({{- repetition}})"
 msgstr ""
 
 msgid "Column sub-totals"
@@ -639,8 +676,24 @@ msgstr ""
 msgid "Show without filters"
 msgstr "Toon zonder filters"
 
-msgid "Page {{page}} not found, returned to page {{shownPage}}"
+msgid "Page {{- page}} not found, returned to page {{- shownPage}}"
 msgstr ""
+
+msgid "Discard unsaved changes?"
+msgstr "Niet opgeslaagde veranderingen verwerpen?"
+
+msgid ""
+"Are you sure you want to leave this visualization? Any unsaved changes will "
+"be lost."
+msgstr ""
+"Bent u zeker dat u deze visualisatie wil verlaten? Niet opgeslagen "
+"veranderingen worden verworpen."
+
+msgid "No, cancel"
+msgstr "Nee, annuleer"
+
+msgid "Yes, leave"
+msgstr "Ja, verlaat"
 
 msgid "Create a {{- visType}} before updating"
 msgstr ""
@@ -1004,15 +1057,15 @@ msgstr "Niet geantwoord"
 msgid "No value"
 msgstr "Geen waarde"
 
+msgid "{{- label}}: {{- value}}"
+msgstr ""
+
 msgid ""
 "{{- dataSourceTetName}} dimensions cannot be combined with {{- "
 "layoutTetName}} dimensions already in the layout."
 msgstr ""
 
-msgid "Cannot be used in a {{visType}}."
-msgstr ""
-
-msgid "Created on"
+msgid "Cannot be used in a {{- visType}}."
 msgstr ""
 
 msgid "Last updated on"
@@ -1020,6 +1073,9 @@ msgstr "Laatst geupdate op"
 
 msgid "Last updated by"
 msgstr "Laatst bijgewerkt door"
+
+msgid "Created on"
+msgstr ""
 
 msgid "Created by"
 msgstr "Gecreëerd door"
@@ -1060,15 +1116,7 @@ msgstr "Niveaus"
 msgid "Groups"
 msgstr "Groepen"
 
-msgid "Enrollment date"
-msgstr "Inschrijvingsdatum"
-
-msgid "Restricted access"
-msgstr ""
-
-msgid ""
-"You don't have access to the data in this visualization. Contact a system "
-"administrator."
+msgid "{{- programName}}, {{- stageName}}"
 msgstr ""
 
 msgid "Visualization not found"
@@ -1080,6 +1128,14 @@ msgid ""
 msgstr ""
 "De visualisatie die u probeert te bekijken, kan niet worden gevonden, de ID "
 "is mogelijk onjuist of is mogelijk verwijderd."
+
+msgid "Restricted access"
+msgstr ""
+
+msgid ""
+"You don't have access to the data in this visualization. Contact a system "
+"administrator."
+msgstr ""
 
 msgid ""
 "Your account cannot access any items in one or more dimensions. Contact a "
@@ -1176,6 +1232,17 @@ msgstr "Geen gegevens beschikbaar"
 msgid ""
 "The selected dimensions didn't return any data. There may be no data, or you"
 " may not have access to it."
+msgstr ""
+
+msgid "Logged out"
+msgstr ""
+
+msgid "Your session has ended. Log in again in another tab, then retry."
+msgstr ""
+
+msgid ""
+"Your account doesn't have permission to do this. Contact a system "
+"administrator."
 msgstr ""
 
 msgid "Analytics request error"
