@@ -7,8 +7,8 @@ import classes from './styles/server-version-gate.module.css'
 type ServerVersion = NonNullable<ReturnType<typeof useConfig>['serverVersion']>
 
 /* The app is bundled with DHIS2 2.43.3 and depends on backend fixes from that
- * release. The App Hub only checks major versions, so it can be installed on
- * 2.43.0-2.43.2 too. */
+ * release. Nothing stops installing it on 2.43.0-2.43.2: d2.config.js declares
+ * 2.43 as the minimum, and DHIS2 core checks no minimum at all. */
 const MIN_MINOR = 43
 const MIN_PATCH = 3
 
