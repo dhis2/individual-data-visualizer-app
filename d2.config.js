@@ -1,6 +1,8 @@
 /** @type {import('@dhis2/cli-app-scripts').D2Config} */
 const config = {
     type: 'app',
+    // Bundled with DHIS2 core, which serves it from /dhis-web-<name>
+    coreApp: true,
     name: 'individual-data-visualizer',
     // id: TBD, needed to publish to the App Hub (see release.yml)
     title: 'Individual Data Visualizer',
