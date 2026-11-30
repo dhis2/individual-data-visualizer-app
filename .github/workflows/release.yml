@@ -93,12 +93,15 @@ jobs:
                   build-dir: build/app
                   github-token: ${{ secrets.DHIS2_BOT_GITHUB_TOKEN }}
 
-            # Needs the App Hub `id` in d2.config.js
-            # - name: Publish to the App Hub
-            #   if: steps.release.outputs.released == 'true'
-            #   run: ./node_modules/.bin/d2-app-scripts publish
-            #   env:
-            #       D2_APP_HUB_TOKEN: ${{ secrets.DHIS2_BOT_APPHUB_TOKEN }}
+            # Uploads the build semantic-release made, as the version in
+            # package.json, to the App Hub app with the `id` in d2.config.js.
+            # Calling the binary directly skips pnpm's dependency check, which
+            # would run `pnpm install` because package.json changed.
+            - name: Publish to the App Hub
+              if: steps.release.outputs.released == 'true'
+              run: ./node_modules/.bin/d2-app-scripts publish
+              env:
+                  D2_APP_HUB_TOKEN: ${{ secrets.DHIS2_BOT_APPHUB_TOKEN }}
 
     # The deploy workflows build the app themselves, from the release commit
     deploy-netlify:
