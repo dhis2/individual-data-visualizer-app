@@ -1,3 +1,15 @@
+# [0.1.0](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.0.10...v0.1.0) (2026-11-30)
+
+### Features
+
+* make the app available on the App Hub ([#514](https://github.com/dhis2/individual-data-visualizer-app/issues/514)) ([105fad0](https://github.com/dhis2/individual-data-visualizer-app/commit/105fad0e29eb3c12cfaca52d7823d104d0357f6a))
+
+## [0.0.10](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.0.9...v0.0.10) (2026-11-30)
+
+### Bug Fixes
+
+* build the app as a core app for DHIS2 2.43 ([#515](https://github.com/dhis2/individual-data-visualizer-app/issues/515)) ([a16d5e6](https://github.com/dhis2/individual-data-visualizer-app/commit/a16d5e657af1788297b91f4f950286209c32ab45))
+
 ## [0.0.9](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.0.8...v0.0.9) (2026-11-27)
 
 ### Bug Fixes
