@@ -26,14 +26,6 @@
     opacity: 0.4;
 }
 
-.menuDropdown:first-child {
-    margin-inline-start: var(--spacers-dp4);
-}
-
-.menuDropdown:last-child {
-    margin-inline-end: var(--spacers-dp4);
-}
-
 @media screen and (max-width: 768px) {
     .actionButtons {
         display: none;

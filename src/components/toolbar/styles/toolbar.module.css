@@ -14,5 +14,6 @@
 .toolbarDivider {
     align-self: stretch;
     inline-size: 1px;
+    margin-inline: var(--spacers-dp4);
     background-color: var(--colors-grey300);
 }
