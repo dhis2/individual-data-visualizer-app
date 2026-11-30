@@ -179,11 +179,14 @@ const SERVER_DEFAULTS: Record<string, unknown> = {
 
 type Json = Record<string, unknown>
 
+/* Strict, so a value saved as text and loaded as a number is a difference. */
+const isEqual = (a: unknown, b: unknown) => deepEqual(a, b, { strict: true })
+
 const isUnset = (key: string, value: unknown): boolean =>
     value === undefined ||
     value === null ||
     (Array.isArray(value) && value.length === 0) ||
-    (key in SERVER_DEFAULTS && deepEqual(value, SERVER_DEFAULTS[key]))
+    (key in SERVER_DEFAULTS && isEqual(value, SERVER_DEFAULTS[key]))
 
 const idOf = (value: unknown): string | undefined =>
     (value as { id?: string } | undefined)?.id
@@ -249,7 +252,29 @@ export type SaveDiffEntry = {
 
 export const AXES: ReadonlyArray<string> = ['columns', 'rows', 'filters']
 
-const getAxisDiff = (loaded: Json, sent: Json): SaveDiffEntry[] =>
+const ORG_UNIT_DIMENSIONS = new Set(['ou', 'enrollmentOu', 'registrationOu'])
+
+type LevelByUid = Record<string, number>
+
+/* The server stores an org unit dimension's levels by number and returns its
+ * items grouped by kind, whatever order they were sent in (observation O1). */
+const normalizeOrgUnitItems =
+    (levelByUid: LevelByUid) => (dimension: Record<string, unknown>) => {
+        if (!ORG_UNIT_DIMENSIONS.has(dimension.dimension as string)) {
+            return dimension
+        }
+        const items = (dimension.items as string[]).map((id) => {
+            const level = levelByUid[id.replace(/^LEVEL-/, '')]
+            return id.startsWith('LEVEL-') && level ? `LEVEL-${level}` : id
+        })
+        return { ...dimension, items: items.sort() }
+    }
+
+const getAxisDiff = (
+    loaded: Json,
+    sent: Json,
+    levelByUid: LevelByUid
+): SaveDiffEntry[] =>
     AXES.flatMap((axis) => {
         const loadedAxis = ((loaded[axis] as Json[] | undefined) ?? []).map(
             (dimension) =>
@@ -258,9 +283,22 @@ const getAxisDiff = (loaded: Json, sent: Json): SaveDiffEntry[] =>
         const sentAxis = ((sent[axis] as Json[] | undefined) ?? []).map(
             (dimension) => comparableDimension(dimension)
         )
-        return deepEqual(loadedAxis, sentAxis)
-            ? []
-            : [{ property: axis, loaded: loadedAxis, sent: sentAxis }]
+        if (isEqual(loadedAxis, sentAxis)) {
+            return []
+        }
+        const normalize = normalizeOrgUnitItems(levelByUid)
+        const isOrgUnitNormalization = isEqual(
+            loadedAxis.map(normalize),
+            sentAxis.map(normalize)
+        )
+        return [
+            {
+                property: axis,
+                loaded: loadedAxis,
+                sent: sentAxis,
+                finding: isOrgUnitNormalization ? 'O1' : undefined,
+            },
+        ]
     })
 
 const getPropertyDiff = (
@@ -275,7 +313,7 @@ const getPropertyDiff = (
         return []
     }
     if (
-        deepEqual(
+        isEqual(
             comparableValue(property, loadedValue),
             comparableValue(property, sentValue)
         )
@@ -288,12 +326,21 @@ const getPropertyDiff = (
             property,
             loaded: loadedValue,
             sent: sentValue,
-            finding: getFinding(PROPERTY_RULES[property]),
+            finding: getFinding(property, loadedValue, sentValue),
         },
     ]
 }
 
-const getFinding = (rule: PropertyRule): string | undefined => {
+const getFinding = (
+    property: string,
+    loadedValue: unknown,
+    sentValue: unknown
+): string | undefined => {
+    const rule = PROPERTY_RULES[property]
+    /* The Sort order list stores text, the server returns a number. */
+    if (property === 'sortOrder' && String(loadedValue) === String(sentValue)) {
+        return 'T1'
+    }
     if (rule.kind === 'knownLoss') {
         return rule.finding
     }
@@ -309,10 +356,16 @@ const getFinding = (rule: PropertyRule): string | undefined => {
  * and to the server. */
 export const getSaveDiff = (
     loaded: unknown,
-    sent: unknown
+    sent: unknown,
+    {
+        orgUnitLevels = [],
+    }: { orgUnitLevels?: Array<{ id: string; level: number }> } = {}
 ): SaveDiffEntry[] => {
     const loadedJson = loaded as Json
     const sentJson = sent as Json
+    const levelByUid = Object.fromEntries(
+        orgUnitLevels.map(({ id, level }) => [id, level])
+    )
 
     const propertyDiff = Object.entries(PROPERTY_RULES)
         .filter(([, rule]) =>
@@ -324,9 +377,13 @@ export const getSaveDiff = (
 
     const loadedValue = comparableCellValue(loadedJson.value)
     const sentValue = comparableCellValue(sentJson.value)
-    const valueDiff = deepEqual(loadedValue, sentValue)
+    const valueDiff = isEqual(loadedValue, sentValue)
         ? []
         : [{ property: 'value', loaded: loadedValue, sent: sentValue }]
 
-    return [...propertyDiff, ...getAxisDiff(loadedJson, sentJson), ...valueDiff]
+    return [
+        ...propertyDiff,
+        ...getAxisDiff(loadedJson, sentJson, levelByUid),
+        ...valueDiff,
+    ]
 }

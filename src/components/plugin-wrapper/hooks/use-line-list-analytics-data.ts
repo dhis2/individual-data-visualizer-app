@@ -100,7 +100,7 @@ type AnalyticsDataState = {
 type UseAnalyticsDataResult = [FetchAnalyticsDataFn, AnalyticsDataState]
 type EmptyPageAlertProps = { page: number; shownPage: number }
 
-const fetchAnalyticsDataForLL = async ({
+export const fetchAnalyticsDataForLL = async ({
     analyticsEngine,
     visualization,
     pageSize,
