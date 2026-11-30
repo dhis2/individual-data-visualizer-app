@@ -1,3 +1,9 @@
+## [0.1.2](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.1...v0.1.2) (2026-11-30)
+
+### Bug Fixes
+
+* keep translations when saving a visualization ([#517](https://github.com/dhis2/individual-data-visualizer-app/issues/517)) ([0fb8eb5](https://github.com/dhis2/individual-data-visualizer-app/commit/0fb8eb5b96c2dab8c208f1f8e00b64e39fd19a77))
+
 ## [0.1.1](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.0...v0.1.1) (2026-11-30)
 
 ### Bug Fixes
