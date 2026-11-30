@@ -254,7 +254,7 @@ export const eventVisualizationsApi = api.injectEndpoints({
                         type: 'create',
                         data: currentVis,
                         params: {
-                            skipTranslations: true,
+                            skipTranslation: true,
                             skipSharing: true,
                         },
                     })) as MutationResult
@@ -319,7 +319,7 @@ export const eventVisualizationsApi = api.injectEndpoints({
                             }),
                         },
                         params: {
-                            skipTranslations: true,
+                            skipTranslation: true,
                             skipSharing: true,
                         },
                     })) as MutationResult
@@ -384,7 +384,7 @@ export const eventVisualizationsApi = api.injectEndpoints({
                             subscribers,
                         },
                         params: {
-                            skipTranslations: true,
+                            skipTranslation: true,
                             skipSharing: true,
                         },
                     })) as MutationResult
