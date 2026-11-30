@@ -25,6 +25,7 @@ jobs:
         # Tell the deploy jobs below whether a release was cut, and on which commit
         outputs:
             released: ${{ steps.release.outputs.released }}
+            version: ${{ steps.release.outputs.version }}
             ref: ${{ steps.release.outputs.ref }}
         # dhis2-bot's only pushes to master are release commits, which have nothing to release
         if: ${{ !github.event.repository.fork && github.actor != 'dhis2-bot' }}
@@ -80,6 +81,7 @@ jobs:
                   if [ "$(git rev-parse HEAD)" != "$head_before" ]; then
                       echo "released=true" >> "$GITHUB_OUTPUT"
                       echo "ref=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+                      echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
                   fi
               env:
                   GITHUB_TOKEN: ${{ secrets.DHIS2_BOT_GITHUB_TOKEN }}
@@ -120,16 +122,45 @@ jobs:
             ref: ${{ needs.release.outputs.ref }}
         secrets: inherit
 
-    # Something went wrong in the release job: someone needs to look at it
-    report-release-failure:
+    # Reports a release, or a failure in the release or its deploys, in the
+    # analytics-internal-bot Slack channel. A run that releases nothing and
+    # fails nowhere reports nothing.
+    report-release-result:
         runs-on: ubuntu-latest
-        needs: release
-        if: ${{ failure() && !cancelled() }}
+        needs: [release, deploy-netlify, deploy-im-instance]
+        if: ${{ !cancelled() && (contains(needs.*.result, 'failure') || needs.release.outputs.released == 'true') }}
         steps:
-            - name: Send failure message to analytics-internal-bot Slack channel
+            - name: Compose message
+              id: message
+              env:
+                  RELEASE: ${{ needs.release.result }}
+                  NETLIFY: ${{ needs.deploy-netlify.result }}
+                  IM: ${{ needs.deploy-im-instance.result }}
+                  VERSION: ${{ needs.release.outputs.version }}
+                  RELEASE_URL: ${{ github.server_url }}/${{ github.repository }}/releases/tag/v${{ needs.release.outputs.version }}
+              run: |
+                  failed_deploys=()
+                  [ "$NETLIFY" = failure ] && failed_deploys+=(Netlify)
+                  [ "$IM" = failure ] && failed_deploys+=('the IM instance')
+
+                  if [ "$RELEASE" = failure ]; then
+                      text="Individual Data Visualizer App release ${VERSION:+$VERSION }failed"
+                      color='#ff0000'
+                  elif [ ${#failed_deploys[@]} -gt 0 ]; then
+                      targets=$(printf '%s and ' "${failed_deploys[@]}")
+                      text="Individual Data Visualizer App $VERSION was released, but deploying it to ${targets% and } failed"
+                      color='#ff0000'
+                  else
+                      text="Individual Data Visualizer App $VERSION released :tada: $RELEASE_URL"
+                      color='good'
+                  fi
+                  echo "text=$text" >> "$GITHUB_OUTPUT"
+                  echo "color=$color" >> "$GITHUB_OUTPUT"
+
+            - name: Send message to analytics-internal-bot Slack channel
               uses: rtCamp/action-slack-notify@v2
               env:
                   SLACK_WEBHOOK: ${{ secrets.SLACK_BACKEND_WEBHOOK }}
                   SLACK_CHANNEL: 'analytics-internal-bot'
-                  SLACK_MESSAGE: 'Individual Data Visualizer App release failed'
-                  SLACK_COLOR: '#ff0000'
+                  SLACK_MESSAGE: ${{ steps.message.outputs.text }}
+                  SLACK_COLOR: ${{ steps.message.outputs.color }}
