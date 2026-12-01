@@ -297,9 +297,9 @@ export const getLayoutSelectionTooltipConfig = ({
 }
 
 /* Why an output type cannot be produced from this config, or undefined when it
- * can. The single source of truth for output type validity: the buttons
- * disable on it, and the unapplied changes hint uses it to decide whether the
- * config is applicable at all. */
+ * can. The single source of truth for output type validity: the bottom bar
+ * buttons and the Update button in the modals disable on it, and the unapplied
+ * changes hint uses it to decide whether the config is applicable at all. */
 export const getOutputTypeTooltipConfig = ({
     outputType,
     visUiConfig,
