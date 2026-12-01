@@ -28,4 +28,5 @@ Give it a fresh UID from `<url>/api/system/id`. Fields left out get their defaul
 ## The data in the DB dump
 
 - A yearly SQL script moves all dates in the DB forward, so use relative periods (`THIS_YEAR`, `LAST_12_MONTHS`). Fixed periods would end up outside the data.
+- Don't filter a visualization down to a few people: their events leave a relative period long before the yearly script moves them forward again.
 - In the large programs nearly every combination of options, org units and periods has data. A pivot table with empty rows needs a combination the metadata rules out, as in `event-pivot-table-empty-rows`: a funding agency only covers some implementing partners.
