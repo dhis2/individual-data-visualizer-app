@@ -83,9 +83,9 @@ export const getDimensionMetadataFields = (
         `dataElementDimensions[dataElement[${aggregatableDimensionFields}],legendSet[id,displayName~rename(name)]]`,
         `attributeDimensions[attribute[${aggregatableDimensionFields}]]`,
         `programIndicatorDimensions[programIndicator[${itemFields}]]`,
-        `categoryDimensions[category[${itemFields}]]`,
-        `categoryOptionGroupSetDimensions[categoryOptionGroupSet[${itemFields}]]`,
-        `organisationUnitGroupSetDimensions[organisationUnitGroupSet[${itemFields}]]`,
+        `categoryDimensions[category[${itemFields}],categoryOptions[${itemFields}]]`,
+        `categoryOptionGroupSetDimensions[categoryOptionGroupSet[${itemFields}],categoryOptionGroups[${itemFields}]]`,
+        `organisationUnitGroupSetDimensions[organisationUnitGroupSet[${itemFields}],organisationUnitGroups[${itemFields}]]`,
         `dataElementGroupSetDimensions[dataElementGroupSet[${itemFields}]]`,
     ]
 }

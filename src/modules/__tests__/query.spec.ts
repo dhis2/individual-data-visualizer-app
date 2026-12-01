@@ -67,6 +67,16 @@ describe('getDimensionMetadataFields', () => {
         )
     })
 
+    it('asks for the selected items with their dimension, named by the display property', () => {
+        expect(getDimensionMetadataFields('displayShortName')).toEqual(
+            expect.arrayContaining([
+                'categoryDimensions[category[id,displayShortName~rename(name)],categoryOptions[id,displayShortName~rename(name)]]',
+                'categoryOptionGroupSetDimensions[categoryOptionGroupSet[id,displayShortName~rename(name)],categoryOptionGroups[id,displayShortName~rename(name)]]',
+                'organisationUnitGroupSetDimensions[organisationUnitGroupSet[id,displayShortName~rename(name)],organisationUnitGroups[id,displayShortName~rename(name)]]',
+            ])
+        )
+    })
+
     /* A legend set has no shortName. */
     it('asks for the legend set with the data element, by its display name', () => {
         expect(getDimensionMetadataFields('displayShortName')).toContain(
