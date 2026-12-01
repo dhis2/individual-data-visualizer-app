@@ -1,4 +1,4 @@
-import { getAggregatableDimensionFields } from '@modules/query'
+import { getAggregatableDimensionFields, getIdNameFields } from '@modules/query'
 import { isObject, isPopulatedString } from '@modules/utils/guards'
 import type { CurrentUser, SingleQuery } from '@types'
 
@@ -159,6 +159,6 @@ export const getOtherDimensionsQuery = (
             nameProp,
             dimensionType: 'ORGANISATION_UNIT_GROUP_SET',
         }),
-        fields: getDataItemFields(nameProp),
+        fields: `${getIdNameFields(nameProp)},dimensionType`,
     },
 })

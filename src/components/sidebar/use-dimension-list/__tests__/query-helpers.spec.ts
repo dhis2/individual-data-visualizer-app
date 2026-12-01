@@ -268,7 +268,7 @@ describe('dimension query helpers', () => {
             expect(result).toMatchInlineSnapshot(`
               {
                 "params": {
-                  "fields": "id,displayShortName~rename(name),valueType,aggregationType,dimensionType,optionSet",
+                  "fields": "id,displayShortName~rename(name),dimensionType",
                   "filter": "dimensionType:eq:ORGANISATION_UNIT_GROUP_SET",
                   "order": "displayShortName:asc",
                   "pageSize": 10,
