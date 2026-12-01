@@ -31,16 +31,18 @@ describeSavedVisualizations('event line lists', [
     },
     {
         covers: 'Event line list, tracker stage with enrollment dimensions and attributes',
-        id: 'C1XaMuNaeDy',
-        name: 'Test option set options labels',
+        id: 'x4dW0n7sDN1',
+        name: 'E2E: Event line list, tracker stage with enrollment dimensions and attributes',
         type: 'LINE_LIST',
         headers: [
             'Event org. unit',
+            'Report date',
+            'Date of enrollment',
+            'Enrollment status',
             'First name',
             'Last name',
-            'WHOMCH Clinical impression of pre-eclampsia',
-            'WHOMCH Confirmed or suspected infection',
-            'WHOMCH Pain medication given',
+            'Gender',
+            'MCH Apgar Score',
         ],
     },
 ])
