@@ -6,8 +6,6 @@ import {
 import type { EventVisualizationOptions } from '@types'
 import { useCallback, useMemo } from 'react'
 
-type OptionValue = EventVisualizationOptions[keyof EventVisualizationOptions]
-
 export function useOptionsField<K extends keyof EventVisualizationOptions>(
     key: K
 ) {
@@ -16,7 +14,7 @@ export function useOptionsField<K extends keyof EventVisualizationOptions>(
         getVisUiConfigOption(state, key)
     ) as EventVisualizationOptions[K]
     const setValue = useCallback(
-        (value: OptionValue) => {
+        (value: EventVisualizationOptions[K]) => {
             dispatch(setVisUiConfigOption({ key, value }))
         },
         [key, dispatch]

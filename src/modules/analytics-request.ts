@@ -357,3 +357,8 @@ export const transformVisualizationForAnalyticsRequest = (
         filters,
     }
 }
+
+/* A saved sortOrder of -1 means low to high and 1 high to low, the same as in
+ * the Data Visualizer app. */
+export const getAnalyticsSortOrder = (sortOrder: number): 'ASC' | 'DESC' =>
+    sortOrder < 0 ? 'ASC' : 'DESC'

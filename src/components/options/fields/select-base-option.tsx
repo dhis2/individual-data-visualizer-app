@@ -8,7 +8,9 @@ import { type FC } from 'react'
 import type { OptionRecord } from './types'
 
 type SelectBaseOptionProps = SingleSelectFieldProps & {
-    option: OptionRecord & { items: { label: string; value: string }[] }
+    option: OptionRecord & {
+        items: { label: string; value: string | number }[]
+    }
 }
 
 export const SelectBaseOption: FC<SelectBaseOptionProps> = ({
@@ -23,8 +25,13 @@ export const SelectBaseOption: FC<SelectBaseOptionProps> = ({
         <div>
             <SingleSelectField
                 {...rest}
-                onChange={({ selected }) => setValue(selected)}
-                // Cast to String because values might be numeric but the UI component only accepts string | undefined
+                onChange={({ selected }) =>
+                    setValue(
+                        option.items.find(
+                            (item) => String(item.value) === selected
+                        )?.value
+                    )
+                }
                 selected={
                     value !== undefined && value !== null
                         ? String(value)
@@ -37,7 +44,7 @@ export const SelectBaseOption: FC<SelectBaseOptionProps> = ({
                 {option.items.map(({ value, label }) => (
                     <SingleSelectOption
                         key={value}
-                        value={value}
+                        value={String(value)}
                         label={label}
                         dataTest={`${dataTest}-option-${value}`}
                     />
