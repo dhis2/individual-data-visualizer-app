@@ -20,6 +20,17 @@ let mockInitiateCallCount = 0
 let lastInitiateQuery: SingleQuery | null = null
 let allInitiateQueries: SingleQuery[] = []
 
+vi.mock(
+    '@components/app-wrapper/cached-data/cached-data-provider',
+    async (importOriginal) => {
+        const { stubCachedData } = await import('@test-utils/cached-data-stub')
+        return {
+            ...(await importOriginal<object>()),
+            useCurrentUser: () => stubCachedData().currentUser,
+        }
+    }
+)
+
 // Mock the API
 vi.mock('@api/api', () => {
     const createUnwrapPromise = async () => {

@@ -104,14 +104,24 @@ describe('buildQuery', () => {
     }
 
     it('builds query with page number', () => {
-        const result = buildQuery(baseQuery, '', 1)
+        const result = buildQuery({
+            baseQuery,
+            searchTerm: '',
+            page: 1,
+            nameProp: 'displayName',
+        })
         expect(result.params.page).toBe(1)
         expect(result.resource).toBe('dimensions')
         expect(result.params.filter).toEqual(['dimensionType:eq:DATA_ELEMENT'])
     })
 
     it('adds search term to filter', () => {
-        const result = buildQuery(baseQuery, 'test', 1)
+        const result = buildQuery({
+            baseQuery,
+            searchTerm: 'test',
+            page: 1,
+            nameProp: 'displayName',
+        })
         expect(result.params.filter).toEqual([
             'dimensionType:eq:DATA_ELEMENT',
             'displayName:ilike:test',
@@ -125,7 +135,12 @@ describe('buildQuery', () => {
                 filter: ['dimensionType:eq:DATA_ELEMENT', 'valueType:eq:TEXT'],
             },
         }
-        const result = buildQuery(baseQueryWithMultipleFilters, 'search', 2)
+        const result = buildQuery({
+            baseQuery: baseQueryWithMultipleFilters,
+            searchTerm: 'search',
+            page: 2,
+            nameProp: 'displayName',
+        })
         expect(result.params.filter).toEqual([
             'dimensionType:eq:DATA_ELEMENT',
             'valueType:eq:TEXT',
@@ -137,7 +152,12 @@ describe('buildQuery', () => {
         const baseQueryWithoutParams: SingleQuery = {
             resource: 'dimensions',
         }
-        const result = buildQuery(baseQueryWithoutParams, '', 1)
+        const result = buildQuery({
+            baseQuery: baseQueryWithoutParams,
+            searchTerm: '',
+            page: 1,
+            nameProp: 'displayName',
+        })
         expect(result.params.page).toBe(1)
         expect(result.params.filter).toEqual([])
     })
@@ -148,7 +168,12 @@ describe('buildQuery', () => {
             throw new Error('Expected filter to be defined')
         }
         const originalFilter = Array.isArray(filter) ? [...filter] : [filter]
-        const result = buildQuery(baseQuery, 'test', 1)
+        const result = buildQuery({
+            baseQuery,
+            searchTerm: 'test',
+            page: 1,
+            nameProp: 'displayName',
+        })
         // Original should remain unchanged
         expect(baseQuery.params?.filter).toEqual(originalFilter)
         // Result should have added search term
@@ -158,8 +183,26 @@ describe('buildQuery', () => {
         ])
     })
 
+    it("searches on the user's display property", () => {
+        const result = buildQuery({
+            baseQuery,
+            searchTerm: 'sec zone',
+            page: 1,
+            nameProp: 'displayShortName',
+        })
+        expect(result.params.filter).toEqual([
+            'dimensionType:eq:DATA_ELEMENT',
+            'displayShortName:ilike:sec zone',
+        ])
+    })
+
     it('handles empty search term', () => {
-        const result = buildQuery(baseQuery, '', 1)
+        const result = buildQuery({
+            baseQuery,
+            searchTerm: '',
+            page: 1,
+            nameProp: 'displayName',
+        })
         expect(result.params.filter).toEqual(['dimensionType:eq:DATA_ELEMENT'])
     })
 })

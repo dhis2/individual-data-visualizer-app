@@ -9,8 +9,6 @@ export type SingleQueryWithFilterParam = Omit<SingleQuery, 'params'> & {
     }
 }
 
-const FILTER_PARAM_SEARCH_TERM = 'displayName:ilike:'
-
 export const getFilterParamsFromBaseQuery = (
     baseQuery: SingleQuery | undefined
 ): string[] => {
@@ -32,11 +30,19 @@ export const getFilterParamsFromBaseQuery = (
     }
 }
 
-export const buildQuery = (
-    baseQuery: SingleQuery,
-    searchTerm: string,
+type BuildQueryConfig = {
+    baseQuery: SingleQuery
+    searchTerm: string
     page: number
-): SingleQueryWithFilterParam => {
+    nameProp: CurrentUser['settings']['displayNameProperty']
+}
+
+export const buildQuery = ({
+    baseQuery,
+    searchTerm,
+    page,
+    nameProp,
+}: BuildQueryConfig): SingleQueryWithFilterParam => {
     const query = { ...baseQuery }
     const params = {
         ...query.params,
@@ -45,7 +51,7 @@ export const buildQuery = (
     }
 
     if (searchTerm) {
-        params.filter.push(`${FILTER_PARAM_SEARCH_TERM}${searchTerm}`)
+        params.filter.push(`${nameProp}:ilike:${searchTerm}`)
     }
 
     return {

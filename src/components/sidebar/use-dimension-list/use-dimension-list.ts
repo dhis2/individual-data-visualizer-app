@@ -1,6 +1,11 @@
 import { api } from '@api/api'
 import { parseEngineError, type EngineError } from '@api/parse-engine-error'
-import { useAppDispatch, useAppSelector, useStableCallback } from '@hooks'
+import {
+    useAppDispatch,
+    useAppSelector,
+    useCurrentUser,
+    useStableCallback,
+} from '@hooks'
 import { logger } from '@modules/logger'
 import {
     addDimensionListLoadingState,
@@ -55,6 +60,7 @@ export const useDimensionList = ({
     transformer = defaultTransformer,
 }: UseDimensionListOptions): UseDimensionListResult => {
     const appDispatch = useAppDispatch()
+    const { displayNameProperty } = useCurrentUser().settings
     const searchTerm = useAppSelector(getSearchTerm)
     const filter = useAppSelector(getFilter)
     const { fetchState, onFetchStart, onFetchSuccess, onFetchError } =
@@ -122,7 +128,12 @@ export const useDimensionList = ({
         try {
             const rawResponseData = await appDispatch(
                 api.endpoints.query.initiate(
-                    buildQuery(baseQuery!, searchTerm, page)
+                    buildQuery({
+                        baseQuery: baseQuery!,
+                        searchTerm,
+                        page,
+                        nameProp: displayNameProperty,
+                    })
                 )
             ).unwrap()
 
