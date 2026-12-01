@@ -1,6 +1,6 @@
 import {
     getAvailableOutputTypes,
-    getLayoutSelectionTooltipConfig,
+    getOutputTypeTooltipConfig,
 } from '@components/layout-panel/bottom-bar/output-type-validity'
 import { visTypeDisplayNames } from '@dhis2/analytics'
 import i18n from '@dhis2/d2-i18n'
@@ -39,7 +39,8 @@ export const UpdateButton: FC<UpdateButtonProps> = ({
                 visType: visTypeDisplayNames[visType],
             })
         }
-        return getLayoutSelectionTooltipConfig({
+        return getOutputTypeTooltipConfig({
+            outputType: visUiConfig.outputType,
             visUiConfig,
             metadataStore,
         })?.content
