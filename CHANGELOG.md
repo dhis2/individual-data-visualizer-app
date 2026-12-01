@@ -1,3 +1,9 @@
+## [0.1.3](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.2...v0.1.3) (2026-12-01)
+
+### Bug Fixes
+
+* even out the spacing around the toolbar dividers ([#518](https://github.com/dhis2/individual-data-visualizer-app/issues/518)) ([e2f4481](https://github.com/dhis2/individual-data-visualizer-app/commit/e2f448171ab87205aa0bcb5dd21b459ac8c4db88))
+
 ## [0.1.2](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.1...v0.1.2) (2026-11-30)
 
 ### Bug Fixes
