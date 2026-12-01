@@ -54,32 +54,24 @@ export const buildQuery = (
     }
 }
 
-type DimensionBaseQueryConfig = {
-    resource: string
-    dimensionType: string
+type SharedParamsConfig = {
     nameProp: CurrentUser['settings']['displayNameProperty']
-    additionalParams?: Record<string, string | number | boolean>
+    dimensionType: string
 }
 
-/**
- * Create a base query for dimension lists with dynamic name property
- */
-export const createDimensionBaseQuery = ({
-    resource,
-    dimensionType,
+const createSharedParams = ({
     nameProp,
-    additionalParams,
-}: DimensionBaseQueryConfig): SingleQuery => ({
-    resource,
-    params: {
-        pageSize: 10,
-        fields: `${getAggregatableDimensionFields(nameProp)},dimensionType,optionSet`,
-        filter: `dimensionType:eq:${dimensionType}`,
-        order: `${nameProp}:asc`,
-        paging: true,
-        ...additionalParams,
-    },
+    dimensionType,
+}: SharedParamsConfig) => ({
+    pageSize: 10,
+    order: `${nameProp}:asc`,
+    paging: true,
+    filter: `dimensionType:eq:${dimensionType}`,
 })
+
+const getDataItemFields = (
+    nameProp: CurrentUser['settings']['displayNameProperty']
+) => `${getAggregatableDimensionFields(nameProp)},dimensionType,optionSet`
 
 /**
  * Create query for program indicators
@@ -87,24 +79,26 @@ export const createDimensionBaseQuery = ({
 export const getEnrollmentProgramIndicatorQuery = (
     programId: string,
     nameProp: CurrentUser['settings']['displayNameProperty']
-): SingleQuery =>
-    createDimensionBaseQuery({
-        resource: 'analytics/enrollments/query/dimensions',
-        dimensionType: 'PROGRAM_INDICATOR',
-        nameProp,
-        additionalParams: { programId },
-    })
+): SingleQuery => ({
+    resource: 'analytics/enrollments/query/dimensions',
+    params: {
+        ...createSharedParams({ nameProp, dimensionType: 'PROGRAM_INDICATOR' }),
+        fields: getDataItemFields(nameProp),
+        programId,
+    },
+})
 
 export const getEventProgramIndicatorQuery = (
     programId: string,
     nameProp: CurrentUser['settings']['displayNameProperty']
-): SingleQuery =>
-    createDimensionBaseQuery({
-        resource: 'analytics/events/query/dimensions',
-        dimensionType: 'PROGRAM_INDICATOR',
-        nameProp,
-        additionalParams: { programId },
-    })
+): SingleQuery => ({
+    resource: 'analytics/events/query/dimensions',
+    params: {
+        ...createSharedParams({ nameProp, dimensionType: 'PROGRAM_INDICATOR' }),
+        fields: getDataItemFields(nameProp),
+        programId,
+    },
+})
 
 /**
  * Create query for program attributes (tracked entity attributes)
@@ -113,28 +107,28 @@ export const getProgramAttributeQuery = (
     programId: string,
     trackedEntityTypeId: string,
     nameProp: CurrentUser['settings']['displayNameProperty']
-): SingleQuery =>
-    createDimensionBaseQuery({
-        resource: 'analytics/trackedEntities/query/dimensions',
-        dimensionType: 'PROGRAM_ATTRIBUTE',
-        nameProp,
-        additionalParams: {
-            trackedEntityType: trackedEntityTypeId,
-            program: programId,
-        },
-    })
+): SingleQuery => ({
+    resource: 'analytics/trackedEntities/query/dimensions',
+    params: {
+        ...createSharedParams({ nameProp, dimensionType: 'PROGRAM_ATTRIBUTE' }),
+        fields: getDataItemFields(nameProp),
+        trackedEntityType: trackedEntityTypeId,
+        program: programId,
+    },
+})
 
 /**
  * Create query for data elements without program stage ID (template)
  */
 export const getDataElementQueryTemplate = (
     nameProp: CurrentUser['settings']['displayNameProperty']
-): SingleQuery =>
-    createDimensionBaseQuery({
-        resource: 'analytics/events/query/dimensions',
-        dimensionType: 'DATA_ELEMENT',
-        nameProp,
-    })
+): SingleQuery => ({
+    resource: 'analytics/events/query/dimensions',
+    params: {
+        ...createSharedParams({ nameProp, dimensionType: 'DATA_ELEMENT' }),
+        fields: getDataItemFields(nameProp),
+    },
+})
 
 /**
  * Create query for data elements (event data)
@@ -158,9 +152,13 @@ export const getDataElementQuery = (
  */
 export const getOtherDimensionsQuery = (
     nameProp: CurrentUser['settings']['displayNameProperty']
-): SingleQuery =>
-    createDimensionBaseQuery({
-        resource: 'dimensions',
-        dimensionType: 'ORGANISATION_UNIT_GROUP_SET',
-        nameProp,
-    })
+): SingleQuery => ({
+    resource: 'dimensions',
+    params: {
+        ...createSharedParams({
+            nameProp,
+            dimensionType: 'ORGANISATION_UNIT_GROUP_SET',
+        }),
+        fields: getDataItemFields(nameProp),
+    },
+})

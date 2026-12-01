@@ -3,7 +3,6 @@ import { describe, it, expect } from 'vitest'
 import {
     buildQuery,
     getFilterParamsFromBaseQuery,
-    createDimensionBaseQuery,
     getEnrollmentProgramIndicatorQuery,
     getEventProgramIndicatorQuery,
     getProgramAttributeQuery,
@@ -166,86 +165,6 @@ describe('buildQuery', () => {
 })
 
 describe('dimension query helpers', () => {
-    describe('createDimensionBaseQuery', () => {
-        it('creates basic dimension query with displayName', () => {
-            const result = createDimensionBaseQuery({
-                resource: 'test/resource',
-                dimensionType: 'TEST_TYPE',
-                nameProp: 'displayName',
-            })
-
-            expect(result).toMatchInlineSnapshot(`
-              {
-                "params": {
-                  "fields": "id,displayName~rename(name),valueType,aggregationType,dimensionType,optionSet",
-                  "filter": "dimensionType:eq:TEST_TYPE",
-                  "order": "displayName:asc",
-                  "pageSize": 10,
-                  "paging": true,
-                },
-                "resource": "test/resource",
-              }
-            `)
-        })
-
-        it('creates basic dimension query with displayShortName', () => {
-            const result = createDimensionBaseQuery({
-                resource: 'test/resource',
-                dimensionType: 'TEST_TYPE',
-                nameProp: 'displayShortName',
-            })
-
-            expect(result).toMatchInlineSnapshot(`
-              {
-                "params": {
-                  "fields": "id,displayShortName~rename(name),valueType,aggregationType,dimensionType,optionSet",
-                  "filter": "dimensionType:eq:TEST_TYPE",
-                  "order": "displayShortName:asc",
-                  "pageSize": 10,
-                  "paging": true,
-                },
-                "resource": "test/resource",
-              }
-            `)
-        })
-
-        it('includes additional parameters', () => {
-            const result = createDimensionBaseQuery({
-                resource: 'test/resource',
-                dimensionType: 'TEST_TYPE',
-                nameProp: 'displayName',
-                additionalParams: { customParam: 'value', anotherParam: 123 },
-            })
-
-            expect(result).toMatchInlineSnapshot(`
-              {
-                "params": {
-                  "anotherParam": 123,
-                  "customParam": "value",
-                  "fields": "id,displayName~rename(name),valueType,aggregationType,dimensionType,optionSet",
-                  "filter": "dimensionType:eq:TEST_TYPE",
-                  "order": "displayName:asc",
-                  "pageSize": 10,
-                  "paging": true,
-                },
-                "resource": "test/resource",
-              }
-            `)
-        })
-
-        it('overrides default parameters with additional params', () => {
-            const result = createDimensionBaseQuery({
-                resource: 'test/resource',
-                dimensionType: 'TEST_TYPE',
-                nameProp: 'displayName',
-                additionalParams: { pageSize: 20, paging: true },
-            })
-
-            expect(result.params!.pageSize).toBe(20)
-            expect(result.params!.paging).toBe(true)
-        })
-    })
-
     describe('getEnrollmentProgramIndicatorQuery', () => {
         it('uses the enrollments endpoint', () => {
             const result = getEnrollmentProgramIndicatorQuery(
