@@ -19,6 +19,7 @@ import {
 import {
     addVisUiConfigLayoutDimension,
     addVisUiConfigLayoutDimensions,
+    getVisUiConfigLayoutAllDimensionIds,
     setVisUiConfigOption,
     setVisUiConfigVisualizationType,
 } from './vis-ui-config-slice'
@@ -85,14 +86,19 @@ export const registerAppListeners = () => {
             addVisUiConfigLayoutDimensions,
             setUiActiveDimensionModal
         ),
-        effect: (action, { dispatch }) => {
+        effect: (action, { dispatch, getState }) => {
             if (addVisUiConfigLayoutDimension.match(action)) {
                 dispatch(tSeedDefaultGrouping([action.payload.dimensionId]))
             } else if (addVisUiConfigLayoutDimensions.match(action)) {
                 dispatch(tSeedDefaultGrouping(action.payload.dimensionIds))
             } else if (
+                /* A dimension in the layout keeps the grouping the table
+                 * shows, so only one about to be added gets the default. */
                 setUiActiveDimensionModal.match(action) &&
-                action.payload !== null
+                action.payload !== null &&
+                !getVisUiConfigLayoutAllDimensionIds(getState()).includes(
+                    action.payload
+                )
             ) {
                 dispatch(tSeedDefaultGrouping([action.payload]))
             }
