@@ -4,17 +4,20 @@ import {
     type SingleSelectFieldProps,
 } from '@dhis2/ui'
 import { useOptionsField } from '@hooks'
+import type { EventVisualizationOptions } from '@types'
 import { type FC } from 'react'
 import type { OptionRecord } from './types'
 
 type SelectBaseOptionProps = SingleSelectFieldProps & {
-    option: OptionRecord & {
-        items: { label: string; value: string | number }[]
-    }
+    option: OptionRecord & { items: { label: string; value: string }[] }
+    formatValue?: (
+        selected: string
+    ) => EventVisualizationOptions[keyof EventVisualizationOptions]
 }
 
 export const SelectBaseOption: FC<SelectBaseOptionProps> = ({
     option,
+    formatValue,
     dataTest = option.name,
     inputWidth = '280px',
     ...rest
@@ -26,11 +29,7 @@ export const SelectBaseOption: FC<SelectBaseOptionProps> = ({
             <SingleSelectField
                 {...rest}
                 onChange={({ selected }) =>
-                    setValue(
-                        option.items.find(
-                            (item) => String(item.value) === selected
-                        )?.value
-                    )
+                    setValue(formatValue ? formatValue(selected) : selected)
                 }
                 selected={
                     value !== undefined && value !== null
@@ -44,7 +43,7 @@ export const SelectBaseOption: FC<SelectBaseOptionProps> = ({
                 {option.items.map(({ value, label }) => (
                     <SingleSelectOption
                         key={value}
-                        value={String(value)}
+                        value={value}
                         label={label}
                         dataTest={`${dataTest}-option-${value}`}
                     />
