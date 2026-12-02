@@ -49,6 +49,7 @@ export type UseDimensionListResult = {
     hasNoData: boolean
     loadMore: () => void
     isDisabledByFilter: boolean
+    resolvedSearchTerm: string
 }
 
 const DEFAULT_FIXED_DIMENSIONS: DimensionMetadataItem[] = []
@@ -213,6 +214,7 @@ export const useDimensionList = ({
             hasNoData: fixedDimensions.length === 0 && fetchState.hasNoData,
             loadMore,
             isDisabledByFilter,
+            resolvedSearchTerm,
         }),
         [
             isInAsyncMode,
@@ -225,6 +227,7 @@ export const useDimensionList = ({
             fixedDimensions.length,
             loadMore,
             isDisabledByFilter,
+            resolvedSearchTerm,
         ]
     )
 }

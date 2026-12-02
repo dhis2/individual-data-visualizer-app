@@ -1,17 +1,25 @@
 import type { EngineError } from '@api/parse-engine-error'
 import { SkeletonChip } from '@components/shared/skeleton-chip'
 import { DraggableDimensionItem } from '@components/sidebar/dimension-item'
+import { useShouldAutoCollapseCard } from '@components/sidebar/sidebar-disabling'
 import type { UseDimensionListResult } from '@components/sidebar/use-dimension-list'
 import i18n from '@dhis2/d2-i18n'
 import { CircularLoader, IconErrorFilled16 } from '@dhis2/ui'
-import type { Program, ProgramStage } from '@types'
+import { useAppDispatch } from '@hooks'
+import { expandDimensionCardForSearchMatch } from '@store/dimensions-selection-slice'
+import type { DimensionCardKey, Program, ProgramStage } from '@types'
 import cx from 'classnames'
-import type { FC } from 'react'
+import { useEffect, type FC } from 'react'
 import classes from './styles/dimension-list.module.css'
 
-type DimensionListProps = UseDimensionListResult & {
+type DimensionListContentProps = UseDimensionListResult & {
     program?: Program
     programStage?: ProgramStage
+}
+
+type DimensionListProps = DimensionListContentProps & {
+    dimensionCardKey: DimensionCardKey
+    dimensionSubsectionKey?: string
 }
 
 const ErrorListItem: FC<{ error: EngineError; isEmptyList: boolean }> = ({
@@ -46,7 +54,7 @@ const LoaderSkeleton: FC<{ count?: number }> = ({ count = 5 }) =>
         </li>
     ))
 
-const DimensionListContent: FC<DimensionListProps> = ({
+const DimensionListContent: FC<DimensionListContentProps> = ({
     dimensions,
     isLoading,
     isDisabledByFilter,
@@ -116,10 +124,58 @@ const DimensionListContent: FC<DimensionListProps> = ({
     )
 }
 
-export const DimensionList: FC<DimensionListProps> = (props) => {
+/* A search opens the collapsed card (and subsection) holding its matches, but
+ * never collapses one, and leaves a card collapsed while its dimensions can't
+ * be used. */
+const useExpandOnSearchMatch = ({
+    dimensionCardKey,
+    dimensionSubsectionKey,
+    dimensions,
+    resolvedSearchTerm,
+}: Pick<
+    DimensionListProps,
+    | 'dimensionCardKey'
+    | 'dimensionSubsectionKey'
+    | 'dimensions'
+    | 'resolvedSearchTerm'
+>) => {
+    const dispatch = useAppDispatch()
+    const shouldAutoCollapse = useShouldAutoCollapseCard(dimensionCardKey)
+    const hasSearchMatches = resolvedSearchTerm !== '' && dimensions.length > 0
+
+    useEffect(() => {
+        if (hasSearchMatches && !shouldAutoCollapse) {
+            dispatch(
+                expandDimensionCardForSearchMatch({
+                    cardKey: dimensionCardKey,
+                    subsectionKey: dimensionSubsectionKey,
+                })
+            )
+        }
+    }, [
+        hasSearchMatches,
+        resolvedSearchTerm,
+        shouldAutoCollapse,
+        dimensionCardKey,
+        dimensionSubsectionKey,
+        dispatch,
+    ])
+}
+
+export const DimensionList: FC<DimensionListProps> = ({
+    dimensionCardKey,
+    dimensionSubsectionKey,
+    ...contentProps
+}) => {
+    useExpandOnSearchMatch({
+        dimensionCardKey,
+        dimensionSubsectionKey,
+        dimensions: contentProps.dimensions,
+        resolvedSearchTerm: contentProps.resolvedSearchTerm,
+    })
     return (
         <ul className={classes.list} data-test="dimension-list">
-            <DimensionListContent {...props} />
+            <DimensionListContent {...contentProps} />
         </ul>
     )
 }

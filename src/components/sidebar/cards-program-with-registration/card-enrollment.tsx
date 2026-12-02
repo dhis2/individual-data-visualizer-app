@@ -46,7 +46,11 @@ export const CardEnrollment: FC<CardEnrollmentProps> = ({ program }) => {
             isDisabledByFilter={listProps.isDisabledByFilter}
             selectedCount={selectedCount}
         >
-            <DimensionList {...listProps} program={program} />
+            <DimensionList
+                dimensionCardKey={dimensionCardKey}
+                {...listProps}
+                program={program}
+            />
         </DimensionCard>
     )
 }
