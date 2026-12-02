@@ -401,6 +401,57 @@ describe('extractDimensionMetadata', () => {
         expect(result.dataElement1).toHaveProperty('name', 'Data Element 1')
     })
 
+    it('registers the selected items of categories, category option group sets and org unit group sets', () => {
+        const visualization = {
+            categoryDimensions: [
+                {
+                    category: { id: 'category1', name: 'Partner' },
+                    categoryOptions: [{ id: 'option1', name: 'APHIAplus' }],
+                },
+            ],
+            categoryOptionGroupSetDimensions: [
+                {
+                    categoryOptionGroupSet: { id: 'cogs1', name: 'Funding' },
+                    categoryOptionGroups: [{ id: 'cog1', name: 'CDC' }],
+                },
+            ],
+            organisationUnitGroupSetDimensions: [
+                {
+                    organisationUnitGroupSet: { id: 'ougs1', name: 'Type' },
+                    organisationUnitGroups: [{ id: 'oug1', name: 'Clinic' }],
+                },
+            ],
+        } as unknown as SavedVisualization
+
+        const result = extractDimensionMetadata(visualization)
+
+        expect(result).toEqual({
+            category1: { id: 'category1', name: 'Partner' },
+            option1: { id: 'option1', name: 'APHIAplus' },
+            cogs1: { id: 'cogs1', name: 'Funding' },
+            cog1: { id: 'cog1', name: 'CDC' },
+            ougs1: { id: 'ougs1', name: 'Type' },
+            oug1: { id: 'oug1', name: 'Clinic' },
+        })
+    })
+
+    it('registers a dimension with all items selected', () => {
+        const visualization = {
+            categoryDimensions: [
+                {
+                    category: { id: 'category1', name: 'Partner' },
+                    categoryOptions: [],
+                },
+            ],
+        } as unknown as SavedVisualization
+
+        const result = extractDimensionMetadata(visualization)
+
+        expect(result).toEqual({
+            category1: { id: 'category1', name: 'Partner' },
+        })
+    })
+
     it('should return empty object when no dimensions exist', () => {
         const visualization = {} as SavedVisualization
 

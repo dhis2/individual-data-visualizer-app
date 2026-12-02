@@ -35,4 +35,12 @@ jobs:
             - name: Install dependencies
               run: pnpm install --frozen-lockfile --ignore-scripts
 
-            - uses: wagoid/commitlint-github-action@v6
+            # Lint with the commitlint from the lockfile, so the linter always
+            # knows every rule in the @commitlint/config-conventional preset.
+            # The range covers the PR's own commits: everything on the head
+            # that isn't on the base branch.
+            - name: Lint commit messages
+              run: >
+                  pnpm exec commitlint --verbose
+                  --from ${{ github.event.pull_request.base.sha }}
+                  --to ${{ github.event.pull_request.head.sha }}

@@ -29,15 +29,21 @@ const dimensionMetadataExtractors: DimensionMetadataExtractor[] = [
     (vis) => (vis.attributeDimensions ?? []).map((w) => w.attribute),
     (vis) =>
         (vis.programIndicatorDimensions ?? []).map((w) => w.programIndicator),
-    (vis) => (vis.categoryDimensions ?? []).map((w) => w.category),
     (vis) =>
-        (vis.categoryOptionGroupSetDimensions ?? []).map(
-            (w) => w.categoryOptionGroupSet
-        ),
+        (vis.categoryDimensions ?? []).flatMap((w) => [
+            w.category,
+            ...(w.categoryOptions ?? []),
+        ]),
     (vis) =>
-        (vis.organisationUnitGroupSetDimensions ?? []).map(
-            (w) => w.organisationUnitGroupSet
-        ),
+        (vis.categoryOptionGroupSetDimensions ?? []).flatMap((w) => [
+            w.categoryOptionGroupSet,
+            ...(w.categoryOptionGroups ?? []),
+        ]),
+    (vis) =>
+        (vis.organisationUnitGroupSetDimensions ?? []).flatMap((w) => [
+            w.organisationUnitGroupSet,
+            ...(w.organisationUnitGroups ?? []),
+        ]),
     (vis) =>
         (vis.dataElementGroupSetDimensions ?? []).map(
             (w) => w.dataElementGroupSet
