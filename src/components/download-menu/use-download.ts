@@ -20,6 +20,7 @@ import {
     isVisualizationWithTimeDimension,
 } from '@modules/visualization/guards'
 import { getSingleProgramFromVisualization } from '@modules/visualization/program'
+import { getAnalyticsSortField } from '@modules/visualization/sorting'
 import { getCurrentVis } from '@store/current-vis-slice'
 import { useCallback, useState } from 'react'
 import type { DownloadFn, DownloadType, FileFormat } from './types'
@@ -91,10 +92,16 @@ const useDownload: (relativePeriodDate?: string) => UseDownloadResult = (
             }
 
             const sorting = visualization.sorting?.[0]
-            if (sorting?.direction === 'ASC') {
-                req = req.withAsc(sorting.dimension)
-            } else if (sorting?.direction === 'DESC') {
-                req = req.withDesc(sorting.dimension)
+            if (sorting) {
+                const sortField = getAnalyticsSortField(
+                    sorting.dimension,
+                    visualization.outputType
+                )
+                if (sorting.direction === 'ASC') {
+                    req = req.withAsc(sortField)
+                } else if (sorting.direction === 'DESC') {
+                    req = req.withDesc(sortField)
+                }
             }
 
             switch (type) {

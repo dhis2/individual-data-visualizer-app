@@ -2,11 +2,17 @@ import {
     analyticsHeaderToCanonicalDimensionId,
     getHeadersMap,
     getLineListHeaderNames,
+    OU_NAME_HIERARCHY_HEADER,
     transformVisualizationForAnalyticsRequest,
 } from '@modules/analytics-request'
 import { REPETITION_INDEX_PATTERN } from '@modules/dimension/ids'
 import type { SortingObject } from '@store/vis-ui-config-slice'
-import type { CurrentVisualization, DimensionId, Sorting } from '@types'
+import type {
+    CurrentVisualization,
+    DimensionId,
+    OutputType,
+    Sorting,
+} from '@types'
 
 type SortColumn = Omit<SortingObject, 'direction'>
 
@@ -117,3 +123,16 @@ export const getLineListSorting = (
         ? [{ dimension: headerName, direction: sorting.direction }]
         : undefined
 }
+
+/* TODO: events/query returns the event org unit's hierarchy header as
+ * `stageId.ounamehierarchy` but rejects that name as a sort (DHIS2-22622).
+ * The bare `ounamehierarchy` sorts the same column there, so it is sent
+ * instead until analytics accepts the header name. */
+export const getAnalyticsSortField = (
+    headerName: string,
+    outputType: OutputType
+): string =>
+    outputType === 'EVENT' &&
+    getWireDimension(headerName) === OU_NAME_HIERARCHY_HEADER
+        ? OU_NAME_HIERARCHY_HEADER
+        : headerName
