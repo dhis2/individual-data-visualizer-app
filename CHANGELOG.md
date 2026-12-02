@@ -1,3 +1,10 @@
+## [0.1.6](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.5...v0.1.6) (2026-12-02)
+
+### Bug Fixes
+
+* open collapsed sidebar cards and stages that have search matches (DHIS2-22648) ([#527](https://github.com/dhis2/individual-data-visualizer-app/issues/527)) ([39f45b9](https://github.com/dhis2/individual-data-visualizer-app/commit/39f45b9cb370b136009ad9703128c1188e3bd86a))
+* resize the dimensions sidebar with the keyboard (DHIS2-22650) ([#529](https://github.com/dhis2/individual-data-visualizer-app/issues/529)) ([4b58b6b](https://github.com/dhis2/individual-data-visualizer-app/commit/4b58b6b1a2dcb9978f29b2daf544e6ee3e1b5df6))
+
 ## [0.1.5](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.4...v0.1.5) (2026-12-02)
 
 ### Bug Fixes
