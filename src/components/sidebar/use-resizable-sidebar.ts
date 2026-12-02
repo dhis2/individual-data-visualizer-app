@@ -8,6 +8,12 @@ import {
     SIDEBAR_MIN_WIDTH,
 } from './constants'
 
+const KEYBOARD_STEP = 10
+const KEY_DIRECTIONS: Partial<Record<string, number>> = {
+    ArrowLeft: -1,
+    ArrowRight: 1,
+}
+
 const clampWidth = (width: number, windowWidth: number) =>
     Math.max(
         SIDEBAR_MIN_WIDTH,
@@ -69,6 +75,24 @@ export const useResizableSidebar = () => {
         setDragWidth(null)
     }, [])
 
+    const onKeyDown = useCallback(
+        (event: React.KeyboardEvent) => {
+            const direction = KEY_DIRECTIONS[event.key]
+            if (direction === undefined) {
+                return
+            }
+            event.preventDefault()
+            const steppedWidth = clampWidth(
+                restingWidth + direction * KEYBOARD_STEP,
+                windowWidth
+            )
+            if (steppedWidth !== restingWidth) {
+                dispatch(setUiSidebarWidth(steppedWidth))
+            }
+        },
+        [dispatch, restingWidth, windowWidth]
+    )
+
     const onDoubleClick = useCallback(() => {
         dispatch(setUiSidebarWidth(SIDEBAR_DEFAULT_WIDTH))
     }, [dispatch])
@@ -76,11 +100,14 @@ export const useResizableSidebar = () => {
     return {
         isDragging: dragWidth !== null,
         width,
+        minWidth: SIDEBAR_MIN_WIDTH,
+        maxWidth: clampWidth(Infinity, windowWidth),
         eventHandlers: {
             onPointerDown,
             onPointerMove,
             onPointerUp,
             onLostPointerCapture,
+            onKeyDown,
             onDoubleClick,
         },
     }

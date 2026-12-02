@@ -802,6 +802,9 @@ msgstr ""
 "Choose a data source above to see its dimensions, periods, and organisation "
 "units."
 
+msgid "Resize dimensions sidebar"
+msgstr "Resize dimensions sidebar"
+
 msgid "Expand all cards"
 msgstr "Expand all cards"
 

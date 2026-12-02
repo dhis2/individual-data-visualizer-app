@@ -9,6 +9,7 @@ import type {
 } from '@types'
 
 type DimensionCardCollapsedStates = Partial<Record<DimensionCardKey, boolean>>
+type DimensionSubsectionCollapsedStates = Record<string, boolean>
 type DimensionListLoadingState = {
     isLoading: boolean
     error?: EngineError
@@ -23,6 +24,7 @@ export interface DimensionSelectionState {
     searchTerm: string
     filter: DataSourceFilter | null
     dimensionCardCollapsedStates: DimensionCardCollapsedStates
+    dimensionSubsectionCollapsedStates: DimensionSubsectionCollapsedStates
     dimensionListLoadingStates: DimensionListLoadingStates
     multiSelectedDimensionIds: Array<string>
 }
@@ -32,6 +34,7 @@ export const initialState: DimensionSelectionState = {
     searchTerm: '',
     filter: null,
     dimensionCardCollapsedStates: {},
+    dimensionSubsectionCollapsedStates: {},
     dimensionListLoadingStates: {},
     multiSelectedDimensionIds: [],
 }
@@ -149,6 +152,34 @@ export const dimensionSelectionSlice = createSlice({
             const { cardKey, collapsed } = action.payload
             if (cardKey in state.dimensionCardCollapsedStates) {
                 state.dimensionCardCollapsedStates[cardKey] = collapsed
+            }
+        },
+        toggleDimensionSubsectionIsCollapsed: (
+            state,
+            action: PayloadAction<string>
+        ) => {
+            state.dimensionSubsectionCollapsedStates[action.payload] =
+                !state.dimensionSubsectionCollapsedStates[action.payload]
+        },
+        removeDimensionSubsectionCollapsedState: (
+            state,
+            action: PayloadAction<string>
+        ) => {
+            delete state.dimensionSubsectionCollapsedStates[action.payload]
+        },
+        expandDimensionCardForSearchMatch: (
+            state,
+            action: PayloadAction<{
+                cardKey: DimensionCardKey
+                subsectionKey?: string
+            }>
+        ) => {
+            const { cardKey, subsectionKey } = action.payload
+            if (cardKey in state.dimensionCardCollapsedStates) {
+                state.dimensionCardCollapsedStates[cardKey] = false
+            }
+            if (subsectionKey) {
+                delete state.dimensionSubsectionCollapsedStates[subsectionKey]
             }
         },
         setDimensionListLoadStart: (
@@ -269,6 +300,8 @@ export const dimensionSelectionSlice = createSlice({
         ),
         isDimensionCardCollapsed: (state, key: DimensionCardKey) =>
             !!state.dimensionCardCollapsedStates[key],
+        isDimensionSubsectionCollapsed: (state, key: string) =>
+            !!state.dimensionSubsectionCollapsedStates[key],
         isDimensionListLoading: (state, key?: DimensionListKey) =>
             key
                 ? (state.dimensionListLoadingStates[key]?.isLoading ?? false)
@@ -299,6 +332,9 @@ export const {
     toggleAllDimensionCardsIsCollapsed,
     toggleDimensionCardIsCollapsed,
     setDimensionCardCollapsed,
+    toggleDimensionSubsectionIsCollapsed,
+    removeDimensionSubsectionCollapsedState,
+    expandDimensionCardForSearchMatch,
     setDimensionListLoadStart,
     setDimensionListLoadError,
     setDimensionListLoadSuccess,
@@ -316,6 +352,7 @@ export const {
     isAnyDimensionListLoading,
     getAllDimensionListLoadErrors,
     isDimensionCardCollapsed,
+    isDimensionSubsectionCollapsed,
     isDimensionListLoading,
     getDimensionListError,
     getMultiSelectedDimensionIds,

@@ -1,9 +1,16 @@
+import { useAppDispatch, useAppSelector } from '@hooks'
+import {
+    isDimensionSubsectionCollapsed,
+    removeDimensionSubsectionCollapsedState,
+    toggleDimensionSubsectionIsCollapsed,
+} from '@store/dimensions-selection-slice'
 import cx from 'classnames'
-import { type FC, useCallback, useState, type ReactNode } from 'react'
+import { type FC, useCallback, useEffect, type ReactNode } from 'react'
 import { CollapseIcon } from './collapse-icon'
 import classes from './styles/dimension-card-subsection.module.css'
 
 type DimensionsCardSubsectionProps = {
+    dimensionSubsectionKey: string
     title: string
     children: ReactNode
     selectedCount?: number
@@ -11,16 +18,29 @@ type DimensionsCardSubsectionProps = {
 }
 
 export const DimensionsCardSubsection: FC<DimensionsCardSubsectionProps> = ({
+    dimensionSubsectionKey,
     title,
     children,
     selectedCount = 0,
     isDisabled = false,
 }) => {
-    const [isCollapsed, setIsCollapsed] = useState(false)
+    const dispatch = useAppDispatch()
+    const isCollapsed = useAppSelector((state) =>
+        isDimensionSubsectionCollapsed(state, dimensionSubsectionKey)
+    )
 
     const handleToggle = useCallback(() => {
-        setIsCollapsed((prev) => !prev)
-    }, [])
+        dispatch(toggleDimensionSubsectionIsCollapsed(dimensionSubsectionKey))
+    }, [dispatch, dimensionSubsectionKey])
+
+    useEffect(
+        () => () => {
+            dispatch(
+                removeDimensionSubsectionCollapsedState(dimensionSubsectionKey)
+            )
+        },
+        [dispatch, dimensionSubsectionKey]
+    )
 
     return (
         <div
