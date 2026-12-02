@@ -17,6 +17,13 @@ type IdNameRecord = IdRecord & { name: string }
 
 type MetadataRecordArray<T extends string> = Array<Record<T, IdNameRecord>>
 
+type DimensionWithItemsArray<
+    TDimension extends string,
+    TItems extends string,
+> = Array<
+    Record<TDimension, IdNameRecord> & Partial<Record<TItems, IdNameRecord[]>>
+>
+
 /**
  * DimensionRecord represents dimension data from the DHIS2 API.
  *
@@ -93,9 +100,15 @@ type SavedVisualizationFieldOverrides = {
         attribute: IdNameRecord & AggregatableDimension
     }>
     programIndicatorDimensions: MetadataRecordArray<'programIndicator'>
-    categoryDimensions: MetadataRecordArray<'category'>
-    categoryOptionGroupSetDimensions: MetadataRecordArray<'categoryOptionGroupSet'>
-    organisationUnitGroupSetDimensions: MetadataRecordArray<'organisationUnitGroupSet'>
+    categoryDimensions: DimensionWithItemsArray<'category', 'categoryOptions'>
+    categoryOptionGroupSetDimensions: DimensionWithItemsArray<
+        'categoryOptionGroupSet',
+        'categoryOptionGroups'
+    >
+    organisationUnitGroupSetDimensions: DimensionWithItemsArray<
+        'organisationUnitGroupSet',
+        'organisationUnitGroups'
+    >
     dataElementGroupSetDimensions: MetadataRecordArray<'dataElementGroupSet'>
 
     // Manual overrides for better typing

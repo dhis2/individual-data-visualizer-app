@@ -55,6 +55,10 @@ export const getTrackedEntityTypeFields = (
         'displayTrackedEntityTypesLabel',
     ].join(',')
 
+export const getIdNameFields = (
+    displayNameProp: CurrentUser['settings']['displayNameProperty']
+): string => `id,${displayNameProp}~rename(name)`
+
 /* The fields that decide whether a data element or attribute can be
  * aggregated as the cell value, and how: whether it is numeric and its own
  * aggregation type, plus its name. Every query for an item that might become
@@ -75,18 +79,18 @@ export const getAggregatableDimensionFields = (
 export const getDimensionMetadataFields = (
     displayNameProp: CurrentUser['settings']['displayNameProperty']
 ): string[] => {
-    const itemFields = `id,${displayNameProp}~rename(name)`
+    const idNameFields = getIdNameFields(displayNameProp)
     const aggregatableDimensionFields =
         getAggregatableDimensionFields(displayNameProp)
 
     return [
         `dataElementDimensions[dataElement[${aggregatableDimensionFields}],legendSet[id,displayName~rename(name)]]`,
         `attributeDimensions[attribute[${aggregatableDimensionFields}]]`,
-        `programIndicatorDimensions[programIndicator[${itemFields}]]`,
-        `categoryDimensions[category[${itemFields}]]`,
-        `categoryOptionGroupSetDimensions[categoryOptionGroupSet[${itemFields}]]`,
-        `organisationUnitGroupSetDimensions[organisationUnitGroupSet[${itemFields}]]`,
-        `dataElementGroupSetDimensions[dataElementGroupSet[${itemFields}]]`,
+        `programIndicatorDimensions[programIndicator[${idNameFields}]]`,
+        `categoryDimensions[category[${idNameFields}],categoryOptions[${idNameFields}]]`,
+        `categoryOptionGroupSetDimensions[categoryOptionGroupSet[${idNameFields}],categoryOptionGroups[${idNameFields}]]`,
+        `organisationUnitGroupSetDimensions[organisationUnitGroupSet[${idNameFields}],organisationUnitGroups[${idNameFields}]]`,
+        `dataElementGroupSetDimensions[dataElementGroupSet[${idNameFields}]]`,
     ]
 }
 

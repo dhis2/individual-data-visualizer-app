@@ -1,3 +1,10 @@
+## [0.1.4](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.3...v0.1.4) (2026-12-01)
+
+### Bug Fixes
+
+* disable the Update button in modals for an invalid output type (DHIS2-22627) ([#521](https://github.com/dhis2/individual-data-visualizer-app/issues/521)) ([2a9fc40](https://github.com/dhis2/individual-data-visualizer-app/commit/2a9fc40287958fc6bbb963633dd995d01d4a1292))
+* open a loaded category or group set filter without crashing [DHIS2-22642] ([#522](https://github.com/dhis2/individual-data-visualizer-app/issues/522)) ([0d0cdcd](https://github.com/dhis2/individual-data-visualizer-app/commit/0d0cdcdea7b3d3b09580697ac35c423f19214820))
+
 ## [0.1.3](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.2...v0.1.3) (2026-12-01)
 
 ### Bug Fixes

@@ -11,37 +11,80 @@ import type { OutputType, RootState, VisualizationType } from '@types'
 import { describe, it, expect, vi } from 'vitest'
 
 const metadata = {
-    de: {
-        id: 'de',
+    p1: {
+        id: 'p1',
+        name: 'Program',
+        programType: 'WITH_REGISTRATION',
+        trackedEntityType: { id: 'tet1' },
+    },
+    tet1: { id: 'tet1', name: 'Person' },
+    s1: {
+        id: 's1',
+        name: 'Stage 1',
+        program: { id: 'p1' },
+        repeatable: false,
+        hideDueDate: false,
+    },
+    s2: {
+        id: 's2',
+        name: 'Stage 2',
+        program: { id: 'p1' },
+        repeatable: false,
+        hideDueDate: false,
+    },
+    's1.de': {
+        id: 's1.de',
         name: 'Data element',
         dimensionType: 'DATA_ELEMENT',
         valueType: 'TEXT',
     },
-    lastUpdated: {
-        id: 'lastUpdated',
-        name: 'Last updated on',
+    's1.eventDate': {
+        id: 's1.eventDate',
+        name: 'Event date',
         dimensionType: 'PERIOD',
         valueType: 'DATE',
     },
-    ou: {
-        id: 'ou',
-        name: 'Organisation unit',
+    's1.ou': {
+        id: 's1.ou',
+        name: 'Event org. unit',
         dimensionType: 'ORGANISATION_UNIT',
         valueType: 'ORGANISATION_UNIT',
+    },
+    's2.eventDate': {
+        id: 's2.eventDate',
+        name: 'Event date',
+        dimensionType: 'PERIOD',
+        valueType: 'DATE',
     },
 }
 
 const completeSelection: Partial<VisUiConfigState> = {
-    layout: { columns: ['de'], rows: [], filters: ['lastUpdated', 'ou'] },
+    layout: {
+        columns: ['s1.de'],
+        rows: [],
+        filters: ['s1.eventDate', 's1.ou'],
+    },
     itemsByDimension: {
-        lastUpdated: ['LAST_12_MONTHS'],
-        ou: ['USER_ORGUNIT'],
+        's1.eventDate': ['LAST_12_MONTHS'],
+        's1.ou': ['USER_ORGUNIT'],
     },
 }
 
 const selectionWithoutPeriod: Partial<VisUiConfigState> = {
-    layout: { columns: ['de'], rows: [], filters: ['ou'] },
-    itemsByDimension: { ou: ['USER_ORGUNIT'] },
+    layout: { columns: ['s1.de'], rows: [], filters: ['s1.ou'] },
+    itemsByDimension: { 's1.ou': ['USER_ORGUNIT'] },
+}
+
+const selectionWithTwoStages: Partial<VisUiConfigState> = {
+    layout: {
+        columns: ['s1.de', 's2.eventDate'],
+        rows: [],
+        filters: ['s1.eventDate', 's1.ou'],
+    },
+    itemsByDimension: {
+        ...completeSelection.itemsByDimension,
+        's2.eventDate': ['LAST_12_MONTHS'],
+    },
 }
 
 const emptyVis: RootState['currentVis'] = {}
@@ -166,6 +209,43 @@ describe('UpdateButton', () => {
 
         await user.click(button)
         expect(onClick).not.toHaveBeenCalled()
+    })
+
+    it('disables the button and explains why when the layout is not valid for the output type', async () => {
+        const user = userEvent.setup()
+        const onClick = vi.fn()
+
+        await renderWithAppWrapper(
+            <UpdateButton onClick={onClick} />,
+            buildMockOptions(populatedVis, {
+                visualizationType: 'LINE_LIST',
+                selection: selectionWithTwoStages,
+            })
+        )
+
+        const button = screen.getByRole('button', { name: 'Update' })
+        expect(button).toBeDisabled()
+
+        await user.hover(button)
+        await expect(
+            screen.findByText('Not valid with multiple program stages')
+        ).resolves.toBeInTheDocument()
+
+        await user.click(button)
+        expect(onClick).not.toHaveBeenCalled()
+    })
+
+    it('enables the button when the layout is valid for the selected output type', async () => {
+        await renderWithAppWrapper(
+            <UpdateButton onClick={vi.fn()} />,
+            buildMockOptions(populatedVis, {
+                visualizationType: 'LINE_LIST',
+                outputType: 'ENROLLMENT',
+                selection: selectionWithTwoStages,
+            })
+        )
+
+        expect(screen.getByRole('button', { name: 'Update' })).toBeEnabled()
     })
 
     it('disables the button and shows the create tooltip when the pivot table has a tracked entity output type', async () => {
