@@ -124,25 +124,19 @@ const DimensionListContent: FC<DimensionListContentProps> = ({
     )
 }
 
-/* A search opens the collapsed card (and subsection) holding its matches, but
- * never collapses one, and leaves a card collapsed while its dimensions can't
- * be used. */
-const useExpandOnSearchMatch = ({
+export const DimensionList: FC<DimensionListProps> = ({
     dimensionCardKey,
     dimensionSubsectionKey,
-    dimensions,
-    resolvedSearchTerm,
-}: Pick<
-    DimensionListProps,
-    | 'dimensionCardKey'
-    | 'dimensionSubsectionKey'
-    | 'dimensions'
-    | 'resolvedSearchTerm'
->) => {
+    ...contentProps
+}) => {
     const dispatch = useAppDispatch()
     const shouldAutoCollapse = useShouldAutoCollapseCard(dimensionCardKey)
+    const { dimensions, resolvedSearchTerm } = contentProps
     const hasSearchMatches = resolvedSearchTerm !== '' && dimensions.length > 0
 
+    /* A search opens the collapsed card (and subsection) holding its matches,
+     * but never collapses one, and leaves a card collapsed while its
+     * dimensions can't be used. */
     useEffect(() => {
         if (hasSearchMatches && !shouldAutoCollapse) {
             dispatch(
@@ -160,19 +154,7 @@ const useExpandOnSearchMatch = ({
         dimensionSubsectionKey,
         dispatch,
     ])
-}
 
-export const DimensionList: FC<DimensionListProps> = ({
-    dimensionCardKey,
-    dimensionSubsectionKey,
-    ...contentProps
-}) => {
-    useExpandOnSearchMatch({
-        dimensionCardKey,
-        dimensionSubsectionKey,
-        dimensions: contentProps.dimensions,
-        resolvedSearchTerm: contentProps.resolvedSearchTerm,
-    })
     return (
         <ul className={classes.list} data-test="dimension-list">
             <DimensionListContent {...contentProps} />
