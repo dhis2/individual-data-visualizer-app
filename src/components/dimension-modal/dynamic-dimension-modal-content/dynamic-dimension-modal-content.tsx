@@ -66,7 +66,11 @@ export const DynamicDimensionModalContent: FC<
         searchTerm,
         setSearchTerm,
         onEndReached,
-    } = useInfiniteTransferOptions(dimension.id, fetchOptionsFn, queryState)
+    } = useInfiniteTransferOptions(
+        dimension.dimensionId,
+        fetchOptionsFn,
+        queryState
+    )
 
     const data = rawData as FetchResult['items']
 
@@ -75,28 +79,21 @@ export const DynamicDimensionModalContent: FC<
     }: {
         selected: string[]
     }) => {
-        const { uiItems, metadata } = data
-            .filter((item) => selected.includes(item.id))
-            .reduce<{
-                uiItems: string[]
-                metadata: Record<string, FetchResult['items'][number]>
-            }>(
-                (acc, item) => {
-                    acc.uiItems.push(item.id)
+        /* The list holds only the current search result: items selected
+         * earlier may be missing from it, but are named in the metadata store
+         * already. */
+        const selectedListItems = data.filter((item) =>
+            selected.includes(item.id)
+        )
 
-                    acc.metadata[item.id] = item
-
-                    return acc
-                },
-                { uiItems: [], metadata: {} }
-            )
-
-        addMetadata(metadata)
+        addMetadata(
+            Object.fromEntries(selectedListItems.map((item) => [item.id, item]))
+        )
 
         dispatch(
             setVisUiConfigItemsByDimension({
                 dimensionId: dimension.id,
-                itemIds: uiItems,
+                itemIds: selected,
             })
         )
     }
