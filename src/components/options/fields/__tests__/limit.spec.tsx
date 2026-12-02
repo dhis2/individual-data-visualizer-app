@@ -6,7 +6,7 @@ import {
 } from '@store/vis-ui-config-slice'
 import { renderWithReduxStoreProvider } from '@test-utils/render-with-redux-store-provider'
 import { setupStore } from '@test-utils/setup-store'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { FormEvent } from 'react'
 import { describe, it, expect, vi } from 'vitest'
@@ -27,6 +27,25 @@ const getTopLimitInput = () => screen.getByLabelText('Top limit')
 
 const getStoredTopLimit = (store: ReturnType<typeof setupTestStore>) =>
     store.getState().visUiConfig.options.topLimit
+
+const getStoredSortOrder = (store: ReturnType<typeof setupTestStore>) =>
+    store.getState().visUiConfig.options.sortOrder
+
+const chooseSortOrder = async (
+    user: ReturnType<typeof userEvent.setup>,
+    label: string
+) => {
+    await user.click(
+        within(screen.getByTestId('sortOrder-select')).getByTestId(
+            'dhis2-uicore-select-input'
+        )
+    )
+    await user.click(
+        await screen.findByText(label, {
+            selector: '[data-test^="sortOrder-option-"] *',
+        })
+    )
+}
 
 const VALIDATION_TEXT = 'Must be a whole number of 1 or more'
 
@@ -56,6 +75,21 @@ const replaceTopLimit = async (
 const REJECTED_VALUES = ['0', '-5', '1.5', '']
 
 describe('Limit', () => {
+    it.each([
+        ['High to low', 1],
+        ['Low to high', -1],
+    ])('stores "%s" as the sort order %d', async (label, sortOrder) => {
+        const user = userEvent.setup()
+        const store = setupTestStore()
+
+        renderWithReduxStoreProvider(<Limit />, store)
+
+        await chooseSortOrder(user, 'High to low')
+        await chooseSortOrder(user, label)
+
+        expect(getStoredSortOrder(store)).toBe(sortOrder)
+    })
+
     it('propagates an accepted limit to the store as it is typed', async () => {
         const user = userEvent.setup()
         const store = setupTestStore()
