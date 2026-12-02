@@ -56,11 +56,14 @@ export const ProgramStageSubsection: FC<{
     const selectedCount = useSelectedDimensionCount(isSelectedMatchFn)
     return (
         <DimensionsCardSubsection
+            dimensionSubsectionKey={programStage.id}
             title={programStage.displayProgramStageLabel ?? programStage.name}
             isDisabled={listProps.isDisabledByFilter}
             selectedCount={selectedCount}
         >
             <DimensionList
+                dimensionCardKey="event-with-registration"
+                dimensionSubsectionKey={programStage.id}
                 {...listProps}
                 program={program}
                 programStage={programStage}

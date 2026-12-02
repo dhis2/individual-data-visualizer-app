@@ -27,7 +27,7 @@ export const CardMetadata: FC = () => {
             isDisabledByFilter={listProps.isDisabledByFilter}
             selectedCount={selectedCount}
         >
-            <DimensionList {...listProps} />
+            <DimensionList dimensionCardKey="metadata" {...listProps} />
         </DimensionCard>
     )
 }

@@ -1,3 +1,4 @@
+import i18n from '@dhis2/d2-i18n'
 import { useAppSelector, useMetadataItem } from '@hooks'
 import {
     isDataSourceProgramWithRegistration,
@@ -32,7 +33,8 @@ export const Sidebar: FC = () => {
         setIsScrolled(target.scrollTop > 0)
     }
 
-    const { isDragging, width, eventHandlers } = useResizableSidebar()
+    const { isDragging, width, minWidth, maxWidth, eventHandlers } =
+        useResizableSidebar()
 
     return (
         <div
@@ -42,6 +44,19 @@ export const Sidebar: FC = () => {
             style={{ inlineSize: width }}
         >
             <DataSourceSelect />
+            <div
+                className={cx(classes.resizeHandle, {
+                    [classes.active]: isDragging,
+                })}
+                role="separator"
+                tabIndex={0}
+                aria-orientation="vertical"
+                aria-label={i18n.t('Resize dimensions sidebar')}
+                aria-valuenow={width}
+                aria-valuemin={minWidth}
+                aria-valuemax={maxWidth}
+                {...eventHandlers}
+            />
             {!dataSourceId && <SidebarEmptyState />}
             {!!dataSourceMetadataItem && (
                 <>
@@ -91,12 +106,6 @@ export const Sidebar: FC = () => {
                     </div>
                 </>
             )}
-            <div
-                className={cx(classes.resizeHandle, {
-                    [classes.active]: isDragging,
-                })}
-                {...eventHandlers}
-            />
         </div>
     )
 }

@@ -10,6 +10,7 @@ import { logger } from '@modules/logger'
 import { isValueTypeNumeric } from '@modules/value-type'
 import { isVisualizationWithTimeDimension } from '@modules/visualization/guards'
 import { getSingleProgramFromVisualization } from '@modules/visualization/program'
+import { getAnalyticsSortField } from '@modules/visualization/sorting'
 import type {
     CurrentUser,
     CurrentVisualization,
@@ -155,12 +156,17 @@ const fetchAnalyticsDataForLL = async ({
     }
 
     if (sortField) {
+        const analyticsSortField = getAnalyticsSortField(
+            sortField,
+            visualization.outputType
+        )
+
         switch (sortDirection) {
             case 'ASC':
-                req = req.withAsc(sortField)
+                req = req.withAsc(analyticsSortField)
                 break
             case 'DESC':
-                req = req.withDesc(sortField)
+                req = req.withDesc(analyticsSortField)
                 break
         }
     }
