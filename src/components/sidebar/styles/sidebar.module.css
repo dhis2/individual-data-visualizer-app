@@ -36,6 +36,12 @@
     transition-delay: 0.25s;
 }
 
+.resizeHandle:focus-visible {
+    outline: none;
+    opacity: 1;
+    transition-delay: 0ms;
+}
+
 .searchRow {
     display: flex;
     flex-direction: row;

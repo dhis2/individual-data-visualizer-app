@@ -178,6 +178,77 @@ describe('useResizableSidebar', () => {
         })
     })
 
+    describe('keyboard resizing', () => {
+        const pressKey = (
+            result: ReturnType<typeof renderResizableHook>['result'],
+            key: string
+        ) => {
+            const event = {
+                key,
+                preventDefault: vi.fn(),
+            } as unknown as React.KeyboardEvent
+            act(() => {
+                result.current.eventHandlers.onKeyDown(event)
+            })
+            return event
+        }
+
+        it('widens and saves the width with ArrowRight', () => {
+            const { result, store } = renderResizableHook()
+
+            pressKey(result, 'ArrowRight')
+
+            expect(result.current.width).toBe(410)
+            expect(store.getState().ui.sidebarWidth).toBe(410)
+        })
+
+        it('narrows and saves the width with ArrowLeft', () => {
+            const { result, store } = renderResizableHook()
+
+            pressKey(result, 'ArrowLeft')
+            pressKey(result, 'ArrowLeft')
+
+            expect(result.current.width).toBe(380)
+            expect(store.getState().ui.sidebarWidth).toBe(380)
+        })
+
+        it('stops at the min width', () => {
+            const { result, store } = renderResizableHook(SIDEBAR_MIN_WIDTH + 5)
+
+            pressKey(result, 'ArrowLeft')
+
+            expect(store.getState().ui.sidebarWidth).toBe(SIDEBAR_MIN_WIDTH)
+        })
+
+        it('keeps the stored width when the sidebar cannot grow in a narrow window', () => {
+            Object.defineProperty(globalThis, 'innerWidth', { value: 1000 })
+            const { result, store } = renderResizableHook(800)
+
+            pressKey(result, 'ArrowRight')
+
+            expect(result.current.width).toBe(420)
+            expect(store.getState().ui.sidebarWidth).toBe(800)
+        })
+
+        it('narrows from the rendered width in a narrow window', () => {
+            Object.defineProperty(globalThis, 'innerWidth', { value: 1000 })
+            const { result, store } = renderResizableHook(800)
+
+            pressKey(result, 'ArrowLeft')
+
+            expect(store.getState().ui.sidebarWidth).toBe(410)
+        })
+
+        it('leaves other keys to the browser', () => {
+            const { result, store } = renderResizableHook()
+
+            const event = pressKey(result, 'Tab')
+
+            expect(event.preventDefault).not.toHaveBeenCalled()
+            expect(store.getState().ui.sidebarWidth).toBe(SIDEBAR_DEFAULT_WIDTH)
+        })
+    })
+
     describe('double-click reset', () => {
         it('resets and saves the default width on double-click', () => {
             const { result, store } = renderResizableHook(600)
