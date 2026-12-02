@@ -79,6 +79,7 @@ export const CardEvent: FC<CardEventProps> = ({ program }) => {
             selectedCount={selectedCount}
         >
             <DimensionList
+                dimensionCardKey={CARD_AND_LIST_KEY}
                 {...listProps}
                 program={program}
                 programStage={programStage}

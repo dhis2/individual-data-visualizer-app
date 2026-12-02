@@ -27,6 +27,9 @@ import {
     addItemToMultiSelection,
     removeItemFromMultiSelection,
     toggleItemInMultiSelection,
+    toggleDimensionSubsectionIsCollapsed,
+    removeDimensionSubsectionCollapsedState,
+    expandDimensionCardForSearchMatch,
     getSearchTerm,
     getDataSourceId,
     isSelectedDataSourceId,
@@ -35,6 +38,7 @@ import {
     isAnyDimensionListLoading,
     getAllDimensionListLoadErrors,
     isDimensionCardCollapsed,
+    isDimensionSubsectionCollapsed,
     isDimensionListLoading,
     getDimensionListError,
     getMultiSelectedDimensionIds,
@@ -422,9 +426,88 @@ describe('dimensionSelectionSlice', () => {
             state = reducer(state, toggleItemInMultiSelection('id1'))
             expect(state.multiSelectedDimensionIds).toEqual([])
         })
+
+        it('should toggle a subsection collapsed and open again', () => {
+            let state = reducer(
+                initialState,
+                toggleDimensionSubsectionIsCollapsed('stage1')
+            )
+            expect(state.dimensionSubsectionCollapsedStates).toEqual({
+                stage1: true,
+            })
+
+            state = reducer(
+                state,
+                toggleDimensionSubsectionIsCollapsed('stage1')
+            )
+            expect(state.dimensionSubsectionCollapsedStates).toEqual({
+                stage1: false,
+            })
+        })
+
+        it('should remove a subsection collapsed state', () => {
+            const prevstate: DimensionSelectionState = {
+                ...initialState,
+                dimensionSubsectionCollapsedStates: {
+                    stage1: true,
+                    stage2: true,
+                },
+            }
+            const state = reducer(
+                prevstate,
+                removeDimensionSubsectionCollapsedState('stage1')
+            )
+            expect(state.dimensionSubsectionCollapsedStates).toEqual({
+                stage2: true,
+            })
+        })
+
+        it('should open a card and its subsection for a search match', () => {
+            const prevstate: DimensionSelectionState = {
+                ...initialState,
+                dimensionCardCollapsedStates: {
+                    'event-with-registration': true,
+                    enrollment: true,
+                },
+                dimensionSubsectionCollapsedStates: {
+                    stage1: true,
+                    stage2: true,
+                },
+            }
+            const state = reducer(
+                prevstate,
+                expandDimensionCardForSearchMatch({
+                    cardKey: 'event-with-registration',
+                    subsectionKey: 'stage1',
+                })
+            )
+            expect(state.dimensionCardCollapsedStates).toEqual({
+                'event-with-registration': false,
+                enrollment: true,
+            })
+            expect(state.dimensionSubsectionCollapsedStates).toEqual({
+                stage2: true,
+            })
+        })
+
+        it('should not add an unregistered card for a search match', () => {
+            const state = reducer(
+                initialState,
+                expandDimensionCardForSearchMatch({ cardKey: 'enrollment' })
+            )
+            expect(state.dimensionCardCollapsedStates).toEqual({})
+        })
     })
 
     describe('selectors', () => {
+        it('should treat a subsection without state as open', () => {
+            const state = createRootState({
+                dimensionSubsectionCollapsedStates: { stage1: true },
+            })
+            expect(isDimensionSubsectionCollapsed(state, 'stage1')).toBe(true)
+            expect(isDimensionSubsectionCollapsed(state, 'stage2')).toBe(false)
+        })
+
         it('should get data source ID', () => {
             const state = createRootState({ dataSourceId: 'test' })
             expect(getDataSourceId(state)).toEqual('test')
