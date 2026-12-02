@@ -58,6 +58,7 @@ const SortOrder: FC = () => (
                 { value: '1', label: i18n.t('High to low') },
             ],
         }}
+        formatValue={Number}
     />
 )
 

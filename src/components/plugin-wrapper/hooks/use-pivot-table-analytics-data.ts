@@ -2,6 +2,7 @@ import { useMetadataStore } from '@components/app-wrapper/metadata-provider/meta
 import { Analytics, transformEventAggregateResponse } from '@dhis2/analytics'
 // eslint-disable-next-line no-restricted-imports
 import { useDataEngine } from '@dhis2/app-runtime'
+import { getAnalyticsSortOrder } from '@modules/analytics-request'
 import { EmptyResponseError } from '@modules/error/empty-response-error'
 import { isAbortError } from '@modules/error/is-abort-error'
 import { logger } from '@modules/logger'
@@ -57,7 +58,7 @@ export const fetchAnalyticsDataForPT = async ({
     }
 
     if (visualization.sortOrder) {
-        req = req.withSortOrder(visualization.sortOrder === 1 ? 'ASC' : 'DESC')
+        req = req.withSortOrder(getAnalyticsSortOrder(visualization.sortOrder))
     }
 
     if (visualization.topLimit) {

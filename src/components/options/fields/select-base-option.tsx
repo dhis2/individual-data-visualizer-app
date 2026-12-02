@@ -4,15 +4,20 @@ import {
     type SingleSelectFieldProps,
 } from '@dhis2/ui'
 import { useOptionsField } from '@hooks'
+import type { EventVisualizationOptions } from '@types'
 import { type FC } from 'react'
 import type { OptionRecord } from './types'
 
 type SelectBaseOptionProps = SingleSelectFieldProps & {
     option: OptionRecord & { items: { label: string; value: string }[] }
+    formatValue?: (
+        selected: string
+    ) => EventVisualizationOptions[keyof EventVisualizationOptions]
 }
 
 export const SelectBaseOption: FC<SelectBaseOptionProps> = ({
     option,
+    formatValue,
     dataTest = option.name,
     inputWidth = '280px',
     ...rest
@@ -23,8 +28,9 @@ export const SelectBaseOption: FC<SelectBaseOptionProps> = ({
         <div>
             <SingleSelectField
                 {...rest}
-                onChange={({ selected }) => setValue(selected)}
-                // Cast to String because values might be numeric but the UI component only accepts string | undefined
+                onChange={({ selected }) =>
+                    setValue(formatValue ? formatValue(selected) : selected)
+                }
                 selected={
                     value !== undefined && value !== null
                         ? String(value)
