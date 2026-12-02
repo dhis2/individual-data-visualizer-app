@@ -1,3 +1,9 @@
+## [0.1.5](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.4...v0.1.5) (2026-12-02)
+
+### Bug Fixes
+
+* sort PT correctly according to sortOrder\limit (DHIS2-22628) ([#523](https://github.com/dhis2/individual-data-visualizer-app/issues/523)) ([f1f905e](https://github.com/dhis2/individual-data-visualizer-app/commit/f1f905eeda74d3a9614141bb2b55409d1e5276e1))
+
 ## [0.1.4](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.3...v0.1.4) (2026-12-01)
 
 ### Bug Fixes
