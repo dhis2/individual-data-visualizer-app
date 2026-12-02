@@ -4,6 +4,7 @@ import { useAppSelector } from '@hooks'
 import { isCurrentVisualizationPersisted } from '@modules/visualization/guards'
 import { getCurrentVis } from '@store/current-vis-slice'
 import { type FC } from 'react'
+import { LegacySaveTooltip } from './legacy-save-tooltip'
 import classes from './styles/button.module.css'
 import { useToolbarActions } from './use-toolbar-actions'
 
@@ -14,9 +15,9 @@ type SaveButtonProps = {
 export const SaveButton: FC<SaveButtonProps> = ({ onClick }) => {
     const currentVis = useAppSelector(getCurrentVis)
 
-    const { isSaveEnabled } = useToolbarActions()
+    const { isSaveEnabled, isSaveBlockedByLegacy } = useToolbarActions()
 
-    return (
+    const button = (
         <Button
             icon={<IconSave16 color="#6C7787 " />}
             onClick={onClick}
@@ -31,5 +32,13 @@ export const SaveButton: FC<SaveButtonProps> = ({ onClick }) => {
                     : i18n.t('Save…')}
             </span>
         </Button>
+    )
+
+    return isSaveBlockedByLegacy ? (
+        <LegacySaveTooltip className={classes.tooltipAnchor} placement="bottom">
+            {button}
+        </LegacySaveTooltip>
+    ) : (
+        button
     )
 }

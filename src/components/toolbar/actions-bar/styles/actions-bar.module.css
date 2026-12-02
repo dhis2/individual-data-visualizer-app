@@ -31,3 +31,7 @@
         display: none;
     }
 }
+
+.menuItemTooltipAnchor {
+    display: block;
+}

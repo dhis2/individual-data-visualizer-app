@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-11-27T09:26:35.196Z\n"
-"PO-Revision-Date: 2026-11-27T09:26:35.196Z\n"
+"POT-Creation-Date: 2026-12-02T14:33:14.565Z\n"
+"PO-Revision-Date: 2026-12-02T14:33:14.575Z\n"
 
 msgid "Network error"
 msgstr "Network error"
@@ -828,6 +828,12 @@ msgstr "Your most viewed visualizations"
 msgid "Download"
 msgstr "Download"
 
+msgid "Save"
+msgstr "Save"
+
+msgid "Save…"
+msgstr "Save…"
+
 msgid "File"
 msgstr "File"
 
@@ -836,12 +842,6 @@ msgstr "New"
 
 msgid "Open…"
 msgstr "Open…"
-
-msgid "Save"
-msgstr "Save"
-
-msgid "Save…"
-msgstr "Save…"
 
 msgid "Save as…"
 msgstr "Save as…"
@@ -876,6 +876,13 @@ msgstr "Save a copy with the new name instead?"
 
 msgid "Save as new"
 msgstr "Save as new"
+
+msgid ""
+"This visualization was made in an older app and can't be saved here. Use "
+"Save as… in the File menu to save a copy."
+msgstr ""
+"This visualization was made in an older app and can't be saved here. Use "
+"Save as… in the File menu to save a copy."
 
 msgid "Open"
 msgstr "Open"

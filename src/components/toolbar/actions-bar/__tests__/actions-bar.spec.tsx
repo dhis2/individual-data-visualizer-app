@@ -1,9 +1,10 @@
 import { populatedVis } from '@components/layout-panel/bottom-bar/__fixtures__/unapplied-changes'
 import { DiscardChangesModal } from '@components/shared/discard-changes/discard-changes-modal'
+import { toCurrentVis } from '@modules/visualization/current-vis'
 import { renderWithAppWrapper, type MockOptions } from '@test-utils/app-wrapper'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { RootState } from '@types'
+import type { RootState, SavedVisualization } from '@types'
 import { describe, it, expect } from 'vitest'
 import { ActionsBar } from '../actions-bar'
 
@@ -49,6 +50,28 @@ const renderActionsBar = (preloadedState: Partial<RootState> = {}) =>
             },
         }
     )
+
+const makeEditedSavedVis = (overrides: Partial<SavedVisualization>) => {
+    const savedVis = {
+        id: 'visId',
+        name: 'Saved visualization',
+        type: 'LINE_LIST',
+        outputType: 'EVENT',
+        columns: [],
+        rows: [],
+        filters: [],
+        programDimensions: [{ id: 'programId', name: 'Program' }],
+        access: { read: true, update: true, delete: true, manage: true },
+        ...overrides,
+    } as unknown as SavedVisualization
+    return {
+        savedVis,
+        currentVis: { ...toCurrentVis(savedVis), title: 'edited' },
+    }
+}
+
+const LEGACY_SAVE_TOOLTIP =
+    "This visualization was made in an older app and can't be saved here. Use Save as… in the File menu to save a copy."
 
 const getVisualizationId = (store: { getState: () => RootState }) =>
     store.getState().navigation.visualizationId
@@ -120,5 +143,51 @@ describe('ActionsBar', () => {
             screen.queryByTestId('discard-changes-modal')
         ).not.toBeInTheDocument()
         expect(getVisualizationId(store)).toBe('visId')
+    })
+
+    describe('Save of an edited legacy visualization', () => {
+        it('explains on the Save button why it is disabled', async () => {
+            await renderActionsBar(makeEditedSavedVis({ legacy: true }))
+
+            expect(screen.getByTestId('save-button')).toBeDisabled()
+
+            await userEvent.hover(screen.getByTestId('save-button'))
+
+            expect(
+                await screen.findByText(LEGACY_SAVE_TOOLTIP)
+            ).toBeInTheDocument()
+        })
+
+        it('explains on File → Save why it is disabled', async () => {
+            await renderActionsBar(makeEditedSavedVis({ legacy: true }))
+
+            await userEvent.click(screen.getByText('File'))
+            await userEvent.hover(
+                within(screen.getByTestId('file-menu-save')).getByText('Save')
+            )
+
+            expect(
+                await screen.findByText(LEGACY_SAVE_TOOLTIP)
+            ).toBeInTheDocument()
+        })
+
+        it('gives no explanation when Save is disabled for another reason', async () => {
+            await renderActionsBar(
+                makeEditedSavedVis({
+                    legacy: true,
+                    access: {
+                        read: true,
+                        update: false,
+                        delete: false,
+                        manage: false,
+                    },
+                } as Partial<SavedVisualization>)
+            )
+
+            expect(screen.getByTestId('save-button')).toBeDisabled()
+            expect(
+                screen.queryByTestId('legacy-save-tooltip-anchor')
+            ).not.toBeInTheDocument()
+        })
     })
 })
