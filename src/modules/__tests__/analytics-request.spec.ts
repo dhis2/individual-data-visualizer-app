@@ -2,6 +2,7 @@ import {
     analyticsHeaderToCanonicalDimensionId,
     getAnalyticsRequestDimensionName,
     getAnalyticsRequestHeaderName,
+    getAnalyticsSortOrder,
 } from '@modules/analytics-request'
 import type { CurrentVisualization } from '@types'
 import { describe, it, expect } from 'vitest'
@@ -557,5 +558,15 @@ describe('getAnalyticsRequestHeaderName', () => {
                 visualization: buildVis(),
             })
         ).toBe(`${SID}.${UID}`)
+    })
+})
+
+describe('getAnalyticsSortOrder', () => {
+    it('sorts low to high for -1', () => {
+        expect(getAnalyticsSortOrder(-1)).toBe('ASC')
+    })
+
+    it('sorts high to low for 1', () => {
+        expect(getAnalyticsSortOrder(1)).toBe('DESC')
     })
 })

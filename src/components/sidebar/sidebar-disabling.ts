@@ -72,7 +72,9 @@ const useIsCardCollapsedByVisType = (cardId: DimensionCardKey): boolean => {
     )
 }
 
-const useShouldAutoCollapseCard = (cardId: DimensionCardKey): boolean => {
+export const useShouldAutoCollapseCard = (
+    cardId: DimensionCardKey
+): boolean => {
     const isCrossTetBlocked = useIsCardCrossTetBlocked(cardId)
     const isCollapsedByVisType = useIsCardCollapsedByVisType(cardId)
     return isCrossTetBlocked || isCollapsedByVisType

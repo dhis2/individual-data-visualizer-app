@@ -9,7 +9,10 @@ import { Analytics } from '@dhis2/analytics'
 // eslint-disable-next-line no-restricted-imports
 import { useConfig, useDataEngine } from '@dhis2/app-runtime'
 import { useAppSelector, useCurrentUser } from '@hooks'
-import { transformVisualizationForAnalyticsRequest } from '@modules/analytics-request'
+import {
+    getAnalyticsSortOrder,
+    transformVisualizationForAnalyticsRequest,
+} from '@modules/analytics-request'
 import {
     isCurrentVisualizationNew,
     isCurrentVisualizationPersisted,
@@ -182,7 +185,7 @@ const useDownload: (relativePeriodDate?: string) => UseDownloadResult = (
 
             if (visualization.sortOrder) {
                 req = req.withSortOrder(
-                    visualization.sortOrder === 1 ? 'ASC' : 'DESC'
+                    getAnalyticsSortOrder(visualization.sortOrder)
                 )
             }
 
