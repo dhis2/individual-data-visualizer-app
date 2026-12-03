@@ -603,8 +603,10 @@ IDs, named via `metaData.items`.
   `normalizeApiSavedVisualization` drops a program indicator's legend set together with its legend
   filter.
 - **Defaults**: pivot tables default to the first legend set, line lists to no grouping (the absence
-  of state). Seeded by the listener in `@store/seed-default-grouping` when a dimension is added to
-  the layout or its modal is opened, keyed off presence so an explicit choice is never overwritten.
+  of state). Seeded by `tSeedDefaultGrouping` (`@store/thunks`) when a dimension is added to the
+  layout, or its modal is opened while it is not in the layout, keyed off presence so an explicit
+  choice is never overwritten. A dimension already in the layout keeps the grouping the table shows,
+  also after switching from a line list.
 - **Filtering**: grouping and filtering share the conditions entry, so
   `setVisUiConfigGroupingByDimension` drops the filter whenever the grouping changes. A grouped
   dimension filters by legend (`IN:legendId;legendId`) through a transfer instead of by raw value.

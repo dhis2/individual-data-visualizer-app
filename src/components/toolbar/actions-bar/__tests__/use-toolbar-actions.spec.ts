@@ -203,6 +203,60 @@ describe('useToolbarActions', () => {
         })
     })
 
+    describe('isSaveBlockedByLegacy', () => {
+        const noUpdateAccess = {
+            access: { read: true, update: false, delete: false, manage: false },
+        } as Partial<SavedVisualization>
+
+        it('is true when DIRTY with update access and a legacy saved vis', () => {
+            const savedVis = makeSavedVis({ legacy: true })
+            const currentVis: CurrentVisualization = {
+                ...toCurrentVis(savedVis),
+                title: 'edited',
+            }
+            const { result } = renderToolbarActions({ currentVis, savedVis })
+            expect(result.current.isSaveBlockedByLegacy).toBe(true)
+        })
+
+        it('is false when the saved vis is not legacy', () => {
+            const savedVis = makeSavedVis()
+            const currentVis: CurrentVisualization = {
+                ...toCurrentVis(savedVis),
+                title: 'edited',
+            }
+            const { result } = renderToolbarActions({ currentVis, savedVis })
+            expect(result.current.isSaveBlockedByLegacy).toBe(false)
+        })
+
+        it('is false for a legacy vis without changes (SAVED)', () => {
+            const savedVis = makeSavedVis({ legacy: true })
+            const { result } = renderToolbarActions({
+                currentVis: toCurrentVis(savedVis),
+                savedVis,
+            })
+            expect(result.current.isSaveBlockedByLegacy).toBe(false)
+        })
+
+        it('is false for a legacy vis the user may not update', () => {
+            const savedVis = makeSavedVis({ legacy: true, ...noUpdateAccess })
+            const currentVis: CurrentVisualization = {
+                ...toCurrentVis(savedVis),
+                title: 'edited',
+            }
+            const { result } = renderToolbarActions({ currentVis, savedVis })
+            expect(result.current.isSaveBlockedByLegacy).toBe(false)
+        })
+
+        it('is false for a legacy vis whose current vis is not persistable', () => {
+            const savedVis = makeSavedVis({ legacy: true })
+            const { result } = renderToolbarActions({
+                currentVis: makeUnpersistableEventCurrentVis(),
+                savedVis,
+            })
+            expect(result.current.isSaveBlockedByLegacy).toBe(false)
+        })
+    })
+
     describe('isSaveAsEnabled', () => {
         it('is false when both visualizations are EMPTY', () => {
             const { result } = renderToolbarActions({

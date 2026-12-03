@@ -44,25 +44,31 @@ export const useToolbarActions = () => {
         ({ options }) => options
     )
 
-    const isSaveEnabled = useMemo(() => {
+    const { isSaveEnabled, isSaveBlockedByLegacy } = useMemo(() => {
         if (!isVisualizationPersistable(currentVis)) {
-            return false
+            return { isSaveEnabled: false, isSaveBlockedByLegacy: false }
         }
         switch (getVisualizationState(savedVis, currentVis)) {
             case 'UNSAVED':
                 // Brand-new vis — no existing record to overwrite; Save
                 // routes through the SaveAs dialog to create the first
                 // persisted copy.
-                return true
-            case 'DIRTY':
-                // Overwriting an existing saved vis. Requires update access
-                // and non-legacy status, both read from savedVis because
-                // `toCurrentVis` strips those fields. Re-saving a legacy vis
-                // in the new format would break older apps that still read
-                // it, so "Save as" is the only allowed path for those.
-                return Boolean(savedVis.access?.update) && !savedVis.legacy
+                return { isSaveEnabled: true, isSaveBlockedByLegacy: false }
+            case 'DIRTY': {
+                /* Overwriting an existing saved vis. Requires update access
+                 * and non-legacy status, both read from savedVis because
+                 * `toCurrentVis` strips those fields. Re-saving a legacy vis
+                 * in the new format would break older apps that still read
+                 * it, so "Save as" is the only allowed path for those. */
+                const canUpdate = Boolean(savedVis.access?.update)
+                const isLegacy = Boolean(savedVis.legacy)
+                return {
+                    isSaveEnabled: canUpdate && !isLegacy,
+                    isSaveBlockedByLegacy: canUpdate && isLegacy,
+                }
+            }
             default:
-                return false
+                return { isSaveEnabled: false, isSaveBlockedByLegacy: false }
         }
     }, [currentVis, savedVis])
 
@@ -297,6 +303,7 @@ export const useToolbarActions = () => {
 
     return {
         isSaveEnabled,
+        isSaveBlockedByLegacy,
         isSaveAsEnabled,
         pendingLegacyRename,
         onCancelLegacyRename,

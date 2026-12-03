@@ -1,3 +1,22 @@
+## [0.1.9](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.8...v0.1.9) (2026-12-03)
+
+### Bug Fixes
+
+* explain why Save is disabled for a legacy visualization (DHIS2-22653) ([#531](https://github.com/dhis2/individual-data-visualizer-app/issues/531)) ([da65124](https://github.com/dhis2/individual-data-visualizer-app/commit/da651241fdb9267497e84c55d9605c2795a36f37))
+* keep the grouping a pivot table shows when opening a dimension modal (DHIS2-22624) ([#530](https://github.com/dhis2/individual-data-visualizer-app/issues/530)) ([bc9737b](https://github.com/dhis2/individual-data-visualizer-app/commit/bc9737ba53ab562e41ddcc354791be33f89e6d43))
+
+## [0.1.8](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.7...v0.1.8) (2026-12-03)
+
+### Bug Fixes
+
+* fetch category/category option group set by plain id ([#532](https://github.com/dhis2/individual-data-visualizer-app/issues/532)) ([5363ca8](https://github.com/dhis2/individual-data-visualizer-app/commit/5363ca837a69aaa1ca4d129b3620e815fba8e0ee))
+
+## [0.1.7](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.6...v0.1.7) (2026-12-02)
+
+### Bug Fixes
+
+* sort an event line list by the org unit hierarchy column (DHIS2-22633) ([#524](https://github.com/dhis2/individual-data-visualizer-app/issues/524)) ([034b83c](https://github.com/dhis2/individual-data-visualizer-app/commit/034b83c43278c351fe270e7a841b31807c9707e0))
+
 ## [0.1.6](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.5...v0.1.6) (2026-12-02)
 
 ### Bug Fixes

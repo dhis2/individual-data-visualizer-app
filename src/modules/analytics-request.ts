@@ -31,7 +31,7 @@ export const headersMap: Record<DimensionId, string> = {
     lastUpdated: 'lastupdated',
 }
 
-const OU_NAME_HIERARCHY_HEADER = 'ounamehierarchy'
+export const OU_NAME_HIERARCHY_HEADER = 'ounamehierarchy'
 
 export const getHeadersMap = (
     visualization: CurrentVisualization

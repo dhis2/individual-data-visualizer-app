@@ -1,7 +1,10 @@
 import { DEFAULT_OPTIONS } from '@constants/options'
 import { buildCurrentVisFromVisUiConfig } from '@modules/visualization/current-vis'
 import { normalizeApiSavedVisualization } from '@modules/visualization/normalize-legacy'
-import { getVisUiConfigSorting } from '@modules/visualization/sorting'
+import {
+    getAnalyticsSortField,
+    getVisUiConfigSorting,
+} from '@modules/visualization/sorting'
 import type { VisUiConfigState } from '@store/vis-ui-config-slice'
 import { createMetadataStoreStub } from '@test-utils/metadata-store-stub'
 import type {
@@ -334,5 +337,28 @@ describe('applying a sorted line list', () => {
                 })
             ).toBeUndefined()
         })
+    })
+})
+
+describe('the sort sent to analytics', () => {
+    it('sorts an event line list by the bare org unit hierarchy header', () => {
+        expect(
+            getAnalyticsSortField(`${STAGE_ID}.ounamehierarchy`, 'EVENT')
+        ).toBe('ounamehierarchy')
+    })
+
+    it.each(['ENROLLMENT', 'TRACKED_ENTITY_INSTANCE'] as const)(
+        'keeps the header name of a %s line list',
+        (outputType) => {
+            expect(
+                getAnalyticsSortField(`${STAGE_ID}.ounamehierarchy`, outputType)
+            ).toBe(`${STAGE_ID}.ounamehierarchy`)
+        }
+    )
+
+    it('keeps the header name of any other column', () => {
+        expect(getAnalyticsSortField(`${STAGE_ID}.ouname`, 'EVENT')).toBe(
+            `${STAGE_ID}.ouname`
+        )
     })
 })

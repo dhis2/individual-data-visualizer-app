@@ -7,15 +7,23 @@ import { registerAppListeners } from '@store/listeners'
 import { getUnauthorizedError, loaderSlice } from '@store/loader-slice'
 import {
     resetUiSidebarWidth,
+    setUiActiveDimensionModal,
     setUiSidebarWidth,
     uiSlice,
 } from '@store/ui-slice'
+import type { AppCachedData } from '@types'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createAppCachedDataMiddleware } from '../middleware-app-cached-data'
 import { listenerMiddleware } from '../middleware-listener'
 import { navigationSlice, setNavigationState } from '../navigation-slice'
 import type { NavigationState } from '../navigation-slice'
-import { tClearVisualization, tLoadSavedVisualization } from '../thunks'
 import {
+    tClearVisualization,
+    tLoadSavedVisualization,
+    tSeedDefaultGrouping,
+} from '../thunks'
+import {
+    addVisUiConfigLayoutDimension,
     setVisUiConfigOption,
     setVisUiConfigOutputType,
     setVisUiConfigVisualizationType,
@@ -168,6 +176,70 @@ describe('visUiConfig visualization type listener', () => {
         await Promise.resolve()
 
         expect(store.getState().visUiConfig.options.title).toBe('Mine')
+    })
+})
+
+describe('default grouping listener', () => {
+    const appCachedData = {
+        systemSettings: { relativePeriod: 'LAST_12_MONTHS' },
+    } as unknown as AppCachedData
+
+    const createGroupingStore = (filters: string[] = []) =>
+        configureStore({
+            reducer: {
+                ui: uiSlice.reducer,
+                visUiConfig: visUiConfigSlice.reducer,
+            },
+            preloadedState: {
+                visUiConfig: {
+                    ...visUiConfigSlice.getInitialState(),
+                    layout: { columns: [], rows: [], filters },
+                },
+            },
+            middleware: (getDefaultMiddleware) =>
+                getDefaultMiddleware().prepend(
+                    createAppCachedDataMiddleware(appCachedData),
+                    listenerMiddleware.middleware
+                ),
+        })
+
+    beforeEach(() => {
+        listenerMiddleware.clearListeners()
+        registerAppListeners()
+    })
+
+    it('seeds a dimension added to the layout', async () => {
+        const store = createGroupingStore()
+
+        store.dispatch(
+            addVisUiConfigLayoutDimension({
+                axis: 'columns',
+                dimensionId: 'stage.age',
+            })
+        )
+        await Promise.resolve()
+
+        expect(tSeedDefaultGrouping).toHaveBeenCalledWith(['stage.age'])
+    })
+
+    it('seeds a dimension outside the layout when its modal opens', async () => {
+        const store = createGroupingStore()
+
+        store.dispatch(setUiActiveDimensionModal('stage.age'))
+        await Promise.resolve()
+
+        expect(tSeedDefaultGrouping).toHaveBeenCalledWith(['stage.age'])
+    })
+
+    /* The table already shows the dimension's grouping, so opening the modal
+     * must not change it. */
+    it('leaves a dimension in the layout alone when its modal opens', async () => {
+        const store = createGroupingStore(['stage.age'])
+
+        store.dispatch(setUiActiveDimensionModal('stage.age'))
+        await Promise.resolve()
+
+        expect(tSeedDefaultGrouping).not.toHaveBeenCalled()
     })
 })
 
