@@ -1,3 +1,4 @@
+import { STAGE_DIMENSION_TYPES } from '@constants/dimensions'
 import { getAggregatableDimensionFields, getIdNameFields } from '@modules/query'
 import { isObject, isPopulatedString } from '@modules/utils/guards'
 import type {
@@ -6,12 +7,6 @@ import type {
     DimensionType,
     SingleQuery,
 } from '@types'
-
-export const STAGE_DATA_DIMENSION_TYPES: DimensionType[] = [
-    'DATA_ELEMENT',
-    'CATEGORY',
-    'CATEGORY_OPTION_GROUP_SET',
-]
 
 export type SingleQueryWithFilterParam = Omit<SingleQuery, 'params'> & {
     params: Omit<SingleQuery['params'], 'filter' | 'page'> & {
@@ -67,7 +62,9 @@ export const getDimensionTypesFromBaseQuery = (
     return null
 }
 
-const getDimensionTypeFilter = (dimensionTypes: DimensionType[]): string =>
+const getDimensionTypeFilter = (
+    dimensionTypes: readonly DimensionType[]
+): string =>
     dimensionTypes.length === 1
         ? `dimensionType:eq:${dimensionTypes[0]}`
         : `dimensionType:in:[${dimensionTypes.join(',')}]`
@@ -132,7 +129,7 @@ export const buildQuery = ({
 
 type SharedParamsConfig = {
     nameProp: CurrentUser['settings']['displayNameProperty']
-    dimensionTypes: DimensionType[]
+    dimensionTypes: readonly DimensionType[]
 }
 
 const createSharedParams = ({
@@ -209,7 +206,7 @@ export const getStageDimensionsQueryTemplate = (
     params: {
         ...createSharedParams({
             nameProp,
-            dimensionTypes: STAGE_DATA_DIMENSION_TYPES,
+            dimensionTypes: STAGE_DIMENSION_TYPES,
         }),
         fields: getDataItemFields(nameProp),
     },

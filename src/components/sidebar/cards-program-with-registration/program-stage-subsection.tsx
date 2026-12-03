@@ -2,10 +2,6 @@ import {
     DimensionList,
     DimensionsCardSubsection,
 } from '@components/sidebar/dimension-card'
-import {
-    EVENT_WITH_REGISTRATION_FIXED_DIMENSION_TYPES,
-    getEventFixedDimensions,
-} from '@components/sidebar/get-event-fixed-dimensions'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
 import { getStageDimensionsQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import { createStageTransformer } from '@components/sidebar/use-dimension-list/stage-transformer'
@@ -14,18 +10,14 @@ import {
     type UseSelectedDimensionCountMatchFn,
 } from '@components/sidebar/use-selected-dimension-count'
 import { useCurrentUser } from '@hooks'
+import { isStageDimensionType } from '@modules/dimension/dimension-type'
+import { getStageFixedDimensions } from '@modules/dimension/fixed'
 import type {
     DataSourceProgramWithRegistration,
     DimensionListKey,
-    DimensionType,
     ProgramStage,
 } from '@types'
 import { useCallback, useMemo, type FC } from 'react'
-
-const STAGE_DIMENSION_TYPES = new Set<DimensionType>(
-    EVENT_WITH_REGISTRATION_FIXED_DIMENSION_TYPES
-)
-STAGE_DIMENSION_TYPES.add('DATA_ELEMENT')
 
 export const ProgramStageSubsection: FC<{
     program: DataSourceProgramWithRegistration
@@ -40,7 +32,7 @@ export const ProgramStageSubsection: FC<{
         [programStage.id, displayNameProperty]
     )
     const fixedDimensions = useMemo(
-        () => getEventFixedDimensions(program, programStage),
+        () => getStageFixedDimensions(program, programStage),
         [program, programStage]
     )
     const transformer = useMemo(
@@ -55,7 +47,7 @@ export const ProgramStageSubsection: FC<{
     })
     const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = useCallback(
         (dimension) =>
-            STAGE_DIMENSION_TYPES.has(dimension.dimensionType) &&
+            isStageDimensionType(dimension.dimensionType) &&
             dimension.programStageId === programStage.id,
         [programStage.id]
     )

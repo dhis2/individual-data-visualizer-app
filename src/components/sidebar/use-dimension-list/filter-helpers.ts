@@ -36,7 +36,7 @@ export const filterDimensions = (
 export const computeIsDisabledByFilter = (
     baseQuery: SingleQuery | undefined,
     filter: DataSourceFilter | null,
-    fixedDimensionTypes: DimensionType[] = []
+    fixedDimensionTypes: readonly DimensionType[] = []
 ): boolean => {
     const hasMatchingFixedDimensionType =
         filter !== null &&

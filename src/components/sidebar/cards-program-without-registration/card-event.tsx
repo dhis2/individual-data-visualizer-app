@@ -2,7 +2,6 @@ import {
     DimensionCard,
     DimensionList,
 } from '@components/sidebar/dimension-card'
-import { getEventFixedDimensions } from '@components/sidebar/get-event-fixed-dimensions'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
 import { getStageDimensionsQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import { createStageTransformer } from '@components/sidebar/use-dimension-list/stage-transformer'
@@ -12,11 +11,9 @@ import {
 } from '@components/sidebar/use-selected-dimension-count'
 import i18n from '@dhis2/d2-i18n'
 import { useCurrentUser } from '@hooks'
-import type {
-    DataSourceProgramWithoutRegistration,
-    DimensionType,
-    ProgramStage,
-} from '@types'
+import { isStageDimensionType } from '@modules/dimension/dimension-type'
+import { getStageFixedDimensions } from '@modules/dimension/fixed'
+import type { DataSourceProgramWithoutRegistration, ProgramStage } from '@types'
 import { type FC, useCallback, useMemo } from 'react'
 
 type CardEventProps = {
@@ -45,15 +42,8 @@ export const CardEvent: FC<CardEventProps> = ({ program }) => {
         [program]
     )
     const fixedDimensions = useMemo(
-        () => getEventFixedDimensions(program, programStage),
+        () => getStageFixedDimensions(program, programStage),
         [program, programStage]
-    )
-    const dimensionTypeLookup = useMemo(
-        () =>
-            new Set<DimensionType>(
-                fixedDimensions.map((dimension) => dimension.dimensionType)
-            ).add('DATA_ELEMENT'),
-        [fixedDimensions]
     )
     const baseQuery = useMemo(
         () => getStageDimensionsQuery(programStage.id, displayNameProperty),
@@ -71,9 +61,9 @@ export const CardEvent: FC<CardEventProps> = ({ program }) => {
     })
     const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = useCallback(
         (dimension) =>
-            dimensionTypeLookup.has(dimension.dimensionType) &&
+            isStageDimensionType(dimension.dimensionType) &&
             dimension.programStageId === programStage.id,
-        [dimensionTypeLookup, programStage.id]
+        [programStage.id]
     )
     const selectedCount = useSelectedDimensionCount(isSelectedMatchFn)
 
