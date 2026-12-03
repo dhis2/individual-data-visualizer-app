@@ -16,7 +16,26 @@ export type SingleQueryWithFilterParam = Omit<SingleQuery, 'params'> & {
 }
 
 // Keeps the commas of an `in:[a,b]` value inside its filter
-const COMMA_OUTSIDE_BRACKETS_PATTERN = /,(?![^[]*\])/
+const splitOnCommasOutsideBrackets = (filter: string): string[] => {
+    const params: string[] = []
+    let bracketDepth = 0
+    let paramStart = 0
+
+    for (let index = 0; index < filter.length; index++) {
+        const char = filter[index]
+        if (char === '[') {
+            bracketDepth++
+        } else if (char === ']') {
+            bracketDepth--
+        } else if (char === ',' && bracketDepth === 0) {
+            params.push(filter.slice(paramStart, index))
+            paramStart = index + 1
+        }
+    }
+    params.push(filter.slice(paramStart))
+
+    return params
+}
 
 export const getFilterParamsFromBaseQuery = (
     baseQuery: SingleQuery | undefined
@@ -26,9 +45,9 @@ export const getFilterParamsFromBaseQuery = (
     }
 
     if (typeof baseQuery.params.filter === 'string') {
-        return baseQuery.params.filter
-            .split(COMMA_OUTSIDE_BRACKETS_PATTERN)
-            .filter((str) => str.length > 0)
+        return splitOnCommasOutsideBrackets(baseQuery.params.filter).filter(
+            (str) => str.length > 0
+        )
     } else if (
         Array.isArray(baseQuery.params.filter) &&
         baseQuery.params.filter.every((str) => isPopulatedString(str))
