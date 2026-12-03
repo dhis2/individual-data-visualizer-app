@@ -1,4 +1,3 @@
-import { useSyncAutoCollapse } from '@components/sidebar/sidebar-disabling'
 import { useAppDispatch, useAppSelector } from '@hooks'
 import {
     addDimensionCardCollapsedState,
@@ -44,10 +43,6 @@ export const DimensionCard: FC<DimensionCardProps> = ({
             dispatch(removeDimensionCardCollapsedState(dimensionCardKey))
         }
     }, [dispatch, dimensionCardKey])
-
-    /* Declared after the register effect above so that, on mount, the card is
-     * registered before this syncs its auto-collapsed state. */
-    useSyncAutoCollapse(dimensionCardKey)
 
     return (
         <div

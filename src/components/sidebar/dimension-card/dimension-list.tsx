@@ -1,7 +1,6 @@
 import type { EngineError } from '@api/parse-engine-error'
 import { SkeletonChip } from '@components/shared/skeleton-chip'
 import { DraggableDimensionItem } from '@components/sidebar/dimension-item'
-import { useShouldAutoCollapseCard } from '@components/sidebar/sidebar-disabling'
 import type { UseDimensionListResult } from '@components/sidebar/use-dimension-list'
 import i18n from '@dhis2/d2-i18n'
 import { CircularLoader, IconErrorFilled16 } from '@dhis2/ui'
@@ -130,15 +129,13 @@ export const DimensionList: FC<DimensionListProps> = ({
     ...contentProps
 }) => {
     const dispatch = useAppDispatch()
-    const shouldAutoCollapse = useShouldAutoCollapseCard(dimensionCardKey)
     const { dimensions, resolvedSearchTerm } = contentProps
     const hasSearchMatches = resolvedSearchTerm !== '' && dimensions.length > 0
 
     /* A search opens the collapsed card (and subsection) holding its matches,
-     * but never collapses one, and leaves a card collapsed while its
-     * dimensions can't be used. */
+     * but never collapses one. */
     useEffect(() => {
-        if (hasSearchMatches && !shouldAutoCollapse) {
+        if (hasSearchMatches) {
             dispatch(
                 expandDimensionCardForSearchMatch({
                     cardKey: dimensionCardKey,
@@ -149,7 +146,6 @@ export const DimensionList: FC<DimensionListProps> = ({
     }, [
         hasSearchMatches,
         resolvedSearchTerm,
-        shouldAutoCollapse,
         dimensionCardKey,
         dimensionSubsectionKey,
         dispatch,
