@@ -1815,4 +1815,128 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
         expect(result.current.dimensions[0].name).toBe('Attribute 1')
         expect(result.current.hasMore).toBe(false) // No pager in response
     })
+
+    describe('a query for several dimension types', () => {
+        const multiTypeQuery: SingleQuery = {
+            resource: 'analytics/events/query/dimensions',
+            params: {
+                filter: [
+                    'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]',
+                ],
+            },
+        }
+        const allTypesFilter =
+            'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]'
+        const category = createDimension({
+            id: 'stage-1.cat-1',
+            name: 'Implementing Partner',
+            dimensionType: 'CATEGORY',
+        })
+        const renderMultiTypeList = (store: ReturnType<typeof setupStore>) =>
+            renderHookAndWaitForInitialLoad(
+                () =>
+                    useDimensionList({
+                        dimensionListKey: 'event-program-indicators',
+                        baseQuery: multiTypeQuery,
+                    }),
+                store
+            )
+
+        it('asks only for the filtered type', async () => {
+            mockApiResponse = {
+                dimensions: [category],
+                pager: { page: 1, pageCount: 1, pageSize: 10, total: 1 },
+            }
+            const store = createStoreWithPreloadedState({ filter: 'CATEGORY' })
+
+            const { result } = await renderMultiTypeList(store)
+
+            expect(lastInitiateQuery?.params?.filter).toEqual([
+                'dimensionType:eq:CATEGORY',
+            ])
+            expect(result.current.dimensions).toEqual([category])
+        })
+
+        it('fetches the first page again when the filter picks or clears one of the types', async () => {
+            mockApiResponse = {
+                dimensions: [mockApiDimension, category],
+                pager: { page: 1, pageCount: 1, pageSize: 10, total: 2 },
+            }
+            const store = createStoreWithPreloadedState()
+
+            const { result } = await renderMultiTypeList(store)
+
+            mockApiResponse = {
+                dimensions: [category],
+                pager: { page: 1, pageCount: 1, pageSize: 10, total: 1 },
+            }
+            act(() => {
+                store.dispatch(setFilter('CATEGORY'))
+            })
+            await act(() => vi.advanceTimersByTimeAsync(mockApiDelay))
+
+            expect(lastInitiateQuery?.params?.filter).toEqual([
+                'dimensionType:eq:CATEGORY',
+            ])
+            expect(lastInitiateQuery?.params?.page).toBe(1)
+            expect(result.current.dimensions).toEqual([category])
+
+            mockApiResponse = {
+                dimensions: [mockApiDimension, category],
+                pager: { page: 1, pageCount: 1, pageSize: 10, total: 2 },
+            }
+            act(() => {
+                store.dispatch(clearFilter())
+            })
+            await act(() => vi.advanceTimersByTimeAsync(mockApiDelay))
+
+            expect(lastInitiateQuery?.params?.filter).toEqual([allTypesFilter])
+            expect(result.current.dimensions).toEqual([
+                mockApiDimension,
+                category,
+            ])
+        })
+
+        it('does not fetch when the filter is not one of the types', async () => {
+            const store = createStoreWithPreloadedState()
+            await renderMultiTypeList(store)
+            const callCount = mockInitiateCallCount
+
+            act(() => {
+                store.dispatch(setFilter('PROGRAM_INDICATOR'))
+            })
+            await act(() => vi.advanceTimersByTimeAsync(mockApiDelay))
+
+            expect(mockInitiateCallCount).toBe(callCount)
+        })
+
+        it('fetches for a filter picked during a fetch once that fetch is done', async () => {
+            mockApiResponse = {
+                dimensions: [category],
+                pager: { page: 1, pageCount: 1, pageSize: 10, total: 1 },
+            }
+            const store = createStoreWithPreloadedState()
+            const { result } = renderHookWithReduxStoreProvider(
+                () =>
+                    useDimensionList({
+                        dimensionListKey: 'event-program-indicators',
+                        baseQuery: multiTypeQuery,
+                    }),
+                store
+            )
+
+            act(() => {
+                store.dispatch(setFilter('CATEGORY'))
+            })
+            expect(mockInitiateCallCount).toBe(1)
+
+            await act(() => vi.advanceTimersByTimeAsync(mockApiDelay))
+            await act(() => vi.advanceTimersByTimeAsync(mockApiDelay))
+
+            expect(
+                allInitiateQueries.map((query) => query.params?.filter)
+            ).toEqual([[allTypesFilter], ['dimensionType:eq:CATEGORY']])
+            expect(result.current.dimensions).toEqual([category])
+        })
+    })
 })

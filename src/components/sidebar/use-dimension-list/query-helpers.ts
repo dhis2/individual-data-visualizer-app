@@ -1,6 +1,11 @@
 import { getAggregatableDimensionFields, getIdNameFields } from '@modules/query'
 import { isObject, isPopulatedString } from '@modules/utils/guards'
-import type { CurrentUser, DimensionType, SingleQuery } from '@types'
+import type {
+    CurrentUser,
+    DataSourceFilter,
+    DimensionType,
+    SingleQuery,
+} from '@types'
 
 export const STAGE_DATA_DIMENSION_TYPES: DimensionType[] = [
     'DATA_ELEMENT',
@@ -62,11 +67,38 @@ export const getDimensionTypesFromBaseQuery = (
     return null
 }
 
+const getDimensionTypeFilter = (dimensionTypes: DimensionType[]): string =>
+    dimensionTypes.length === 1
+        ? `dimensionType:eq:${dimensionTypes[0]}`
+        : `dimensionType:in:[${dimensionTypes.join(',')}]`
+
+/* A query for several types asks for the filtered type only, so every page
+ * holds items of that type. */
+const isNarrowedByFilter = (
+    dimensionTypes: DimensionType[] | null,
+    filter: DataSourceFilter | null
+): filter is DataSourceFilter =>
+    filter !== null &&
+    dimensionTypes !== null &&
+    dimensionTypes.length > 1 &&
+    dimensionTypes.includes(filter)
+
+export const getRequestedDimensionTypes = (
+    baseQuery: SingleQuery | undefined,
+    filter: DataSourceFilter | null
+): DimensionType[] | null => {
+    const dimensionTypes = getDimensionTypesFromBaseQuery(baseQuery)
+    return isNarrowedByFilter(dimensionTypes, filter)
+        ? [filter]
+        : dimensionTypes
+}
+
 type BuildQueryConfig = {
     baseQuery: SingleQuery
     searchTerm: string
     page: number
     nameProp: CurrentUser['settings']['displayNameProperty']
+    filter: DataSourceFilter | null
 }
 
 export const buildQuery = ({
@@ -74,11 +106,17 @@ export const buildQuery = ({
     searchTerm,
     page,
     nameProp,
+    filter,
 }: BuildQueryConfig): SingleQueryWithFilterParam => {
     const query = { ...baseQuery }
+    const requestedDimensionTypes = getRequestedDimensionTypes(query, filter)
     const params = {
         ...query.params,
-        filter: getFilterParamsFromBaseQuery(query),
+        filter: getFilterParamsFromBaseQuery(query).map((param) =>
+            requestedDimensionTypes && parseDimensionTypeFilter(param)
+                ? getDimensionTypeFilter(requestedDimensionTypes)
+                : param
+        ),
         page,
     }
 
@@ -96,11 +134,6 @@ type SharedParamsConfig = {
     nameProp: CurrentUser['settings']['displayNameProperty']
     dimensionTypes: DimensionType[]
 }
-
-const getDimensionTypeFilter = (dimensionTypes: DimensionType[]): string =>
-    dimensionTypes.length === 1
-        ? `dimensionType:eq:${dimensionTypes[0]}`
-        : `dimensionType:in:[${dimensionTypes.join(',')}]`
 
 const createSharedParams = ({
     nameProp,
