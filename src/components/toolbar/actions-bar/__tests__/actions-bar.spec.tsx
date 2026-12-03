@@ -145,6 +145,22 @@ describe('ActionsBar', () => {
         expect(getVisualizationId(store)).toBe('visId')
     })
 
+    it.each([
+        ['file-menu-rename', 'Rename pivot table'],
+        ['file-menu-saveas', 'Save pivot table as'],
+        ['file-menu-delete', 'Delete pivot table'],
+    ])(
+        'names a pivot table in the dialog that %s opens',
+        async (menuItem, title) => {
+            await renderActionsBar(makeEditedSavedVis({ type: 'PIVOT_TABLE' }))
+
+            await userEvent.click(screen.getByText('File'))
+            await userEvent.click(screen.getByTestId(menuItem))
+
+            expect(await screen.findByText(title)).toBeInTheDocument()
+        }
+    )
+
     describe('Save of an edited legacy visualization', () => {
         it('explains on the Save button why it is disabled', async () => {
             await renderActionsBar(makeEditedSavedVis({ legacy: true }))
