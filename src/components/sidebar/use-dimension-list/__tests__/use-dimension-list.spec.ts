@@ -1638,72 +1638,70 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
         expect(result.current.dimensions).toEqual([])
     })
 
-    it('returns hasNoData true when no fixed dimensions and fetch returns empty', async () => {
-        mockApiResponse = {
-            dimensions: [],
-            pager: { page: 1, pageCount: 1, pageSize: 50, total: 0 },
+    describe('hasNoData', () => {
+        const fetchEmptyList = async ({
+            dimensionTypes = DATA_ELEMENT_TYPES,
+            fixedDimensions,
+            ...storeOverrides
+        }: {
+            dimensionTypes?: readonly DimensionType[]
+            fixedDimensions?: DimensionMetadataItem[]
+            searchTerm?: string
+            filter?: DimensionType
+        } = {}) => {
+            mockApiResponse = {
+                dimensions: [],
+                pager: { page: 1, pageCount: 1, pageSize: 50, total: 0 },
+            }
+            const { result } = await renderHookAndWaitForInitialLoad(
+                () =>
+                    useDimensionList({
+                        dimensionListKey: 'event-program-indicators',
+                        baseQuery,
+                        dimensionTypes,
+                        fixedDimensions,
+                    }),
+                createStoreWithPreloadedState(storeOverrides)
+            )
+            return result.current
         }
 
-        const store = createStoreWithPreloadedState({ filter: 'DATA_ELEMENT' })
+        it('is true when an empty list was fetched without search or filter', async () => {
+            expect((await fetchEmptyList()).hasNoData).toBe(true)
+        })
 
-        const { result } = await renderHookAndWaitForInitialLoad(
-            () =>
-                useDimensionList({
-                    dimensionListKey: 'event-program-indicators',
-                    baseQuery,
-                    dimensionTypes: DATA_ELEMENT_TYPES,
-                }),
-            store
-        )
+        it('is true when the filter is the only type of the list', async () => {
+            expect(
+                (await fetchEmptyList({ filter: 'DATA_ELEMENT' })).hasNoData
+            ).toBe(true)
+        })
 
-        expect(result.current.hasNoData).toBe(true)
-        expect(result.current.dimensions).toEqual([])
-    })
+        it('is false when the filter leaves out some types of the list', async () => {
+            const result = await fetchEmptyList({
+                dimensionTypes: STAGE_DIMENSION_TYPES,
+                filter: 'DATA_ELEMENT',
+            })
+            expect(result.hasNoData).toBe(false)
+        })
 
-    it('returns hasNoData false when fixed dimensions exist', async () => {
-        const fixedDimensions: DimensionMetadataItem[] = [
-            createDimension({
-                id: 'fixed-1',
-                name: 'Fixed Dimension',
-                dimensionType: 'DATA_ELEMENT',
-            }),
-        ]
+        it('is false when an empty list was fetched with a search', async () => {
+            expect(
+                (await fetchEmptyList({ searchTerm: 'malaria' })).hasNoData
+            ).toBe(false)
+        })
 
-        const store = createStoreWithPreloadedState()
-
-        const { result } = renderHookWithReduxStoreProvider(
-            () =>
-                useDimensionList({
-                    dimensionListKey: 'event-program-indicators',
-                    fixedDimensions,
-                }),
-            store
-        )
-
-        expect(result.current.hasNoData).toBe(false)
-        expect(result.current.dimensions).toEqual(fixedDimensions)
-    })
-
-    it('returns hasNoData false when fetch returns data', async () => {
-        mockApiResponse = {
-            dimensions: [mockApiDimension],
-            pager: { page: 1, pageCount: 1, pageSize: 50, total: 1 },
-        }
-
-        const store = createStoreWithPreloadedState({ filter: 'DATA_ELEMENT' })
-
-        const { result } = await renderHookAndWaitForInitialLoad(
-            () =>
-                useDimensionList({
-                    dimensionListKey: 'event-program-indicators',
-                    baseQuery,
-                    dimensionTypes: DATA_ELEMENT_TYPES,
-                }),
-            store
-        )
-
-        expect(result.current.hasNoData).toBe(false)
-        expect(result.current.dimensions).toEqual([mockApiDimension])
+        it('is false when the list has fixed dimensions', async () => {
+            const result = await fetchEmptyList({
+                fixedDimensions: [
+                    createDimension({
+                        id: 'fixed-1',
+                        name: 'Fixed Dimension',
+                        dimensionType: 'DATA_ELEMENT',
+                    }),
+                ],
+            })
+            expect(result.hasNoData).toBe(false)
+        })
     })
 
     it('handles unmount during active fetch', async () => {

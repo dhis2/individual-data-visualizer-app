@@ -66,17 +66,15 @@ describe('CardProgramIndicators (enrollment)', () => {
         mockUseSelectedDimensionCount.mockReturnValue(0)
     })
 
-    it('returns null when there are no dimensions', () => {
+    it('renders the card when the list is empty', () => {
         mockUseDimensionList.mockReturnValue({
             ...defaultListResult,
             dimensions: [],
         })
 
-        const { container } = render(
-            <CardProgramIndicators program={createProgram()} />
-        )
+        render(<CardProgramIndicators program={createProgram()} />)
 
-        expect(container.innerHTML).toBe('')
+        expect(screen.getByTestId('dimension-card')).toBeInTheDocument()
     })
 
     it('renders the card when dimensions exist', () => {

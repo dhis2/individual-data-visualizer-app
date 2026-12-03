@@ -165,4 +165,27 @@ describe('DimensionList', () => {
             store.getState().dimensionSelection.dimensionCardCollapsedStates
         ).toEqual({ enrollment: false })
     })
+
+    it.each([
+        {
+            hasNoData: true,
+            isDisabledByFilter: false,
+            message: 'No data found',
+        },
+        { hasNoData: false, isDisabledByFilter: false, message: 'No results' },
+        { hasNoData: true, isDisabledByFilter: true, message: 'No results' },
+    ])(
+        'shows "$message" for an empty list with hasNoData $hasNoData and isDisabledByFilter $isDisabledByFilter',
+        async ({ hasNoData, isDisabledByFilter, message }) => {
+            await renderWithAppWrapper(
+                <DimensionList
+                    {...listResult}
+                    hasNoData={hasNoData}
+                    isDisabledByFilter={isDisabledByFilter}
+                    dimensionCardKey="enrollment"
+                />
+            )
+            expect(screen.getByText(message)).toBeInTheDocument()
+        }
+    )
 })

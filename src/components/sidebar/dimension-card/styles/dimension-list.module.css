@@ -27,13 +27,6 @@
     inline-size: fit-content;
     max-inline-size: max-content;
 }
-.noData {
-    padding: 8px;
-    color: var(--colors-grey500);
-    text-align: center;
-    font-size: 14px;
-    line-height: 16px;
-}
 .noResults {
     padding: 0 8px 4px;
     color: var(--colors-grey600);

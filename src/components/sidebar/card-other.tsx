@@ -37,10 +37,6 @@ export const CardOther: FC = () => {
     })
     const selectedCount = useSelectedDimensionCount(isSelectedMatchFn)
 
-    if (listProps.dimensions.length === 0) {
-        return null
-    }
-
     return (
         <DimensionCard
             dimensionCardKey={CARD_AND_LIST_KEY}

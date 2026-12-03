@@ -73,9 +73,11 @@ const DimensionListContent: FC<DimensionListContentProps> = ({
         return (
             <li
                 data-test="dimension-list-empty-list-item"
-                className={hasNoData ? classes.noData : classes.noResults}
+                className={classes.noResults}
             >
-                {hasNoData ? i18n.t('No data found') : i18n.t('No results')}
+                {hasNoData && !isDisabledByFilter
+                    ? i18n.t('No data found')
+                    : i18n.t('No results')}
             </li>
         )
     }
