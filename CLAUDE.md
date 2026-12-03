@@ -368,7 +368,10 @@ and consumed by both the sidebar cards and the metadata provider.
 
 Non-fixed dimensions use compound or plain IDs depending on their type:
 
-- **Data elements, categories, COGS** → compound: `stageId.dimensionId`
+- **Data elements, categories, COGS** → compound: `stageId.dimensionId`. The sidebar fetches
+  them per stage from `analytics/events/query/dimensions`, which returns data elements as
+  `stageId.dimensionId` but categories and COGS plain; `createStageTransformer` keys them all
+  `stageId.dimensionId`, so a loaded one shows as selected
 - **Program indicators** → **plain** `dimensionId` (no prefix, even though their dimension
   records carry `program`/`programStage` context)
 - **Tracked entity attributes** → `trackedEntityTypeId.dimensionId` whenever there is a
