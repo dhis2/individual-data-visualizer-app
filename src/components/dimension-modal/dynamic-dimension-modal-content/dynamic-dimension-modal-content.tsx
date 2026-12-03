@@ -82,13 +82,7 @@ export const DynamicDimensionModalContent: FC<
         /* The list holds only the current search result: items selected
          * earlier may be missing from it, but are named in the metadata store
          * already. */
-        const selectedListItems = data.filter((item) =>
-            selected.includes(item.id)
-        )
-
-        addMetadata(
-            Object.fromEntries(selectedListItems.map((item) => [item.id, item]))
-        )
+        addMetadata(data.filter((item) => selected.includes(item.id)))
 
         dispatch(
             setVisUiConfigItemsByDimension({
