@@ -16,7 +16,13 @@ import { describe, expect, it, vi } from 'vitest'
 import { DimensionList } from '../dimension-list'
 
 vi.mock('@components/sidebar/dimension-item', () => ({
-    DraggableDimensionItem: () => null,
+    DraggableDimensionItem: ({
+        dimension,
+        disabled,
+    }: {
+        dimension: DimensionMetadataItem
+        disabled?: boolean
+    }) => <button disabled={disabled}>{dimension.name}</button>,
 }))
 
 const match: DimensionMetadataItem = {
@@ -188,4 +194,27 @@ describe('DimensionList', () => {
             expect(screen.getByText(message)).toBeInTheDocument()
         }
     )
+
+    it('disables its items when it has a disabled message', async () => {
+        await renderWithAppWrapper(
+            <DimensionList
+                {...listResult}
+                dimensions={[match]}
+                dimensionCardKey="enrollment"
+                disabledMessage="Cannot be used"
+            />
+        )
+        expect(screen.getByRole('button', { name: 'Weight' })).toBeDisabled()
+    })
+
+    it('leaves its items enabled without a disabled message', async () => {
+        await renderWithAppWrapper(
+            <DimensionList
+                {...listResult}
+                dimensions={[match]}
+                dimensionCardKey="enrollment"
+            />
+        )
+        expect(screen.getByRole('button', { name: 'Weight' })).toBeEnabled()
+    })
 })

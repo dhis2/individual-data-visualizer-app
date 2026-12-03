@@ -6,6 +6,7 @@ import { CardProgramIndicators } from '../card-program-indicators'
 
 const mockUseDimensionList = vi.fn()
 const mockUseSelectedDimensionCount = vi.fn()
+const mockUseProgramIndicatorsDisabledMessage = vi.fn()
 
 vi.mock('@hooks', () => ({
     useCurrentUser: () => ({
@@ -20,6 +21,11 @@ vi.mock('@components/sidebar/use-dimension-list', () => ({
 vi.mock('@components/sidebar/use-selected-dimension-count', () => ({
     useSelectedDimensionCount: (...args: unknown[]) =>
         mockUseSelectedDimensionCount(...args),
+}))
+
+vi.mock('@components/sidebar/use-program-indicators-disabled-message', () => ({
+    useProgramIndicatorsDisabledMessage: () =>
+        mockUseProgramIndicatorsDisabledMessage(),
 }))
 
 vi.mock('@components/sidebar/dimension-card', () => ({
@@ -37,7 +43,9 @@ vi.mock('@components/sidebar/dimension-card', () => ({
             {children}
         </div>
     ),
-    DimensionList: () => <div data-test="dimension-list" />,
+    DimensionList: ({ disabledMessage }: { disabledMessage?: string }) => (
+        <div data-test="dimension-list">{disabledMessage}</div>
+    ),
 }))
 
 const defaultListResult: UseDimensionListResult = {
@@ -118,6 +126,18 @@ describe('CardProgramIndicators (enrollment)', () => {
         expect(screen.getByTestId('dimension-card')).toHaveAttribute(
             'data-card-key',
             'enrollment-program-indicators'
+        )
+    })
+
+    it('disables the list with the message for the visualization type', () => {
+        mockUseProgramIndicatorsDisabledMessage.mockReturnValue(
+            'Program indicators cannot be used in a Pivot table.'
+        )
+
+        render(<CardProgramIndicators program={createProgram()} />)
+
+        expect(screen.getByTestId('dimension-list')).toHaveTextContent(
+            'Program indicators cannot be used in a Pivot table.'
         )
     })
 })

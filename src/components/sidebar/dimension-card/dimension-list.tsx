@@ -9,16 +9,19 @@ import { expandDimensionCardForSearchMatch } from '@store/dimensions-selection-s
 import type { DimensionCardKey, Program, ProgramStage } from '@types'
 import cx from 'classnames'
 import { useEffect, type FC } from 'react'
+import { DisabledListTooltip } from './disabled-list-tooltip'
 import classes from './styles/dimension-list.module.css'
 
 type DimensionListContentProps = UseDimensionListResult & {
     program?: Program
     programStage?: ProgramStage
+    disabled?: boolean
 }
 
-type DimensionListProps = DimensionListContentProps & {
+type DimensionListProps = Omit<DimensionListContentProps, 'disabled'> & {
     dimensionCardKey: DimensionCardKey
     dimensionSubsectionKey?: string
+    disabledMessage?: string
 }
 
 const ErrorListItem: FC<{ error: EngineError; isEmptyList: boolean }> = ({
@@ -64,6 +67,7 @@ const DimensionListContent: FC<DimensionListContentProps> = ({
     loadMore,
     program,
     programStage,
+    disabled,
 }) => {
     if (isLoading) {
         return <LoaderSkeleton />
@@ -90,6 +94,7 @@ const DimensionListContent: FC<DimensionListContentProps> = ({
                         dimension={dimension}
                         program={program}
                         programStage={programStage}
+                        disabled={disabled}
                     />
                 </li>
             ))}
@@ -128,6 +133,7 @@ const DimensionListContent: FC<DimensionListContentProps> = ({
 export const DimensionList: FC<DimensionListProps> = ({
     dimensionCardKey,
     dimensionSubsectionKey,
+    disabledMessage,
     ...contentProps
 }) => {
     const dispatch = useAppDispatch()
@@ -153,9 +159,20 @@ export const DimensionList: FC<DimensionListProps> = ({
         dispatch,
     ])
 
-    return (
+    const list = (
         <ul className={classes.list} data-test="dimension-list">
-            <DimensionListContent {...contentProps} />
+            <DimensionListContent
+                {...contentProps}
+                disabled={Boolean(disabledMessage)}
+            />
         </ul>
+    )
+
+    return disabledMessage ? (
+        <DisabledListTooltip message={disabledMessage}>
+            {list}
+        </DisabledListTooltip>
+    ) : (
+        list
     )
 }

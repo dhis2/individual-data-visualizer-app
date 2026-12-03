@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-04T11:30:25.793Z\n"
-"PO-Revision-Date: 2026-12-04T11:30:25.794Z\n"
+"POT-Creation-Date: 2026-12-04T11:30:40.138Z\n"
+"PO-Revision-Date: 2026-12-04T11:30:40.138Z\n"
 
 msgid "Network error"
 msgstr "Network error"
@@ -830,6 +830,9 @@ msgstr "Search"
 
 msgid "Clear search"
 msgstr "Clear search"
+
+msgid "Program indicators cannot be used in a {{- visType}}."
+msgstr "Program indicators cannot be used in a {{- visType}}."
 
 msgid "Your most viewed visualizations"
 msgstr "Your most viewed visualizations"

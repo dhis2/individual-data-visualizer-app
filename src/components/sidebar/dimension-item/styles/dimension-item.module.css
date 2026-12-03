@@ -17,6 +17,13 @@
     fill: var(--colors-teal800);
 }
 
+/* The tooltip that explains why sits on the list, so the hover has to reach it */
+.disabled {
+    color: var(--colors-grey500);
+    fill: var(--colors-grey500);
+    pointer-events: none;
+}
+
 .icon {
     align-self: flex-start;
     block-size: 16px;

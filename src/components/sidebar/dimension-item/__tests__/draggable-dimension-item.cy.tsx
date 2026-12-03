@@ -51,4 +51,20 @@ describe('<DraggableDimensionItem />', () => {
         cy.get('body').realHover({ position: 'bottomLeft' })
         cy.getByDataTest('add-button-test-dimension').should('not.be.visible')
     })
+
+    it('cannot be used or focused when disabled', () => {
+        cy.mount(
+            <TestWrapper>
+                <DraggableDimensionItem dimension={testDimension} disabled />
+            </TestWrapper>
+        )
+
+        cy.getByDataTest('dimension-item').should('be.disabled')
+        cy.getByDataTest('add-button-test-dimension').should('not.exist')
+        cy.get('[aria-roledescription="draggable item"]').should(
+            'have.attr',
+            'tabindex',
+            '-1'
+        )
+    })
 })
