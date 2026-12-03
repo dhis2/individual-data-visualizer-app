@@ -7,7 +7,7 @@ import {
     getEventFixedDimensions,
 } from '@components/sidebar/get-event-fixed-dimensions'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
-import { getDataElementQuery } from '@components/sidebar/use-dimension-list/query-helpers'
+import { getStageDimensionsQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,
@@ -35,7 +35,7 @@ export const ProgramStageSubsection: FC<{
     } = useCurrentUser()
     const dimensionListKey: DimensionListKey = `stage-${programStage.id}`
     const baseQuery = useMemo(
-        () => getDataElementQuery(programStage.id, displayNameProperty),
+        () => getStageDimensionsQuery(programStage.id, displayNameProperty),
         [programStage.id, displayNameProperty]
     )
     const fixedDimensions = useMemo(

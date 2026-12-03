@@ -6,8 +6,8 @@ import {
     getEnrollmentProgramIndicatorQuery,
     getEventProgramIndicatorQuery,
     getProgramAttributeQuery,
-    getDataElementQuery,
-    getDataElementQueryTemplate,
+    getStageDimensionsQuery,
+    getStageDimensionsQueryTemplate,
     getOtherDimensionsQuery,
 } from '../query-helpers'
 
@@ -265,15 +265,15 @@ describe('dimension query helpers', () => {
         })
     })
 
-    describe('getDataElementQuery', () => {
-        it('creates data element query with displayName', () => {
-            const result = getDataElementQuery('stage-789', 'displayName')
+    describe('getStageDimensionsQuery', () => {
+        it('creates the stage dimensions query with displayName', () => {
+            const result = getStageDimensionsQuery('stage-789', 'displayName')
 
             expect(result).toMatchInlineSnapshot(`
               {
                 "params": {
                   "fields": "id,displayName~rename(name),valueType,aggregationType,dimensionType,optionSet",
-                  "filter": "dimensionType:eq:DATA_ELEMENT",
+                  "filter": "dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]",
                   "order": "displayName:asc",
                   "pageSize": 10,
                   "paging": true,
@@ -285,15 +285,15 @@ describe('dimension query helpers', () => {
         })
     })
 
-    describe('getDataElementQueryTemplate', () => {
-        it('creates data element query template without programStageId', () => {
-            const result = getDataElementQueryTemplate('displayName')
+    describe('getStageDimensionsQueryTemplate', () => {
+        it('creates the stage dimensions query template without programStageId', () => {
+            const result = getStageDimensionsQueryTemplate('displayName')
 
             expect(result).toMatchInlineSnapshot(`
               {
                 "params": {
                   "fields": "id,displayName~rename(name),valueType,aggregationType,dimensionType,optionSet",
-                  "filter": "dimensionType:eq:DATA_ELEMENT",
+                  "filter": "dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]",
                   "order": "displayName:asc",
                   "pageSize": 10,
                   "paging": true,

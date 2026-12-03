@@ -1,6 +1,12 @@
 import { getAggregatableDimensionFields, getIdNameFields } from '@modules/query'
 import { isObject, isPopulatedString } from '@modules/utils/guards'
-import type { CurrentUser, SingleQuery } from '@types'
+import type { CurrentUser, DimensionType, SingleQuery } from '@types'
+
+export const STAGE_DATA_DIMENSION_TYPES: DimensionType[] = [
+    'DATA_ELEMENT',
+    'CATEGORY',
+    'CATEGORY_OPTION_GROUP_SET',
+]
 
 export type SingleQueryWithFilterParam = Omit<SingleQuery, 'params'> & {
     params: Omit<SingleQuery['params'], 'filter' | 'page'> & {
@@ -62,17 +68,22 @@ export const buildQuery = ({
 
 type SharedParamsConfig = {
     nameProp: CurrentUser['settings']['displayNameProperty']
-    dimensionType: string
+    dimensionTypes: DimensionType[]
 }
+
+const getDimensionTypeFilter = (dimensionTypes: DimensionType[]): string =>
+    dimensionTypes.length === 1
+        ? `dimensionType:eq:${dimensionTypes[0]}`
+        : `dimensionType:in:[${dimensionTypes.join(',')}]`
 
 const createSharedParams = ({
     nameProp,
-    dimensionType,
+    dimensionTypes,
 }: SharedParamsConfig) => ({
     pageSize: 10,
     order: `${nameProp}:asc`,
     paging: true,
-    filter: `dimensionType:eq:${dimensionType}`,
+    filter: getDimensionTypeFilter(dimensionTypes),
 })
 
 const getDataItemFields = (
@@ -88,7 +99,10 @@ export const getEnrollmentProgramIndicatorQuery = (
 ): SingleQuery => ({
     resource: 'analytics/enrollments/query/dimensions',
     params: {
-        ...createSharedParams({ nameProp, dimensionType: 'PROGRAM_INDICATOR' }),
+        ...createSharedParams({
+            nameProp,
+            dimensionTypes: ['PROGRAM_INDICATOR'],
+        }),
         fields: getDataItemFields(nameProp),
         programId,
     },
@@ -100,7 +114,10 @@ export const getEventProgramIndicatorQuery = (
 ): SingleQuery => ({
     resource: 'analytics/events/query/dimensions',
     params: {
-        ...createSharedParams({ nameProp, dimensionType: 'PROGRAM_INDICATOR' }),
+        ...createSharedParams({
+            nameProp,
+            dimensionTypes: ['PROGRAM_INDICATOR'],
+        }),
         fields: getDataItemFields(nameProp),
         programId,
     },
@@ -116,34 +133,34 @@ export const getProgramAttributeQuery = (
 ): SingleQuery => ({
     resource: 'analytics/trackedEntities/query/dimensions',
     params: {
-        ...createSharedParams({ nameProp, dimensionType: 'PROGRAM_ATTRIBUTE' }),
+        ...createSharedParams({
+            nameProp,
+            dimensionTypes: ['PROGRAM_ATTRIBUTE'],
+        }),
         fields: getDataItemFields(nameProp),
         trackedEntityType: trackedEntityTypeId,
         program: programId,
     },
 })
 
-/**
- * Create query for data elements without program stage ID (template)
- */
-export const getDataElementQueryTemplate = (
+export const getStageDimensionsQueryTemplate = (
     nameProp: CurrentUser['settings']['displayNameProperty']
 ): SingleQuery => ({
     resource: 'analytics/events/query/dimensions',
     params: {
-        ...createSharedParams({ nameProp, dimensionType: 'DATA_ELEMENT' }),
+        ...createSharedParams({
+            nameProp,
+            dimensionTypes: STAGE_DATA_DIMENSION_TYPES,
+        }),
         fields: getDataItemFields(nameProp),
     },
 })
 
-/**
- * Create query for data elements (event data)
- */
-export const getDataElementQuery = (
+export const getStageDimensionsQuery = (
     programStageId: string,
     nameProp: CurrentUser['settings']['displayNameProperty']
 ): SingleQuery => {
-    const template = getDataElementQueryTemplate(nameProp)
+    const template = getStageDimensionsQueryTemplate(nameProp)
     return {
         ...template,
         params: {
@@ -163,7 +180,7 @@ export const getOtherDimensionsQuery = (
     params: {
         ...createSharedParams({
             nameProp,
-            dimensionType: 'ORGANISATION_UNIT_GROUP_SET',
+            dimensionTypes: ['ORGANISATION_UNIT_GROUP_SET'],
         }),
         fields: `${getIdNameFields(nameProp)},dimensionType`,
     },

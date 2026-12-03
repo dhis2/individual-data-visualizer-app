@@ -1,7 +1,7 @@
 import { DimensionCard } from '@components/sidebar/dimension-card'
 import { EVENT_WITH_REGISTRATION_FIXED_DIMENSION_TYPES } from '@components/sidebar/get-event-fixed-dimensions'
 import { computeIsDisabledByFilter } from '@components/sidebar/use-dimension-list'
-import { getDataElementQueryTemplate } from '@components/sidebar/use-dimension-list/query-helpers'
+import { getStageDimensionsQueryTemplate } from '@components/sidebar/use-dimension-list/query-helpers'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,
@@ -28,7 +28,7 @@ export const CardEvent: FC<CardEventProps> = ({ program }) => {
     } = useCurrentUser()
     const filter = useAppSelector(getFilter)
     const stageQueryWithoutStageId = useMemo(
-        () => getDataElementQueryTemplate(displayNameProperty),
+        () => getStageDimensionsQueryTemplate(displayNameProperty),
         [displayNameProperty]
     )
     const isDisabledByFilter = useMemo(
