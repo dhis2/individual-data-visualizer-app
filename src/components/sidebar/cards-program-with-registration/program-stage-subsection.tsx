@@ -8,6 +8,7 @@ import {
 } from '@components/sidebar/get-event-fixed-dimensions'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
 import { getStageDimensionsQuery } from '@components/sidebar/use-dimension-list/query-helpers'
+import { createStageTransformer } from '@components/sidebar/use-dimension-list/stage-transformer'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,
@@ -42,10 +43,15 @@ export const ProgramStageSubsection: FC<{
         () => getEventFixedDimensions(program, programStage),
         [program, programStage]
     )
+    const transformer = useMemo(
+        () => createStageTransformer(programStage.id),
+        [programStage.id]
+    )
     const listProps = useDimensionList({
         dimensionListKey,
         fixedDimensions,
         baseQuery,
+        transformer,
     })
     const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = useCallback(
         (dimension) =>

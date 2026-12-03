@@ -771,6 +771,30 @@ describe('MetadataStore.getMetadataItem — alias key resolution', () => {
 // addMetadata — deferred compound key processing
 // ---------------------------------------------------------------------------
 
+describe('MetadataStore — category keyed by its stage', () => {
+    it.each(['CATEGORY', 'CATEGORY_OPTION_GROUP_SET'])(
+        'reads the stage and program of a %s from its key',
+        (dimensionType) => {
+            const store = new TestMetadataStore(
+                {},
+                [] as unknown as AppCachedData['rootOrgUnits']
+            )
+            store.addMetadata(makeProgram('p1', 'ps1'))
+            store.addMetadata({
+                id: 'ps1.cat1',
+                name: 'Implementing Partner',
+                dimensionType,
+            })
+
+            expect(store.getMetadataItem('ps1.cat1')).toMatchObject({
+                dimensionId: 'cat1',
+                programStageId: 'ps1',
+                programId: 'p1',
+            })
+        }
+    )
+})
+
 describe('MetadataStore.addMetadata — deferred compound key processing', () => {
     let store: TestMetadataStore
 
