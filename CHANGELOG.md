@@ -1,3 +1,9 @@
+## [0.1.8](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.7...v0.1.8) (2026-12-03)
+
+### Bug Fixes
+
+* fetch category/category option group set by plain id ([#532](https://github.com/dhis2/individual-data-visualizer-app/issues/532)) ([5363ca8](https://github.com/dhis2/individual-data-visualizer-app/commit/5363ca837a69aaa1ca4d129b3620e815fba8e0ee))
+
 ## [0.1.7](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.6...v0.1.7) (2026-12-02)
 
 ### Bug Fixes
