@@ -53,7 +53,6 @@ const defaultListResult: UseDimensionListResult = {
     isLoading: false,
     isFetchingMore: false,
     hasMore: false,
-    hasNoData: false,
     loadMore: vi.fn(),
     isDisabledByFilter: false,
     resolvedSearchTerm: '',

@@ -51,7 +51,6 @@ export type UseDimensionListResult = {
     isFetchingMore: boolean
     error?: EngineError
     hasMore: boolean
-    hasNoData: boolean
     loadMore: () => void
     isDisabledByFilter: boolean
     resolvedSearchTerm: string
@@ -176,7 +175,6 @@ export const useDimensionList = ({
                 dimensions,
                 currentPage: page,
                 nextPage,
-                searchTerm,
             })
             appDispatch(setDimensionListLoadSuccess(dimensionListKey!))
             setResolvedSearchTerm(searchTerm)
@@ -251,7 +249,6 @@ export const useDimensionList = ({
             isFetchingMore: isDelayedFetchingMore,
             error: fetchState.error,
             hasMore: isInAsyncMode && fetchState.nextPage !== null,
-            hasNoData: fixedDimensions.length === 0 && fetchState.hasNoData,
             loadMore,
             isDisabledByFilter,
             resolvedSearchTerm,
@@ -262,9 +259,7 @@ export const useDimensionList = ({
             fetchState.isLoading,
             fetchState.nextPage,
             fetchState.error,
-            fetchState.hasNoData,
             isDelayedFetchingMore,
-            fixedDimensions.length,
             loadMore,
             isDisabledByFilter,
             resolvedSearchTerm,

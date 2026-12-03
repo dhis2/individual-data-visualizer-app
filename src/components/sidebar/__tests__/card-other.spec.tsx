@@ -44,7 +44,6 @@ const defaultListResult: UseDimensionListResult = {
     isLoading: false,
     isFetchingMore: false,
     hasMore: false,
-    hasNoData: false,
     loadMore: vi.fn(),
     isDisabledByFilter: false,
     resolvedSearchTerm: '',
@@ -56,15 +55,15 @@ describe('CardOther', () => {
         mockUseSelectedDimensionCount.mockReturnValue(0)
     })
 
-    it('returns null when there are no dimensions', () => {
+    it('renders the card when the list is empty', () => {
         mockUseDimensionList.mockReturnValue({
             ...defaultListResult,
             dimensions: [],
         })
 
-        const { container } = render(<CardOther />)
+        render(<CardOther />)
 
-        expect(container.innerHTML).toBe('')
+        expect(screen.getByTestId('dimension-card')).toBeInTheDocument()
     })
 
     it('renders the card when dimensions exist', () => {
