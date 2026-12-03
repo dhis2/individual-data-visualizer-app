@@ -2,6 +2,7 @@ import type { SingleQuery } from '@types'
 import { describe, it, expect } from 'vitest'
 import {
     buildQuery,
+    getDimensionTypesFromBaseQuery,
     getFilterParamsFromBaseQuery,
     getEnrollmentProgramIndicatorQuery,
     getEventProgramIndicatorQuery,
@@ -55,6 +56,19 @@ describe('getFilterParamsFromBaseQuery', () => {
         ])
     })
 
+    it('keeps the commas of an in: list inside its filter', () => {
+        const baseQuery: SingleQuery = {
+            resource: 'dimensions',
+            params: {
+                filter: 'dimensionType:in:[DATA_ELEMENT,CATEGORY],displayName:ilike:a',
+            },
+        }
+        expect(getFilterParamsFromBaseQuery(baseQuery)).toEqual([
+            'dimensionType:in:[DATA_ELEMENT,CATEGORY]',
+            'displayName:ilike:a',
+        ])
+    })
+
     it('copies array filter', () => {
         const baseQuery = {
             resource: 'dimensions',
@@ -92,6 +106,32 @@ describe('getFilterParamsFromBaseQuery', () => {
         expect(() => getFilterParamsFromBaseQuery(baseQuery)).toThrow(
             'Invalid filter query params'
         )
+    })
+})
+
+describe('getDimensionTypesFromBaseQuery', () => {
+    it('returns null when the query has no dimension type filter', () => {
+        const baseQuery: SingleQuery = {
+            resource: 'dimensions',
+            params: { filter: 'displayName:ilike:a' },
+        }
+        expect(getDimensionTypesFromBaseQuery(baseQuery)).toBeNull()
+    })
+
+    it('reads a single type from an eq: filter', () => {
+        expect(
+            getDimensionTypesFromBaseQuery(
+                getProgramAttributeQuery('program-1', 'tet-1', 'displayName')
+            )
+        ).toEqual(['PROGRAM_ATTRIBUTE'])
+    })
+
+    it('reads every type from an in: filter', () => {
+        expect(
+            getDimensionTypesFromBaseQuery(
+                getStageDimensionsQuery('stage-1', 'displayName')
+            )
+        ).toEqual(['DATA_ELEMENT', 'CATEGORY', 'CATEGORY_OPTION_GROUP_SET'])
     })
 })
 

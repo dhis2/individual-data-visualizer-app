@@ -15,6 +15,9 @@ export type SingleQueryWithFilterParam = Omit<SingleQuery, 'params'> & {
     }
 }
 
+// Keeps the commas of an `in:[a,b]` value inside its filter
+const COMMA_OUTSIDE_BRACKETS_PATTERN = /,(?![^[]*\])/
+
 export const getFilterParamsFromBaseQuery = (
     baseQuery: SingleQuery | undefined
 ): string[] => {
@@ -24,7 +27,7 @@ export const getFilterParamsFromBaseQuery = (
 
     if (typeof baseQuery.params.filter === 'string') {
         return baseQuery.params.filter
-            .split(',')
+            .split(COMMA_OUTSIDE_BRACKETS_PATTERN)
             .filter((str) => str.length > 0)
     } else if (
         Array.isArray(baseQuery.params.filter) &&
@@ -34,6 +37,29 @@ export const getFilterParamsFromBaseQuery = (
     } else {
         throw new Error('Invalid filter query params')
     }
+}
+
+const DIMENSION_TYPE_EQ_PREFIX = 'dimensionType:eq:'
+const DIMENSION_TYPE_IN_PATTERN = /^dimensionType:in:\[(.*)\]$/
+
+const parseDimensionTypeFilter = (param: string): DimensionType[] | null => {
+    if (param.startsWith(DIMENSION_TYPE_EQ_PREFIX)) {
+        return [param.slice(DIMENSION_TYPE_EQ_PREFIX.length) as DimensionType]
+    }
+    const inMatch = DIMENSION_TYPE_IN_PATTERN.exec(param)
+    return inMatch ? (inMatch[1].split(',') as DimensionType[]) : null
+}
+
+export const getDimensionTypesFromBaseQuery = (
+    baseQuery: SingleQuery | undefined
+): DimensionType[] | null => {
+    for (const param of getFilterParamsFromBaseQuery(baseQuery)) {
+        const dimensionTypes = parseDimensionTypeFilter(param)
+        if (dimensionTypes) {
+            return dimensionTypes
+        }
+    }
+    return null
 }
 
 type BuildQueryConfig = {

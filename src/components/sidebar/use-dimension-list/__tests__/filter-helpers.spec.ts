@@ -94,6 +94,40 @@ describe('isFetchEnabledByFilter', () => {
     })
 })
 
+describe('isFetchEnabledByFilter with several dimension types', () => {
+    const baseQuery: SingleQuery = {
+        resource: 'analytics/events/query/dimensions',
+        params: {
+            filter: [
+                'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]',
+            ],
+        },
+    }
+
+    it.each(['DATA_ELEMENT', 'CATEGORY', 'CATEGORY_OPTION_GROUP_SET'] as const)(
+        'returns true when the filter is %s, one of the listed types',
+        (filter) => {
+            expect(isFetchEnabledByFilter(baseQuery, filter)).toBe(true)
+        }
+    )
+
+    it('returns false when the filter is not one of the listed types', () => {
+        expect(isFetchEnabledByFilter(baseQuery, 'PROGRAM_INDICATOR')).toBe(
+            false
+        )
+    })
+
+    it('reads the types from a comma-separated filter string', () => {
+        const stringFilterQuery: SingleQuery = {
+            resource: 'analytics/events/query/dimensions',
+            params: {
+                filter: 'dimensionType:in:[DATA_ELEMENT,CATEGORY]',
+            },
+        }
+        expect(isFetchEnabledByFilter(stringFilterQuery, 'CATEGORY')).toBe(true)
+    })
+})
+
 describe('filterDimensions', () => {
     const createDimension = (
         overrides?: Partial<DimensionMetadataItem>
