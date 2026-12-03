@@ -8,13 +8,15 @@
     align-items: center;
 }
 
-.container:not(.dragging):not(.selected):not(.multiSelected):hover {
+.container:not(.dragging):not(.selected):not(.multiSelected):not(
+        .disabled
+    ):hover {
     background-color: var(--colors-grey100);
     border-color: var(--colors-grey400);
     color: #8a949f;
 }
 
-.container:active {
+.container:not(.disabled):active {
     background-color: #d8e1e9;
 }
 
@@ -50,4 +52,8 @@
 .container.multiSelected:hover {
     background-color: #bbdefb;
     border-color: #64b5f6;
+}
+
+.container.disabled {
+    cursor: not-allowed;
 }
