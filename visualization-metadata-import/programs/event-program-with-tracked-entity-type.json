@@ -1,0 +1,52 @@
+{
+    "programs": [
+        {
+            "id": "jWHNs7xbmwY",
+            "name": "E2E: Event program with a tracked entity type",
+            "shortName": "E2E: Event program with a TET",
+            "programType": "WITHOUT_REGISTRATION",
+            "trackedEntityType": {
+                "id": "nEenWmSyUEp"
+            },
+            "organisationUnits": [
+                {
+                    "id": "ImspTQPwCqd"
+                }
+            ],
+            "programStages": [
+                {
+                    "id": "cj0Z6VA3Qj9"
+                }
+            ],
+            "sharing": {
+                "public": "rwrw----"
+            }
+        }
+    ],
+    "programStages": [
+        {
+            "id": "cj0Z6VA3Qj9",
+            "name": "E2E: Event program with a TET stage",
+            "program": {
+                "id": "jWHNs7xbmwY"
+            },
+            "programStageDataElements": [
+                {
+                    "id": "yljPaWaHD4Z",
+                    "dataElement": {
+                        "id": "oZg33kd9taw"
+                    }
+                },
+                {
+                    "id": "cc4G9KfQda4",
+                    "dataElement": {
+                        "id": "qrur9Dvnyt5"
+                    }
+                }
+            ],
+            "sharing": {
+                "public": "rwrw----"
+            }
+        }
+    ]
+}

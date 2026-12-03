@@ -1,0 +1,64 @@
+{
+    "eventVisualizations": [
+        {
+            "name": "E2E: Event pivot table, event program with a tracked entity type",
+            "regressionType": "NONE",
+            "rawPeriods": ["THIS_YEAR"],
+            "userOrganisationUnitChildren": true,
+            "filterDimensions": ["jWHNs7xbmwY.cj0Z6VA3Qj9.eventDate"],
+            "dataElementDimensions": [
+                {
+                    "dataElement": {
+                        "id": "oZg33kd9taw"
+                    },
+                    "programStage": {
+                        "id": "cj0Z6VA3Qj9"
+                    }
+                },
+                {
+                    "dataElement": {
+                        "id": "qrur9Dvnyt5"
+                    },
+                    "legendSet": {
+                        "id": "Yf6UHoPkdS6"
+                    },
+                    "programStage": {
+                        "id": "cj0Z6VA3Qj9"
+                    }
+                }
+            ],
+            "digitGroupSeparator": "SPACE",
+            "hideEmptyRowItems": "NONE",
+            "colTotals": true,
+            "rowTotals": true,
+            "rowSubTotals": true,
+            "colSubTotals": true,
+            "hideSubtitle": true,
+            "showDimensionLabels": true,
+            "type": "PIVOT_TABLE",
+            "columnDimensions": [
+                "jWHNs7xbmwY.cj0Z6VA3Qj9.oZg33kd9taw",
+                "jWHNs7xbmwY.cj0Z6VA3Qj9.qrur9Dvnyt5"
+            ],
+            "rowDimensions": ["jWHNs7xbmwY.cj0Z6VA3Qj9.ou"],
+            "simpleDimensions": [
+                {
+                    "parent": "ROW",
+                    "dimension": "ou",
+                    "program": "jWHNs7xbmwY",
+                    "programStage": "cj0Z6VA3Qj9",
+                    "values": ["USER_ORGUNIT_CHILDREN"]
+                },
+                {
+                    "parent": "FILTER",
+                    "dimension": "eventDate",
+                    "program": "jWHNs7xbmwY",
+                    "programStage": "cj0Z6VA3Qj9",
+                    "values": ["THIS_YEAR"]
+                }
+            ],
+            "outputType": "EVENT",
+            "id": "SIySSQGacPl"
+        }
+    ]
+}
