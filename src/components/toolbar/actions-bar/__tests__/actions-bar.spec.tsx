@@ -71,7 +71,7 @@ const makeEditedSavedVis = (overrides: Partial<SavedVisualization>) => {
 }
 
 const LEGACY_SAVE_TOOLTIP =
-    "This visualization was made in an older app and can't be saved here. Use Save as… in the File menu to save a copy."
+    "Can't save over a visualization from an older app. Save a copy with File › Save as…"
 
 const getVisualizationId = (store: { getState: () => RootState }) =>
     store.getState().navigation.visualizationId

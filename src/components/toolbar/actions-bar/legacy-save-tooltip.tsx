@@ -16,7 +16,7 @@ export const LegacySaveTooltip: FC<LegacySaveTooltipProps> = ({
     <Tooltip
         placement={placement}
         content={i18n.t(
-            "This visualization was made in an older app and can't be saved here. Use Save as… in the File menu to save a copy."
+            "Can't save over a visualization from an older app. Save a copy with File › Save as…"
         )}
     >
         {({ onMouseOver, onMouseOut, onFocus, onBlur, ref }) => (
