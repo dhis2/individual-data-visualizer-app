@@ -142,18 +142,6 @@ export const dimensionSelectionSlice = createSlice({
             }
             state.dimensionCardCollapsedStates[action.payload] = !collapsedState
         },
-        setDimensionCardCollapsed: (
-            state,
-            action: PayloadAction<{
-                cardKey: DimensionCardKey
-                collapsed: boolean
-            }>
-        ) => {
-            const { cardKey, collapsed } = action.payload
-            if (cardKey in state.dimensionCardCollapsedStates) {
-                state.dimensionCardCollapsedStates[cardKey] = collapsed
-            }
-        },
         toggleDimensionSubsectionIsCollapsed: (
             state,
             action: PayloadAction<string>
@@ -331,7 +319,6 @@ export const {
     addDimensionListLoadingState,
     toggleAllDimensionCardsIsCollapsed,
     toggleDimensionCardIsCollapsed,
-    setDimensionCardCollapsed,
     toggleDimensionSubsectionIsCollapsed,
     removeDimensionSubsectionCollapsedState,
     expandDimensionCardForSearchMatch,
