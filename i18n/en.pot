@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-03T08:29:34.047Z\n"
-"PO-Revision-Date: 2026-12-03T08:29:34.047Z\n"
+"POT-Creation-Date: 2026-12-03T13:36:57.677Z\n"
+"PO-Revision-Date: 2026-12-03T13:36:57.677Z\n"
 
 msgid "Network error"
 msgstr "Network error"
@@ -777,6 +777,9 @@ msgstr "None of the selected dimensions can be added to this layout."
 msgid "Org units"
 msgstr "Org units"
 
+msgid "Org unit group sets"
+msgstr "Org unit group sets"
+
 msgid "Periods"
 msgstr "Periods"
 
@@ -794,6 +797,9 @@ msgstr "Categories"
 
 msgid "Category option group sets"
 msgstr "Category option group sets"
+
+msgid "Users"
+msgstr "Users"
 
 msgid ""
 "Choose a data source above to see its dimensions, periods, and organisation "

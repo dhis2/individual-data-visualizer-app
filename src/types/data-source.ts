@@ -28,6 +28,7 @@ export type DataSource =
 export type DataSourceFilter = Extract<
     DimensionType,
     | 'ORGANISATION_UNIT'
+    | 'ORGANISATION_UNIT_GROUP_SET'
     | 'PERIOD'
     | 'STATUS'
     | 'DATA_ELEMENT'
@@ -35,6 +36,7 @@ export type DataSourceFilter = Extract<
     | 'PROGRAM_INDICATOR'
     | 'CATEGORY'
     | 'CATEGORY_OPTION_GROUP_SET'
+    | 'USER'
 >
 
 export type DimensionCardKey =
