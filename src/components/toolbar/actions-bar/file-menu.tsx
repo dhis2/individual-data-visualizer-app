@@ -24,6 +24,7 @@ import {
 import { getCurrentVis } from '@store/current-vis-slice'
 import { getSavedVis } from '@store/saved-vis-slice'
 import { useMemo, type FC } from 'react'
+import { LegacySaveTooltip } from './legacy-save-tooltip'
 import classes from './styles/actions-bar.module.css'
 import { useToolbarActions } from './use-toolbar-actions'
 
@@ -42,7 +43,12 @@ export const FileMenu: FC<FileMenuProps> = ({
     const currentVis = useAppSelector(getCurrentVis)
     const savedVis = useAppSelector(getSavedVis)
 
-    const { isSaveEnabled, isSaveAsEnabled, onNew } = useToolbarActions()
+    const { isSaveEnabled, isSaveBlockedByLegacy, isSaveAsEnabled, onNew } =
+        useToolbarActions()
+
+    const saveLabel = isCurrentVisualizationPersisted(currentVis)
+        ? i18n.t('Save')
+        : i18n.t('Save…')
 
     const hasVisualizationDeleteAccess: boolean = useMemo(
         () =>
@@ -83,9 +89,16 @@ export const FileMenu: FC<FileMenuProps> = ({
                 />
                 <HoverMenuListItem
                     label={
-                        isCurrentVisualizationPersisted(currentVis)
-                            ? i18n.t('Save')
-                            : i18n.t('Save…')
+                        isSaveBlockedByLegacy ? (
+                            <LegacySaveTooltip
+                                className={classes.menuItemTooltipAnchor}
+                                placement="right"
+                            >
+                                {saveLabel}
+                            </LegacySaveTooltip>
+                        ) : (
+                            saveLabel
+                        )
                     }
                     icon={
                         <IconSave24
