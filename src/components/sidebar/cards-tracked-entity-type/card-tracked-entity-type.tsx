@@ -14,7 +14,12 @@ import { useCurrentUser } from '@hooks'
 import { getTrackedEntityTypeFixedDimensions } from '@modules/dimension/fixed'
 import { getAggregatableDimensionFields } from '@modules/query'
 import { isObject, isPopulatedString } from '@modules/utils/guards'
-import type { DimensionMetadataItem, MetadataItem, ValueType } from '@types'
+import type {
+    DimensionMetadataItem,
+    DimensionType,
+    MetadataItem,
+    ValueType,
+} from '@types'
 import { useCallback, type FC, useMemo } from 'react'
 
 type CardTrackedEntityTypeProps = {
@@ -22,6 +27,7 @@ type CardTrackedEntityTypeProps = {
 }
 
 const CARD_AND_LIST_KEY = 'tracked-entity-type'
+const DIMENSION_TYPES: readonly DimensionType[] = ['PROGRAM_ATTRIBUTE']
 
 const transformItem = (
     item: unknown,
@@ -109,6 +115,7 @@ export const CardTrackedEntityType: FC<CardTrackedEntityTypeProps> = ({
     const listProps = useDimensionList({
         dimensionListKey: CARD_AND_LIST_KEY,
         baseQuery,
+        dimensionTypes: DIMENSION_TYPES,
         fixedDimensions,
         transformer,
     })

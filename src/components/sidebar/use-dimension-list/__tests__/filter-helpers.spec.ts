@@ -27,9 +27,9 @@ describe('isFetchEnabledByFilter', () => {
         ).toBe(false)
     })
 
-    it('fetches for any filter when the list has no types', () => {
+    it('does not fetch for a filter when the list has no types', () => {
         expect(isFetchEnabledByFilter(undefined, 'PROGRAM_INDICATOR')).toBe(
-            true
+            false
         )
     })
 })
@@ -145,92 +145,28 @@ describe('filterDimensions', () => {
 })
 
 describe('computeIsDisabledByFilter', () => {
-    const dimensionTypes: DimensionType[] = ['DATA_ELEMENT']
+    const dimensionTypes: DimensionType[] = [
+        'DATA_ELEMENT',
+        'ORGANISATION_UNIT',
+    ]
+
+    it('is enabled without a filter', () => {
+        expect(computeIsDisabledByFilter(null, dimensionTypes)).toBe(false)
+    })
 
     it('is enabled when the filter is one of the list types', () => {
         expect(
-            computeIsDisabledByFilter({
-                filter: 'DATA_ELEMENT',
-                hasBaseQuery: true,
-                dimensionTypes,
-            })
+            computeIsDisabledByFilter('ORGANISATION_UNIT', dimensionTypes)
         ).toBe(false)
     })
 
     it('is disabled when the filter is not one of the list types', () => {
         expect(
-            computeIsDisabledByFilter({
-                filter: 'PROGRAM_INDICATOR',
-                hasBaseQuery: true,
-                dimensionTypes,
-            })
+            computeIsDisabledByFilter('PROGRAM_INDICATOR', dimensionTypes)
         ).toBe(true)
     })
 
-    it('is enabled without a filter', () => {
-        expect(
-            computeIsDisabledByFilter({
-                filter: null,
-                hasBaseQuery: true,
-                dimensionTypes,
-            })
-        ).toBe(false)
-    })
-
-    it('is enabled when a fixed dimension has the filtered type', () => {
-        expect(
-            computeIsDisabledByFilter({
-                filter: 'PROGRAM_INDICATOR',
-                hasBaseQuery: true,
-                dimensionTypes,
-                fixedDimensionTypes: ['PROGRAM_INDICATOR', 'DATA_ELEMENT'],
-            })
-        ).toBe(false)
-    })
-
-    it('is disabled when neither the list types nor a fixed dimension match', () => {
-        expect(
-            computeIsDisabledByFilter({
-                filter: 'PROGRAM_INDICATOR',
-                hasBaseQuery: true,
-                dimensionTypes,
-                fixedDimensionTypes: ['DATA_ELEMENT'],
-            })
-        ).toBe(true)
-    })
-
-    it('is enabled for any filter when a list with a query has no types', () => {
-        expect(
-            computeIsDisabledByFilter({
-                filter: 'DATA_ELEMENT',
-                hasBaseQuery: true,
-            })
-        ).toBe(false)
-    })
-
-    it('is disabled for a fixed-only list without a matching fixed dimension', () => {
-        expect(
-            computeIsDisabledByFilter({
-                filter: 'CATEGORY',
-                hasBaseQuery: false,
-                fixedDimensionTypes: ['DATA_ELEMENT', 'PROGRAM_INDICATOR'],
-            })
-        ).toBe(true)
-    })
-
-    it('is enabled for a fixed-only list with a matching fixed dimension', () => {
-        expect(
-            computeIsDisabledByFilter({
-                filter: 'DATA_ELEMENT',
-                hasBaseQuery: false,
-                fixedDimensionTypes: ['DATA_ELEMENT'],
-            })
-        ).toBe(false)
-    })
-
-    it('is enabled for a fixed-only list without a filter', () => {
-        expect(
-            computeIsDisabledByFilter({ filter: null, hasBaseQuery: false })
-        ).toBe(false)
+    it('is disabled for any filter when the list has no types', () => {
+        expect(computeIsDisabledByFilter('DATA_ELEMENT', [])).toBe(true)
     })
 })

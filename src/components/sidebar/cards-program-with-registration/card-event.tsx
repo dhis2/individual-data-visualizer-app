@@ -17,6 +17,11 @@ import type { DataSourceProgramWithRegistration } from '@types'
 import { type FC, useCallback, useMemo } from 'react'
 import { ProgramStageSubsection } from './program-stage-subsection'
 
+const DIMENSION_TYPES = [
+    ...STAGE_DIMENSION_TYPES,
+    ...STAGE_FIXED_DIMENSION_TYPES,
+]
+
 type CardEventProps = {
     program: DataSourceProgramWithRegistration
 }
@@ -24,13 +29,7 @@ type CardEventProps = {
 export const CardEvent: FC<CardEventProps> = ({ program }) => {
     const filter = useAppSelector(getFilter)
     const isDisabledByFilter = useMemo(
-        () =>
-            computeIsDisabledByFilter({
-                filter,
-                hasBaseQuery: true,
-                dimensionTypes: STAGE_DIMENSION_TYPES,
-                fixedDimensionTypes: STAGE_FIXED_DIMENSION_TYPES,
-            }),
+        () => computeIsDisabledByFilter(filter, DIMENSION_TYPES),
         [filter]
     )
     const stageIdLookup = useMemo(

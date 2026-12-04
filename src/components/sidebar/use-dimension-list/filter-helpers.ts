@@ -4,12 +4,10 @@ import type {
     DimensionType,
 } from '@types'
 
-/* Without dimension types the list's types are unknown, so it fetches
- * whatever the filter. */
 export const isFetchEnabledByFilter = (
-    dimensionTypes: readonly DimensionType[] | undefined,
+    dimensionTypes: readonly DimensionType[] = [],
     filter: DataSourceFilter | null
-): boolean => !filter || !dimensionTypes || dimensionTypes.includes(filter)
+): boolean => !filter || dimensionTypes.includes(filter)
 
 export const filterDimensions = (
     dimensions: DimensionMetadataItem[],
@@ -27,21 +25,7 @@ export const filterDimensions = (
     })
 }
 
-type ComputeIsDisabledByFilterConfig = {
-    filter: DataSourceFilter | null
-    hasBaseQuery: boolean
-    dimensionTypes?: readonly DimensionType[]
-    fixedDimensionTypes?: readonly DimensionType[]
-}
-
-export const computeIsDisabledByFilter = ({
-    filter,
-    hasBaseQuery,
-    dimensionTypes,
-    fixedDimensionTypes = [],
-}: ComputeIsDisabledByFilterConfig): boolean => {
-    if (filter === null || fixedDimensionTypes.includes(filter)) {
-        return false
-    }
-    return !hasBaseQuery || !isFetchEnabledByFilter(dimensionTypes, filter)
-}
+export const computeIsDisabledByFilter = (
+    filter: DataSourceFilter | null,
+    dimensionTypes: readonly DimensionType[]
+): boolean => filter !== null && !dimensionTypes.includes(filter)

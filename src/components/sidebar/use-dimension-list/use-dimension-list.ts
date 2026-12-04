@@ -121,13 +121,11 @@ export const useDimensionList = ({
     ])
     const isDisabledByFilter = useMemo(() => {
         const fixedDimensionTypes = fixedDimensions.map((d) => d.dimensionType)
-        return computeIsDisabledByFilter({
-            filter,
-            hasBaseQuery: Boolean(baseQuery),
-            dimensionTypes,
-            fixedDimensionTypes,
-        })
-    }, [baseQuery, dimensionTypes, filter, fixedDimensions])
+        return computeIsDisabledByFilter(filter, [
+            ...(dimensionTypes ?? []),
+            ...fixedDimensionTypes,
+        ])
+    }, [dimensionTypes, filter, fixedDimensions])
 
     // Stable fetch function with access to latest values
     const performFetch = useStableCallback(async (page: number) => {
