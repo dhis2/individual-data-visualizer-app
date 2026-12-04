@@ -2,20 +2,12 @@ import type {
     DataSourceFilter,
     DimensionMetadataItem,
     DimensionType,
-    SingleQuery,
 } from '@types'
-import { getDimensionTypesFromBaseQuery } from './query-helpers'
 
 export const isFetchEnabledByFilter = (
-    baseQuery: SingleQuery,
+    dimensionTypes: readonly DimensionType[] = [],
     filter: DataSourceFilter | null
-): boolean => {
-    if (!filter) {
-        return true
-    }
-    const dimensionTypes = getDimensionTypesFromBaseQuery(baseQuery)
-    return dimensionTypes === null || dimensionTypes.includes(filter)
-}
+): boolean => !filter || dimensionTypes.includes(filter)
 
 export const filterDimensions = (
     dimensions: DimensionMetadataItem[],
@@ -34,20 +26,6 @@ export const filterDimensions = (
 }
 
 export const computeIsDisabledByFilter = (
-    baseQuery: SingleQuery | undefined,
     filter: DataSourceFilter | null,
-    fixedDimensionTypes: readonly DimensionType[] = []
-): boolean => {
-    const hasMatchingFixedDimensionType =
-        filter !== null &&
-        Array.isArray(fixedDimensionTypes) &&
-        fixedDimensionTypes.includes(filter)
-
-    if (baseQuery) {
-        // List with query: disabled if fetch not enabled AND no matching fixed dimension
-        const isFetchEnabled = isFetchEnabledByFilter(baseQuery, filter)
-        return !isFetchEnabled && !hasMatchingFixedDimensionType
-    }
-    // Fixed-only list: disabled only if filter doesn't match any fixed dimension
-    return filter !== null && !hasMatchingFixedDimensionType
-}
+    dimensionTypes: readonly DimensionType[]
+): boolean => filter !== null && !dimensionTypes.includes(filter)

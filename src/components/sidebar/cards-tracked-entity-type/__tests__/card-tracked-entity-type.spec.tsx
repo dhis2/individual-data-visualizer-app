@@ -128,6 +128,19 @@ describe('CardTrackedEntityType', () => {
         expect(call.baseQuery.id).toBe('tet1')
     })
 
+    it('lists program attributes, so a filter for another type disables it', () => {
+        render(
+            <CardTrackedEntityType
+                trackedEntityType={createTrackedEntityType()}
+            />
+        )
+
+        const call = mockUseDimensionList.mock.calls[0][0] as {
+            dimensionTypes: string[]
+        }
+        expect(call.dimensionTypes).toEqual(['PROGRAM_ATTRIBUTE'])
+    })
+
     it('uses the displayNameProperty from user settings for the name field', () => {
         mockUseCurrentUser.mockReturnValue({
             settings: { displayNameProperty: 'displayShortName' as const },

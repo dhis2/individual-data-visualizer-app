@@ -13,8 +13,10 @@ import {
 import i18n from '@dhis2/d2-i18n'
 import { useCurrentUser } from '@hooks'
 import { getTrackedEntityTypeFixedDimensions } from '@modules/dimension/fixed'
-import type { DataSourceProgramWithRegistration } from '@types'
+import type { DataSourceProgramWithRegistration, DimensionType } from '@types'
 import { useCallback, useMemo, type FC } from 'react'
+
+const DIMENSION_TYPES: readonly DimensionType[] = ['PROGRAM_ATTRIBUTE']
 
 export const transformProgramAttributes = (
     data: unknown,
@@ -70,6 +72,7 @@ export const CardTrackedEntityType: FC<CardTrackedEntityTypeProps> = ({
     const listProps = useDimensionList({
         dimensionListKey: CARD_AND_LIST_KEY,
         baseQuery,
+        dimensionTypes: DIMENSION_TYPES,
         fixedDimensions,
         transformer,
     })

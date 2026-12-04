@@ -1,239 +1,76 @@
-import type { SingleQuery } from '@types'
+import { STAGE_DIMENSION_TYPES } from '@constants/dimensions'
 import { describe, it, expect } from 'vitest'
 import {
     buildQuery,
-    getDimensionTypesFromBaseQuery,
-    getFilterParamsFromBaseQuery,
     getRequestedDimensionTypes,
     getEnrollmentProgramIndicatorQuery,
     getEventProgramIndicatorQuery,
     getProgramAttributeQuery,
     getStageDimensionsQuery,
-    getStageDimensionsQueryTemplate,
     getOtherDimensionsQuery,
+    type DimensionListBaseQuery,
 } from '../query-helpers'
 
-describe('getFilterParamsFromBaseQuery', () => {
-    it('returns empty array for undefined baseQuery', () => {
-        const result = getFilterParamsFromBaseQuery(undefined)
-        expect(result).toEqual([])
-    })
-
-    it('returns empty array for baseQuery without params', () => {
-        const baseQuery = { resource: 'dimensions' } as SingleQuery
-        const result = getFilterParamsFromBaseQuery(baseQuery)
-        expect(result).toEqual([])
-    })
-
-    it('returns empty array for baseQuery without filter param', () => {
-        const baseQuery = {
-            resource: 'dimensions',
-            params: { page: 1 },
-        } as SingleQuery
-        const result = getFilterParamsFromBaseQuery(baseQuery)
-        expect(result).toEqual([])
-    })
-
-    it('throws on a string filter', () => {
-        const baseQuery = {
-            resource: 'dimensions',
-            params: { filter: 'dimensionType:eq:DATA_ELEMENT' },
-        } as SingleQuery
-        expect(() => getFilterParamsFromBaseQuery(baseQuery)).toThrow(
-            'Invalid filter query params'
-        )
-    })
-
-    it('copies array filter', () => {
-        const baseQuery = {
-            resource: 'dimensions',
-            params: {
-                filter: [
-                    'dimensionType:eq:DATA_ELEMENT',
-                    'dimensionItemType:eq:INDICATOR',
-                ],
-            },
-        } as SingleQuery
-        const result = getFilterParamsFromBaseQuery(baseQuery)
-        expect(result).toEqual([
-            'dimensionType:eq:DATA_ELEMENT',
-            'dimensionItemType:eq:INDICATOR',
-        ])
-        // Ensure it's a copy, not the same reference
-        expect(result).not.toBe(baseQuery.params!.filter)
-    })
-
-    it('throws on invalid filter format', () => {
-        const baseQuery = {
-            resource: 'dimensions',
-            params: { filter: 123 },
-        } as unknown as SingleQuery
-        expect(() => getFilterParamsFromBaseQuery(baseQuery)).toThrow(
-            'Invalid filter query params'
-        )
-    })
-
-    it('throws on array with non-string items', () => {
-        const baseQuery = {
-            resource: 'dimensions',
-            params: { filter: ['valid', 123] },
-        } as unknown as SingleQuery
-        expect(() => getFilterParamsFromBaseQuery(baseQuery)).toThrow(
-            'Invalid filter query params'
-        )
-    })
-})
-
-describe('getDimensionTypesFromBaseQuery', () => {
-    it('returns null when the query has no dimension type filter', () => {
-        const baseQuery: SingleQuery = {
-            resource: 'dimensions',
-            params: { filter: ['displayName:ilike:a'] },
-        }
-        expect(getDimensionTypesFromBaseQuery(baseQuery)).toBeNull()
-    })
-
-    it('reads a single type from an eq: filter', () => {
-        expect(
-            getDimensionTypesFromBaseQuery(
-                getProgramAttributeQuery('program-1', 'tet-1', 'displayName')
-            )
-        ).toEqual(['PROGRAM_ATTRIBUTE'])
-    })
-
-    it('reads every type from an in: filter', () => {
-        expect(
-            getDimensionTypesFromBaseQuery(
-                getStageDimensionsQuery('stage-1', 'displayName')
-            )
-        ).toEqual(['DATA_ELEMENT', 'CATEGORY', 'CATEGORY_OPTION_GROUP_SET'])
-    })
-})
-
 describe('getRequestedDimensionTypes', () => {
-    const stageQuery = getStageDimensionsQuery('stage-1', 'displayName')
-
     it('requests every listed type without a filter', () => {
-        expect(getRequestedDimensionTypes(stageQuery, null)).toEqual([
-            'DATA_ELEMENT',
-            'CATEGORY',
-            'CATEGORY_OPTION_GROUP_SET',
-        ])
+        expect(getRequestedDimensionTypes(STAGE_DIMENSION_TYPES, null)).toEqual(
+            ['DATA_ELEMENT', 'CATEGORY', 'CATEGORY_OPTION_GROUP_SET']
+        )
     })
 
     it('requests only the filtered type when it is one of the listed types', () => {
-        expect(getRequestedDimensionTypes(stageQuery, 'CATEGORY')).toEqual([
-            'CATEGORY',
-        ])
+        expect(
+            getRequestedDimensionTypes(STAGE_DIMENSION_TYPES, 'CATEGORY')
+        ).toEqual(['CATEGORY'])
     })
 
     it('requests every listed type when the filter is not one of them', () => {
         expect(
-            getRequestedDimensionTypes(stageQuery, 'PROGRAM_INDICATOR')
+            getRequestedDimensionTypes(
+                STAGE_DIMENSION_TYPES,
+                'PROGRAM_INDICATOR'
+            )
         ).toEqual(['DATA_ELEMENT', 'CATEGORY', 'CATEGORY_OPTION_GROUP_SET'])
+    })
+
+    it('requests no types when the list has none', () => {
+        expect(
+            getRequestedDimensionTypes(undefined, 'CATEGORY')
+        ).toBeUndefined()
     })
 })
 
 describe('buildQuery', () => {
-    const baseQuery: SingleQuery = {
+    const baseQuery: DimensionListBaseQuery = {
         resource: 'dimensions',
-        params: {
-            filter: ['dimensionType:eq:DATA_ELEMENT'],
-        },
+        params: { paging: true },
     }
 
-    it('builds query with page number', () => {
+    it('adds the page and keeps the base query params', () => {
         const result = buildQuery({
             baseQuery,
+            dimensionTypes: ['DATA_ELEMENT'],
             searchTerm: '',
-            page: 1,
+            page: 3,
             nameProp: 'displayName',
-            filter: null,
         })
-        expect(result.params.page).toBe(1)
-        expect(result.resource).toBe('dimensions')
-        expect(result.params.filter).toEqual(['dimensionType:eq:DATA_ELEMENT'])
-    })
-
-    it('adds search term to filter', () => {
-        const result = buildQuery({
-            baseQuery,
-            searchTerm: 'test',
-            page: 1,
-            nameProp: 'displayName',
-            filter: null,
-        })
-        expect(result.params.filter).toEqual([
-            'dimensionType:eq:DATA_ELEMENT',
-            'displayName:ilike:test',
-        ])
-    })
-
-    it('preserves existing filters when adding search term', () => {
-        const baseQueryWithMultipleFilters: SingleQuery = {
+        expect(result).toEqual({
             resource: 'dimensions',
             params: {
-                filter: ['dimensionType:eq:DATA_ELEMENT', 'valueType:eq:TEXT'],
+                paging: true,
+                filter: ['dimensionType:eq:DATA_ELEMENT'],
+                page: 3,
             },
-        }
-        const result = buildQuery({
-            baseQuery: baseQueryWithMultipleFilters,
-            searchTerm: 'search',
-            page: 2,
-            nameProp: 'displayName',
-            filter: null,
         })
-        expect(result.params.filter).toEqual([
-            'dimensionType:eq:DATA_ELEMENT',
-            'valueType:eq:TEXT',
-            'displayName:ilike:search',
-        ])
-    })
-
-    it('handles query without params', () => {
-        const baseQueryWithoutParams: SingleQuery = {
-            resource: 'dimensions',
-        }
-        const result = buildQuery({
-            baseQuery: baseQueryWithoutParams,
-            searchTerm: '',
-            page: 1,
-            nameProp: 'displayName',
-            filter: null,
-        })
-        expect(result.params.page).toBe(1)
-        expect(result.params.filter).toEqual([])
-    })
-
-    it('does not mutate input baseQuery', () => {
-        const filter = baseQuery.params?.filter
-        if (!filter) {
-            throw new Error('Expected filter to be defined')
-        }
-        const originalFilter = Array.isArray(filter) ? [...filter] : [filter]
-        const result = buildQuery({
-            baseQuery,
-            searchTerm: 'test',
-            page: 1,
-            nameProp: 'displayName',
-            filter: null,
-        })
-        // Original should remain unchanged
-        expect(baseQuery.params?.filter).toEqual(originalFilter)
-        // Result should have added search term
-        expect(result.params.filter).toEqual([
-            'dimensionType:eq:DATA_ELEMENT',
-            'displayName:ilike:test',
-        ])
     })
 
     it("searches on the user's display property", () => {
         const result = buildQuery({
             baseQuery,
+            dimensionTypes: ['DATA_ELEMENT'],
             searchTerm: 'sec zone',
             page: 1,
             nameProp: 'displayShortName',
-            filter: null,
         })
         expect(result.params.filter).toEqual([
             'dimensionType:eq:DATA_ELEMENT',
@@ -241,52 +78,38 @@ describe('buildQuery', () => {
         ])
     })
 
-    it('handles empty search term', () => {
+    it('sends no dimension type filter for a list without types', () => {
         const result = buildQuery({
-            baseQuery,
-            searchTerm: '',
+            baseQuery: { resource: 'trackedEntityTypes', id: 'tet-1' },
+            searchTerm: 'age',
             page: 1,
             nameProp: 'displayName',
-            filter: null,
         })
-        expect(result.params.filter).toEqual(['dimensionType:eq:DATA_ELEMENT'])
+        expect(result.params.filter).toEqual(['displayName:ilike:age'])
     })
 
-    it('asks only for the filtered type when the query lists several types', () => {
-        const result = buildQuery({
-            baseQuery: getStageDimensionsQuery('stage-1', 'displayName'),
-            searchTerm: 'malaria',
+    it('does not change the base query', () => {
+        const originalBaseQuery = {
+            ...baseQuery,
+            params: { ...baseQuery.params },
+        }
+        buildQuery({
+            baseQuery,
+            dimensionTypes: ['DATA_ELEMENT'],
+            searchTerm: 'test',
             page: 2,
             nameProp: 'displayName',
-            filter: 'CATEGORY_OPTION_GROUP_SET',
         })
-        expect(result.params.filter).toEqual([
-            'dimensionType:eq:CATEGORY_OPTION_GROUP_SET',
-            'displayName:ilike:malaria',
-        ])
+        expect(baseQuery).toEqual(originalBaseQuery)
     })
 
-    it('asks for every listed type, twice, when the filter is not one of them', () => {
+    it('sends a filter for several types twice', () => {
         const result = buildQuery({
-            baseQuery: getStageDimensionsQuery('stage-1', 'displayName'),
-            searchTerm: '',
-            page: 1,
-            nameProp: 'displayName',
-            filter: 'PROGRAM_INDICATOR',
-        })
-        expect(result.params.filter).toEqual([
-            'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]',
-            'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]',
-        ])
-    })
-
-    it('sends a filter for several types twice, also with a search term', () => {
-        const result = buildQuery({
-            baseQuery: getStageDimensionsQuery('stage-1', 'displayName'),
+            baseQuery,
+            dimensionTypes: STAGE_DIMENSION_TYPES,
             searchTerm: 'malaria',
             page: 1,
             nameProp: 'displayName',
-            filter: null,
         })
         expect(result.params.filter).toEqual([
             'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]',
@@ -308,9 +131,6 @@ describe('dimension query helpers', () => {
                 'analytics/enrollments/query/dimensions'
             )
             expect(result.params?.programId).toBe('program-123')
-            expect(result.params?.filter).toEqual([
-                'dimensionType:eq:PROGRAM_INDICATOR',
-            ])
         })
     })
 
@@ -323,9 +143,6 @@ describe('dimension query helpers', () => {
 
             expect(result.resource).toBe('analytics/events/query/dimensions')
             expect(result.params?.programId).toBe('program-123')
-            expect(result.params?.filter).toEqual([
-                'dimensionType:eq:PROGRAM_INDICATOR',
-            ])
         })
     })
 
@@ -341,9 +158,6 @@ describe('dimension query helpers', () => {
               {
                 "params": {
                   "fields": "id,displayName~rename(name),valueType,aggregationType,dimensionType,optionSet",
-                  "filter": [
-                    "dimensionType:eq:PROGRAM_ATTRIBUTE",
-                  ],
                   "order": "displayName:asc",
                   "pageSize": 10,
                   "paging": true,
@@ -364,34 +178,10 @@ describe('dimension query helpers', () => {
               {
                 "params": {
                   "fields": "id,displayName~rename(name),valueType,aggregationType,dimensionType,optionSet",
-                  "filter": [
-                    "dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]",
-                  ],
                   "order": "displayName:asc",
                   "pageSize": 10,
                   "paging": true,
                   "programStageId": "stage-789",
-                },
-                "resource": "analytics/events/query/dimensions",
-              }
-            `)
-        })
-    })
-
-    describe('getStageDimensionsQueryTemplate', () => {
-        it('creates the stage dimensions query template without programStageId', () => {
-            const result = getStageDimensionsQueryTemplate('displayName')
-
-            expect(result).toMatchInlineSnapshot(`
-              {
-                "params": {
-                  "fields": "id,displayName~rename(name),valueType,aggregationType,dimensionType,optionSet",
-                  "filter": [
-                    "dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]",
-                  ],
-                  "order": "displayName:asc",
-                  "pageSize": 10,
-                  "paging": true,
                 },
                 "resource": "analytics/events/query/dimensions",
               }
@@ -407,9 +197,6 @@ describe('dimension query helpers', () => {
               {
                 "params": {
                   "fields": "id,displayShortName~rename(name),dimensionType",
-                  "filter": [
-                    "dimensionType:eq:ORGANISATION_UNIT_GROUP_SET",
-                  ],
                   "order": "displayShortName:asc",
                   "pageSize": 10,
                   "paging": true,
