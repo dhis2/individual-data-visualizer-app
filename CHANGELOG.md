@@ -1,3 +1,10 @@
+## [0.1.9](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.8...v0.1.9) (2026-12-03)
+
+### Bug Fixes
+
+* explain why Save is disabled for a legacy visualization (DHIS2-22653) ([#531](https://github.com/dhis2/individual-data-visualizer-app/issues/531)) ([da65124](https://github.com/dhis2/individual-data-visualizer-app/commit/da651241fdb9267497e84c55d9605c2795a36f37))
+* keep the grouping a pivot table shows when opening a dimension modal (DHIS2-22624) ([#530](https://github.com/dhis2/individual-data-visualizer-app/issues/530)) ([bc9737b](https://github.com/dhis2/individual-data-visualizer-app/commit/bc9737ba53ab562e41ddcc354791be33f89e6d43))
+
 ## [0.1.8](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.7...v0.1.8) (2026-12-03)
 
 ### Bug Fixes
