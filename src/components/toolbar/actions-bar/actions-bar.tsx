@@ -139,6 +139,7 @@ const ActionsBarDialog: FC<ActionsBarDialogProps> = ({
                 <DeleteDialog
                     type={FILE_TYPE}
                     id={fileObject.id}
+                    visType={fileObject.type}
                     onDelete={onDeleteConfirm}
                     onError={onDeleteError}
                     onClose={onClose}
