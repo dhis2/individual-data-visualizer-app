@@ -116,16 +116,6 @@ describe('isFetchEnabledByFilter with several dimension types', () => {
             false
         )
     })
-
-    it('reads the types from a comma-separated filter string', () => {
-        const stringFilterQuery: SingleQuery = {
-            resource: 'analytics/events/query/dimensions',
-            params: {
-                filter: 'dimensionType:in:[DATA_ELEMENT,CATEGORY]',
-            },
-        }
-        expect(isFetchEnabledByFilter(stringFilterQuery, 'CATEGORY')).toBe(true)
-    })
 })
 
 describe('filterDimensions', () => {

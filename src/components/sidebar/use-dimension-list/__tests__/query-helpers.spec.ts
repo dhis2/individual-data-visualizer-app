@@ -34,40 +34,14 @@ describe('getFilterParamsFromBaseQuery', () => {
         expect(result).toEqual([])
     })
 
-    it('handles filter as empty string', () => {
+    it('throws on a string filter', () => {
         const baseQuery = {
             resource: 'dimensions',
-            params: { filter: '' },
+            params: { filter: 'dimensionType:eq:DATA_ELEMENT' },
         } as SingleQuery
-        const result = getFilterParamsFromBaseQuery(baseQuery)
-        expect(result).toEqual([])
-    })
-
-    it('splits comma-separated string filter', () => {
-        const baseQuery = {
-            resource: 'dimensions',
-            params: {
-                filter: 'dimensionType:eq:DATA_ELEMENT,dimensionItemType:eq:INDICATOR',
-            },
-        } as SingleQuery
-        const result = getFilterParamsFromBaseQuery(baseQuery)
-        expect(result).toEqual([
-            'dimensionType:eq:DATA_ELEMENT',
-            'dimensionItemType:eq:INDICATOR',
-        ])
-    })
-
-    it('keeps the commas of an in: list inside its filter', () => {
-        const baseQuery: SingleQuery = {
-            resource: 'dimensions',
-            params: {
-                filter: 'dimensionType:in:[DATA_ELEMENT,CATEGORY],displayName:ilike:a',
-            },
-        }
-        expect(getFilterParamsFromBaseQuery(baseQuery)).toEqual([
-            'dimensionType:in:[DATA_ELEMENT,CATEGORY]',
-            'displayName:ilike:a',
-        ])
+        expect(() => getFilterParamsFromBaseQuery(baseQuery)).toThrow(
+            'Invalid filter query params'
+        )
     })
 
     it('copies array filter', () => {
@@ -114,7 +88,7 @@ describe('getDimensionTypesFromBaseQuery', () => {
     it('returns null when the query has no dimension type filter', () => {
         const baseQuery: SingleQuery = {
             resource: 'dimensions',
-            params: { filter: 'displayName:ilike:a' },
+            params: { filter: ['displayName:ilike:a'] },
         }
         expect(getDimensionTypesFromBaseQuery(baseQuery)).toBeNull()
     })
@@ -334,9 +308,9 @@ describe('dimension query helpers', () => {
                 'analytics/enrollments/query/dimensions'
             )
             expect(result.params?.programId).toBe('program-123')
-            expect(result.params?.filter).toBe(
-                'dimensionType:eq:PROGRAM_INDICATOR'
-            )
+            expect(result.params?.filter).toEqual([
+                'dimensionType:eq:PROGRAM_INDICATOR',
+            ])
         })
     })
 
@@ -349,9 +323,9 @@ describe('dimension query helpers', () => {
 
             expect(result.resource).toBe('analytics/events/query/dimensions')
             expect(result.params?.programId).toBe('program-123')
-            expect(result.params?.filter).toBe(
-                'dimensionType:eq:PROGRAM_INDICATOR'
-            )
+            expect(result.params?.filter).toEqual([
+                'dimensionType:eq:PROGRAM_INDICATOR',
+            ])
         })
     })
 
@@ -367,7 +341,9 @@ describe('dimension query helpers', () => {
               {
                 "params": {
                   "fields": "id,displayName~rename(name),valueType,aggregationType,dimensionType,optionSet",
-                  "filter": "dimensionType:eq:PROGRAM_ATTRIBUTE",
+                  "filter": [
+                    "dimensionType:eq:PROGRAM_ATTRIBUTE",
+                  ],
                   "order": "displayName:asc",
                   "pageSize": 10,
                   "paging": true,
@@ -388,7 +364,9 @@ describe('dimension query helpers', () => {
               {
                 "params": {
                   "fields": "id,displayName~rename(name),valueType,aggregationType,dimensionType,optionSet",
-                  "filter": "dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]",
+                  "filter": [
+                    "dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]",
+                  ],
                   "order": "displayName:asc",
                   "pageSize": 10,
                   "paging": true,
@@ -408,7 +386,9 @@ describe('dimension query helpers', () => {
               {
                 "params": {
                   "fields": "id,displayName~rename(name),valueType,aggregationType,dimensionType,optionSet",
-                  "filter": "dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]",
+                  "filter": [
+                    "dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]",
+                  ],
                   "order": "displayName:asc",
                   "pageSize": 10,
                   "paging": true,
@@ -427,7 +407,9 @@ describe('dimension query helpers', () => {
               {
                 "params": {
                   "fields": "id,displayShortName~rename(name),dimensionType",
-                  "filter": "dimensionType:eq:ORGANISATION_UNIT_GROUP_SET",
+                  "filter": [
+                    "dimensionType:eq:ORGANISATION_UNIT_GROUP_SET",
+                  ],
                   "order": "displayShortName:asc",
                   "pageSize": 10,
                   "paging": true,

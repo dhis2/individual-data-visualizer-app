@@ -15,28 +15,6 @@ export type SingleQueryWithFilterParam = Omit<SingleQuery, 'params'> & {
     }
 }
 
-// Keeps the commas of an `in:[a,b]` value inside its filter
-const splitOnCommasOutsideBrackets = (filter: string): string[] => {
-    const params: string[] = []
-    let bracketDepth = 0
-    let paramStart = 0
-
-    for (let index = 0; index < filter.length; index++) {
-        const char = filter[index]
-        if (char === '[') {
-            bracketDepth++
-        } else if (char === ']') {
-            bracketDepth--
-        } else if (char === ',' && bracketDepth === 0) {
-            params.push(filter.slice(paramStart, index))
-            paramStart = index + 1
-        }
-    }
-    params.push(filter.slice(paramStart))
-
-    return params
-}
-
 export const getFilterParamsFromBaseQuery = (
     baseQuery: SingleQuery | undefined
 ): string[] => {
@@ -44,18 +22,13 @@ export const getFilterParamsFromBaseQuery = (
         return []
     }
 
-    if (typeof baseQuery.params.filter === 'string') {
-        return splitOnCommasOutsideBrackets(baseQuery.params.filter).filter(
-            (str) => str.length > 0
-        )
-    } else if (
+    if (
         Array.isArray(baseQuery.params.filter) &&
         baseQuery.params.filter.every((str) => isPopulatedString(str))
     ) {
         return [...baseQuery.params.filter]
-    } else {
-        throw new Error('Invalid filter query params')
     }
+    throw new Error('Invalid filter query params')
 }
 
 const DIMENSION_TYPE_EQ_PREFIX = 'dimensionType:eq:'
@@ -164,7 +137,7 @@ const createSharedParams = ({
     pageSize: 10,
     order: `${nameProp}:asc`,
     paging: true,
-    filter: getDimensionTypeFilter(dimensionTypes),
+    filter: [getDimensionTypeFilter(dimensionTypes)],
 })
 
 const getDataItemFields = (
