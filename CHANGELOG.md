@@ -1,3 +1,9 @@
+## [0.1.10](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.9...v0.1.10) (2026-12-04)
+
+### Bug Fixes
+
+* add missing dimension types to sidebar [DHIS2-22669] ([#535](https://github.com/dhis2/individual-data-visualizer-app/issues/535)) ([25a4813](https://github.com/dhis2/individual-data-visualizer-app/commit/25a48134c8f3a3cdcbd9246df1d58e9bae014ca8))
+
 ## [0.1.9](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.8...v0.1.9) (2026-12-03)
 
 ### Bug Fixes
