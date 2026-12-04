@@ -292,7 +292,7 @@ describe('buildQuery', () => {
         ])
     })
 
-    it('asks for every listed type when the filter is not one of them', () => {
+    it('asks for every listed type, twice, when the filter is not one of them', () => {
         const result = buildQuery({
             baseQuery: getStageDimensionsQuery('stage-1', 'displayName'),
             searchTerm: '',
@@ -302,6 +302,22 @@ describe('buildQuery', () => {
         })
         expect(result.params.filter).toEqual([
             'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]',
+            'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]',
+        ])
+    })
+
+    it('sends a filter for several types twice, also with a search term', () => {
+        const result = buildQuery({
+            baseQuery: getStageDimensionsQuery('stage-1', 'displayName'),
+            searchTerm: 'malaria',
+            page: 1,
+            nameProp: 'displayName',
+            filter: null,
+        })
+        expect(result.params.filter).toEqual([
+            'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]',
+            'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]',
+            'displayName:ilike:malaria',
         ])
     })
 })

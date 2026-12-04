@@ -136,6 +136,12 @@ export const buildQuery = ({
         page,
     }
 
+    /* The backend splits a lone `filter` value on its commas, which breaks an
+     * `in:[a,b]` filter. Sent twice, each value is kept whole. */
+    if (requestedDimensionTypes && requestedDimensionTypes.length > 1) {
+        params.filter.push(getDimensionTypeFilter(requestedDimensionTypes))
+    }
+
     if (searchTerm) {
         params.filter.push(`${nameProp}:ilike:${searchTerm}`)
     }

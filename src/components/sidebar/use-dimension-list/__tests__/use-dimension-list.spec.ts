@@ -1890,7 +1890,10 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
             })
             await act(() => vi.advanceTimersByTimeAsync(mockApiDelay))
 
-            expect(lastInitiateQuery?.params?.filter).toEqual([allTypesFilter])
+            expect(lastInitiateQuery?.params?.filter).toEqual([
+                allTypesFilter,
+                allTypesFilter,
+            ])
             expect(result.current.dimensions).toEqual([
                 mockApiDimension,
                 category,
@@ -1935,7 +1938,10 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
 
             expect(
                 allInitiateQueries.map((query) => query.params?.filter)
-            ).toEqual([[allTypesFilter], ['dimensionType:eq:CATEGORY']])
+            ).toEqual([
+                [allTypesFilter, allTypesFilter],
+                ['dimensionType:eq:CATEGORY'],
+            ])
             expect(result.current.dimensions).toEqual([category])
         })
     })
