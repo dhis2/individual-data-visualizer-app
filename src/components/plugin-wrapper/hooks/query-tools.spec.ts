@@ -614,7 +614,11 @@ describe('getCellValueAnalyticsRequestParams', () => {
             value: { id: 'attr1' },
             aggregationType: 'DEFAULT',
             programDimensions: [
-                { id: 'p1', trackedEntityType: { id: 'tet1' } },
+                {
+                    id: 'p1',
+                    programType: 'WITH_REGISTRATION',
+                    trackedEntityType: { id: 'tet1' },
+                },
             ],
         } as unknown as CurrentVisualization
         const store = createMetadataStoreStub({
