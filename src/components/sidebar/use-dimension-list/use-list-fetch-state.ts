@@ -10,13 +10,11 @@ export type ListFetchState = {
     fetchedDimensions: DimensionMetadataItem[]
     nextPage: number | null
     error?: EngineError
-    hasNoData: boolean // True only when page 1, no search term, no data, no fixed dimensions
 }
 type FetchSuccessPayload = {
     dimensions: DimensionMetadataItem[]
     currentPage: number
     nextPage: number | null
-    searchTerm: string
 }
 type FetchStartAction = {
     type: 'FETCH_START'
@@ -44,7 +42,6 @@ const initialDimensionListState: ListFetchState = {
     fetchedDimensions: [],
     nextPage: null,
     error: undefined,
-    hasNoData: false,
 }
 
 const reducer = (
@@ -78,9 +75,6 @@ const reducer = (
                           ],
                 nextPage: action.payload.nextPage,
                 error: undefined,
-                hasNoData: action.payload.searchTerm
-                    ? state.hasNoData
-                    : action.payload.dimensions.length === 0,
             }
         }
 

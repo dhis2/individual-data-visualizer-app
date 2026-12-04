@@ -10,10 +10,13 @@ import {
 } from '@components/sidebar/use-selected-dimension-count'
 import i18n from '@dhis2/d2-i18n'
 import { useCurrentUser } from '@hooks'
-import type { SingleQuery } from '@types'
+import type { DimensionType } from '@types'
 import { type FC, useMemo } from 'react'
 
 const CARD_AND_LIST_KEY = 'other'
+const DIMENSION_TYPES: readonly DimensionType[] = [
+    'ORGANISATION_UNIT_GROUP_SET',
+]
 
 const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = (
     selectedDimension
@@ -23,19 +26,16 @@ export const CardOther: FC = () => {
     const {
         settings: { displayNameProperty },
     } = useCurrentUser()
-    const baseQuery = useMemo<SingleQuery>(
+    const baseQuery = useMemo(
         () => getOtherDimensionsQuery(displayNameProperty),
         [displayNameProperty]
     )
     const listProps = useDimensionList({
         dimensionListKey: CARD_AND_LIST_KEY,
         baseQuery,
+        dimensionTypes: DIMENSION_TYPES,
     })
     const selectedCount = useSelectedDimensionCount(isSelectedMatchFn)
-
-    if (listProps.dimensions.length === 0) {
-        return null
-    }
 
     return (
         <DimensionCard

@@ -4,13 +4,14 @@ import {
 } from '@components/sidebar/dimension-card'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
 import { getEventProgramIndicatorQuery } from '@components/sidebar/use-dimension-list/query-helpers'
+import { useProgramIndicatorsDisabledMessage } from '@components/sidebar/use-program-indicators-disabled-message'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,
 } from '@components/sidebar/use-selected-dimension-count'
 import i18n from '@dhis2/d2-i18n'
 import { useCurrentUser } from '@hooks'
-import type { Program } from '@types'
+import type { DimensionType, Program } from '@types'
 import { useCallback, useMemo, type FC } from 'react'
 
 type CardProgramIndicatorsProps = {
@@ -18,6 +19,7 @@ type CardProgramIndicatorsProps = {
 }
 
 const CARD_AND_LIST_KEY = 'event-program-indicators'
+const DIMENSION_TYPES: readonly DimensionType[] = ['PROGRAM_INDICATOR']
 
 export const CardProgramIndicators: FC<CardProgramIndicatorsProps> = ({
     program,
@@ -33,6 +35,7 @@ export const CardProgramIndicators: FC<CardProgramIndicatorsProps> = ({
     const listProps = useDimensionList({
         dimensionListKey: CARD_AND_LIST_KEY,
         baseQuery,
+        dimensionTypes: DIMENSION_TYPES,
     })
     const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = useCallback(
         (dimension) =>
@@ -41,10 +44,7 @@ export const CardProgramIndicators: FC<CardProgramIndicatorsProps> = ({
         [program.id]
     )
     const selectedCount = useSelectedDimensionCount(isSelectedMatchFn)
-
-    if (listProps.dimensions.length === 0) {
-        return null
-    }
+    const disabledMessage = useProgramIndicatorsDisabledMessage()
 
     return (
         <DimensionCard
@@ -57,6 +57,7 @@ export const CardProgramIndicators: FC<CardProgramIndicatorsProps> = ({
                 dimensionCardKey={CARD_AND_LIST_KEY}
                 {...listProps}
                 program={program}
+                disabledMessage={disabledMessage}
             />
         </DimensionCard>
     )

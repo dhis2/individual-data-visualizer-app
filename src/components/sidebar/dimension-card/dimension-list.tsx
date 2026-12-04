@@ -1,7 +1,6 @@
 import type { EngineError } from '@api/parse-engine-error'
 import { SkeletonChip } from '@components/shared/skeleton-chip'
 import { DraggableDimensionItem } from '@components/sidebar/dimension-item'
-import { useShouldAutoCollapseCard } from '@components/sidebar/sidebar-disabling'
 import type { UseDimensionListResult } from '@components/sidebar/use-dimension-list'
 import i18n from '@dhis2/d2-i18n'
 import { CircularLoader, IconErrorFilled16 } from '@dhis2/ui'
@@ -10,16 +9,19 @@ import { expandDimensionCardForSearchMatch } from '@store/dimensions-selection-s
 import type { DimensionCardKey, Program, ProgramStage } from '@types'
 import cx from 'classnames'
 import { useEffect, type FC } from 'react'
+import { DisabledListTooltip } from './disabled-list-tooltip'
 import classes from './styles/dimension-list.module.css'
 
 type DimensionListContentProps = UseDimensionListResult & {
     program?: Program
     programStage?: ProgramStage
+    disabled?: boolean
 }
 
-type DimensionListProps = DimensionListContentProps & {
+type DimensionListProps = Omit<DimensionListContentProps, 'disabled'> & {
     dimensionCardKey: DimensionCardKey
     dimensionSubsectionKey?: string
+    disabledMessage?: string
 }
 
 const ErrorListItem: FC<{ error: EngineError; isEmptyList: boolean }> = ({
@@ -61,10 +63,10 @@ const DimensionListContent: FC<DimensionListContentProps> = ({
     isFetchingMore,
     error,
     hasMore,
-    hasNoData,
     loadMore,
     program,
     programStage,
+    disabled,
 }) => {
     if (isLoading) {
         return <LoaderSkeleton />
@@ -74,9 +76,9 @@ const DimensionListContent: FC<DimensionListContentProps> = ({
         return (
             <li
                 data-test="dimension-list-empty-list-item"
-                className={hasNoData ? classes.noData : classes.noResults}
+                className={classes.noResults}
             >
-                {hasNoData ? i18n.t('No data found') : i18n.t('No results')}
+                {i18n.t('No results')}
             </li>
         )
     }
@@ -89,6 +91,7 @@ const DimensionListContent: FC<DimensionListContentProps> = ({
                         dimension={dimension}
                         program={program}
                         programStage={programStage}
+                        disabled={disabled}
                     />
                 </li>
             ))}
@@ -127,18 +130,17 @@ const DimensionListContent: FC<DimensionListContentProps> = ({
 export const DimensionList: FC<DimensionListProps> = ({
     dimensionCardKey,
     dimensionSubsectionKey,
+    disabledMessage,
     ...contentProps
 }) => {
     const dispatch = useAppDispatch()
-    const shouldAutoCollapse = useShouldAutoCollapseCard(dimensionCardKey)
     const { dimensions, resolvedSearchTerm } = contentProps
     const hasSearchMatches = resolvedSearchTerm !== '' && dimensions.length > 0
 
     /* A search opens the collapsed card (and subsection) holding its matches,
-     * but never collapses one, and leaves a card collapsed while its
-     * dimensions can't be used. */
+     * but never collapses one. */
     useEffect(() => {
-        if (hasSearchMatches && !shouldAutoCollapse) {
+        if (hasSearchMatches) {
             dispatch(
                 expandDimensionCardForSearchMatch({
                     cardKey: dimensionCardKey,
@@ -149,15 +151,25 @@ export const DimensionList: FC<DimensionListProps> = ({
     }, [
         hasSearchMatches,
         resolvedSearchTerm,
-        shouldAutoCollapse,
         dimensionCardKey,
         dimensionSubsectionKey,
         dispatch,
     ])
 
-    return (
+    const list = (
         <ul className={classes.list} data-test="dimension-list">
-            <DimensionListContent {...contentProps} />
+            <DimensionListContent
+                {...contentProps}
+                disabled={Boolean(disabledMessage)}
+            />
         </ul>
+    )
+
+    return disabledMessage ? (
+        <DisabledListTooltip message={disabledMessage}>
+            {list}
+        </DisabledListTooltip>
+    ) : (
+        list
     )
 }

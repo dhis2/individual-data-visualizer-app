@@ -34,7 +34,6 @@ describe('useListFetchState', () => {
             fetchedDimensions: [],
             nextPage: null,
             error: undefined,
-            hasNoData: false,
         })
     })
 
@@ -47,7 +46,6 @@ describe('useListFetchState', () => {
             fetchedDimensions: [mockDimension],
             nextPage: 2,
             error: undefined,
-            hasNoData: false,
         }
 
         const { result } = renderHook(() =>
@@ -72,7 +70,6 @@ describe('useListFetchState', () => {
             fetchedDimensions: [],
             nextPage: null,
             error: undefined,
-            hasNoData: false,
         })
     })
 
@@ -85,7 +82,6 @@ describe('useListFetchState', () => {
             fetchedDimensions: [mockDimension],
             nextPage: 2,
             error: undefined,
-            hasNoData: false,
         }
 
         const { result } = renderHook(() => useListFetchState(initialState))
@@ -114,7 +110,6 @@ describe('useListFetchState', () => {
                 dimensions: [mockDimension],
                 currentPage: 1,
                 nextPage: 2,
-                searchTerm: '',
             })
         })
 
@@ -126,11 +121,10 @@ describe('useListFetchState', () => {
             fetchedDimensions: [mockDimension],
             nextPage: 2,
             error: undefined,
-            hasNoData: false, // Has data, so hasNoData should be false
         })
     })
 
-    it('should handle FETCH_SUCCESS for first page with no data and no search term', () => {
+    it('should handle FETCH_SUCCESS for first page without data', () => {
         const { result } = renderHook(() => useListFetchState())
 
         act(() => {
@@ -142,7 +136,6 @@ describe('useListFetchState', () => {
                 dimensions: [],
                 currentPage: 1,
                 nextPage: null,
-                searchTerm: '',
             })
         })
 
@@ -154,35 +147,6 @@ describe('useListFetchState', () => {
             fetchedDimensions: [],
             nextPage: null,
             error: undefined,
-            hasNoData: true, // No data, no search term, page 1
-        })
-    })
-
-    it('should handle FETCH_SUCCESS for first page with no data but with search term', () => {
-        const { result } = renderHook(() => useListFetchState())
-
-        act(() => {
-            result.current.onFetchStart(1)
-        })
-
-        act(() => {
-            result.current.onFetchSuccess({
-                dimensions: [],
-                currentPage: 1,
-                nextPage: null,
-                searchTerm: 'test search',
-            })
-        })
-
-        expect(result.current.fetchState).toEqual({
-            isUninitialized: false,
-            isLoading: false,
-            isFetching: false,
-            isFetchingMore: false,
-            fetchedDimensions: [],
-            nextPage: null,
-            error: undefined,
-            hasNoData: false, // Has search term, so hasNoData should be false
         })
     })
 
@@ -195,7 +159,6 @@ describe('useListFetchState', () => {
             fetchedDimensions: [mockDimension],
             nextPage: 2,
             error: undefined,
-            hasNoData: false,
         }
 
         const { result } = renderHook(() => useListFetchState(initialState))
@@ -215,7 +178,6 @@ describe('useListFetchState', () => {
                 dimensions: [secondDimension],
                 currentPage: 2,
                 nextPage: 3,
-                searchTerm: '',
             })
         })
 
@@ -227,7 +189,6 @@ describe('useListFetchState', () => {
             fetchedDimensions: [mockDimension, secondDimension], // Should append
             nextPage: 3,
             error: undefined,
-            hasNoData: false,
         })
     })
 
@@ -240,7 +201,6 @@ describe('useListFetchState', () => {
             fetchedDimensions: [mockDimension],
             nextPage: 2,
             error: undefined,
-            hasNoData: false,
         }
 
         const { result } = renderHook(() => useListFetchState(initialState))
@@ -260,7 +220,6 @@ describe('useListFetchState', () => {
                 dimensions: [newDimension],
                 currentPage: 1,
                 nextPage: 2,
-                searchTerm: '',
             })
         })
 
@@ -272,7 +231,6 @@ describe('useListFetchState', () => {
             fetchedDimensions: [newDimension], // Should replace, not append
             nextPage: 2,
             error: undefined,
-            hasNoData: false,
         })
     })
 
@@ -295,7 +253,6 @@ describe('useListFetchState', () => {
             fetchedDimensions: [],
             nextPage: null,
             error: mockEngineError,
-            hasNoData: false,
         })
     })
 
@@ -308,7 +265,6 @@ describe('useListFetchState', () => {
             fetchedDimensions: [],
             nextPage: null,
             error: mockEngineError,
-            hasNoData: false,
         }
 
         const { result } = renderHook(() => useListFetchState(initialState))
@@ -342,72 +298,9 @@ describe('useListFetchState', () => {
                 dimensions: [mockDimension],
                 currentPage: 1,
                 nextPage: 2,
-                searchTerm: '',
             })
         })
 
         expect(result.current.fetchState.error).toBeUndefined()
-    })
-
-    it('should preserve hasNoData state when search term is present', () => {
-        const initialState: ListFetchState = {
-            isUninitialized: false,
-            isLoading: false,
-            isFetching: false,
-            isFetchingMore: false,
-            fetchedDimensions: [],
-            nextPage: null,
-            error: undefined,
-            hasNoData: true,
-        }
-
-        const { result } = renderHook(() => useListFetchState(initialState))
-
-        act(() => {
-            result.current.onFetchStart(1)
-        })
-
-        act(() => {
-            result.current.onFetchSuccess({
-                dimensions: [],
-                currentPage: 1,
-                nextPage: null,
-                searchTerm: 'test search',
-            })
-        })
-
-        expect(result.current.fetchState.hasNoData).toBe(true) // Should preserve from initialState
-    })
-
-    it('should preserve hasNoData when search term is present even if data is found', () => {
-        const initialState: ListFetchState = {
-            isUninitialized: false,
-            isLoading: false,
-            isFetching: false,
-            isFetchingMore: false,
-            fetchedDimensions: [],
-            nextPage: null,
-            error: undefined,
-            hasNoData: true,
-        }
-
-        const { result } = renderHook(() => useListFetchState(initialState))
-
-        act(() => {
-            result.current.onFetchStart(1)
-        })
-
-        act(() => {
-            result.current.onFetchSuccess({
-                dimensions: [mockDimension],
-                currentPage: 1,
-                nextPage: 2,
-                searchTerm: 'test search',
-            })
-        })
-
-        // When search term is present, hasNoData preserves previous state
-        // This matches the reducer logic: !searchTerm ? dimensions.length === 0 : state.hasNoData
-        expect(result.current.fetchState.hasNoData).toBe(true)
     })
 })

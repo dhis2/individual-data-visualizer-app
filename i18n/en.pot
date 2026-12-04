@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-03T13:36:57.677Z\n"
-"PO-Revision-Date: 2026-12-03T13:36:57.677Z\n"
+"POT-Creation-Date: 2026-12-04T11:00:47.313Z\n"
+"PO-Revision-Date: 2026-12-04T11:00:47.313Z\n"
 
 msgid "Network error"
 msgstr "Network error"
@@ -759,9 +759,6 @@ msgstr "There was a problem and this data could not be loaded"
 msgid "There was problem loading more data"
 msgstr "There was problem loading more data"
 
-msgid "No data found"
-msgstr "No data found"
-
 msgid "No results"
 msgstr "No results"
 
@@ -830,6 +827,9 @@ msgstr "Search"
 
 msgid "Clear search"
 msgstr "Clear search"
+
+msgid "Program indicators cannot be used in a {{- visType}}."
+msgstr "Program indicators cannot be used in a {{- visType}}."
 
 msgid "Your most viewed visualizations"
 msgstr "Your most viewed visualizations"

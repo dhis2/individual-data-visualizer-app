@@ -1,4 +1,5 @@
-import type { DimensionMetadataItem, SingleQuery, DimensionType } from '@types'
+import { STAGE_DIMENSION_TYPES } from '@constants/dimensions'
+import type { DimensionMetadataItem, DimensionType } from '@types'
 import { describe, it, expect } from 'vitest'
 import {
     computeIsDisabledByFilter,
@@ -7,113 +8,28 @@ import {
 } from '../filter-helpers'
 
 describe('isFetchEnabledByFilter', () => {
-    const baseQueryWithDimensionType: SingleQuery = {
-        resource: 'dimensions',
-        params: {
-            filter: ['dimensionType:eq:DATA_ELEMENT'],
-        },
-    }
-
-    const baseQueryWithoutDimensionType: SingleQuery = {
-        resource: 'dimensions',
-        params: {
-            filter: ['displayName:ilike:test'],
-        },
-    }
-
-    const baseQueryWithoutFilter: SingleQuery = {
-        resource: 'dimensions',
-    }
-
-    it('returns true when filter is null', () => {
-        const result = isFetchEnabledByFilter(baseQueryWithDimensionType, null)
-        expect(result).toBe(true)
+    it('fetches without a filter', () => {
+        expect(isFetchEnabledByFilter(['DATA_ELEMENT'], null)).toBe(true)
     })
-
-    it('returns true when filter matches dimension type in query', () => {
-        const result = isFetchEnabledByFilter(
-            baseQueryWithDimensionType,
-            'DATA_ELEMENT'
-        )
-        expect(result).toBe(true)
-    })
-
-    it('returns false when filter does not match dimension type in query', () => {
-        const result = isFetchEnabledByFilter(
-            baseQueryWithDimensionType,
-            'PROGRAM_INDICATOR'
-        )
-        expect(result).toBe(false)
-    })
-
-    it('returns true when query has no dimension type filter', () => {
-        const result = isFetchEnabledByFilter(
-            baseQueryWithoutDimensionType,
-            'PROGRAM_INDICATOR'
-        )
-        expect(result).toBe(true)
-    })
-
-    it('returns true when query has no dimension type filter and filter is null', () => {
-        const result = isFetchEnabledByFilter(
-            baseQueryWithoutDimensionType,
-            null
-        )
-        expect(result).toBe(true)
-    })
-
-    it('returns true when baseQuery has no params', () => {
-        const result = isFetchEnabledByFilter(
-            baseQueryWithoutFilter,
-            'DATA_ELEMENT'
-        )
-        expect(result).toBe(true)
-    })
-
-    it('returns true when baseQuery has params but no filter', () => {
-        const baseQuery: SingleQuery = {
-            resource: 'dimensions',
-            params: {},
-        }
-        const result = isFetchEnabledByFilter(baseQuery, 'DATA_ELEMENT')
-        expect(result).toBe(true)
-    })
-
-    it('handles dimension type filter with extra characters', () => {
-        const baseQuery: SingleQuery = {
-            resource: 'dimensions',
-            params: {
-                filter: [
-                    'dimensionType:eq:DATA_ELEMENT',
-                    'displayName:ilike:test',
-                ],
-            },
-        }
-        const result = isFetchEnabledByFilter(baseQuery, 'DATA_ELEMENT')
-        expect(result).toBe(true)
-    })
-})
-
-describe('isFetchEnabledByFilter with several dimension types', () => {
-    const baseQuery: SingleQuery = {
-        resource: 'analytics/events/query/dimensions',
-        params: {
-            filter: [
-                'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]',
-            ],
-        },
-    }
 
     it.each(['DATA_ELEMENT', 'CATEGORY', 'CATEGORY_OPTION_GROUP_SET'] as const)(
-        'returns true when the filter is %s, one of the listed types',
+        'fetches when the filter is %s, one of the list types',
         (filter) => {
-            expect(isFetchEnabledByFilter(baseQuery, filter)).toBe(true)
+            expect(isFetchEnabledByFilter(STAGE_DIMENSION_TYPES, filter)).toBe(
+                true
+            )
         }
     )
 
-    it('returns false when the filter is not one of the listed types', () => {
-        expect(isFetchEnabledByFilter(baseQuery, 'PROGRAM_INDICATOR')).toBe(
-            false
+    it('does not fetch when the filter is not one of the list types', () => {
+        expect(
+            isFetchEnabledByFilter(STAGE_DIMENSION_TYPES, 'PROGRAM_INDICATOR')
+        ).toBe(false)
+    })
+
+    it('fetches for any filter when the list has no types', () => {
+        expect(isFetchEnabledByFilter(undefined, 'PROGRAM_INDICATOR')).toBe(
+            true
         )
     })
 })
@@ -229,154 +145,92 @@ describe('filterDimensions', () => {
 })
 
 describe('computeIsDisabledByFilter', () => {
-    it('returns false when filter matches baseQuery dimension type', () => {
-        const baseQuery: SingleQuery = {
-            resource: 'dataElements',
-            params: {
-                filter: [
-                    'dimensionType:eq:DATA_ELEMENT',
-                    'domainType:eq:TRACKER',
-                ],
-            },
-        }
-        const result = computeIsDisabledByFilter(baseQuery, 'DATA_ELEMENT')
-        expect(result).toBe(false)
+    const dimensionTypes: DimensionType[] = ['DATA_ELEMENT']
+
+    it('is enabled when the filter is one of the list types', () => {
+        expect(
+            computeIsDisabledByFilter({
+                filter: 'DATA_ELEMENT',
+                hasBaseQuery: true,
+                dimensionTypes,
+            })
+        ).toBe(false)
     })
 
-    it('returns true when filter does not match baseQuery dimension type', () => {
-        const baseQuery: SingleQuery = {
-            resource: 'dataElements',
-            params: {
-                filter: [
-                    'dimensionType:eq:DATA_ELEMENT',
-                    'domainType:eq:TRACKER',
-                ],
-            },
-        }
-        const result = computeIsDisabledByFilter(baseQuery, 'PROGRAM_INDICATOR')
-        expect(result).toBe(true)
+    it('is disabled when the filter is not one of the list types', () => {
+        expect(
+            computeIsDisabledByFilter({
+                filter: 'PROGRAM_INDICATOR',
+                hasBaseQuery: true,
+                dimensionTypes,
+            })
+        ).toBe(true)
     })
 
-    it('returns false when filter is null', () => {
-        const baseQuery: SingleQuery = {
-            resource: 'dataElements',
-            params: {
-                filter: [
-                    'dimensionType:eq:DATA_ELEMENT',
-                    'domainType:eq:TRACKER',
-                ],
-            },
-        }
-        const result = computeIsDisabledByFilter(baseQuery, null)
-        expect(result).toBe(false)
+    it('is enabled without a filter', () => {
+        expect(
+            computeIsDisabledByFilter({
+                filter: null,
+                hasBaseQuery: true,
+                dimensionTypes,
+            })
+        ).toBe(false)
     })
 
-    it('returns false when fixedDimensionTypes contains matching dimension type', () => {
-        const baseQuery: SingleQuery = {
-            resource: 'dataElements',
-            params: {
-                filter: [
-                    'dimensionType:eq:DATA_ELEMENT',
-                    'domainType:eq:TRACKER',
-                ],
-            },
-        }
-        const fixedDimensionTypes: DimensionType[] = [
-            'PROGRAM_INDICATOR',
-            'DATA_ELEMENT',
-        ]
-        const result = computeIsDisabledByFilter(
-            baseQuery,
-            'PROGRAM_INDICATOR',
-            fixedDimensionTypes
-        )
-        expect(result).toBe(false)
+    it('is enabled when a fixed dimension has the filtered type', () => {
+        expect(
+            computeIsDisabledByFilter({
+                filter: 'PROGRAM_INDICATOR',
+                hasBaseQuery: true,
+                dimensionTypes,
+                fixedDimensionTypes: ['PROGRAM_INDICATOR', 'DATA_ELEMENT'],
+            })
+        ).toBe(false)
     })
 
-    it('returns true when filter does not match baseQuery or any fixedDimensionTypes', () => {
-        const baseQuery: SingleQuery = {
-            resource: 'dataElements',
-            params: {
-                filter: [
-                    'dimensionType:eq:DATA_ELEMENT',
-                    'domainType:eq:TRACKER',
-                ],
-            },
-        }
-        const fixedDimensionTypes: DimensionType[] = [
-            'DATA_ELEMENT',
-            'DATA_ELEMENT',
-        ]
-        const result = computeIsDisabledByFilter(
-            baseQuery,
-            'PROGRAM_INDICATOR',
-            fixedDimensionTypes
-        )
-        expect(result).toBe(true)
+    it('is disabled when neither the list types nor a fixed dimension match', () => {
+        expect(
+            computeIsDisabledByFilter({
+                filter: 'PROGRAM_INDICATOR',
+                hasBaseQuery: true,
+                dimensionTypes,
+                fixedDimensionTypes: ['DATA_ELEMENT'],
+            })
+        ).toBe(true)
     })
 
-    it('returns true when fixedDimensionTypes is empty and filter does not match baseQuery', () => {
-        const baseQuery: SingleQuery = {
-            resource: 'dataElements',
-            params: {
-                filter: [
-                    'dimensionType:eq:DATA_ELEMENT',
-                    'domainType:eq:TRACKER',
-                ],
-            },
-        }
-        const result = computeIsDisabledByFilter(
-            baseQuery,
-            'PROGRAM_INDICATOR',
-            []
-        )
-        expect(result).toBe(true)
+    it('is enabled for any filter when a list with a query has no types', () => {
+        expect(
+            computeIsDisabledByFilter({
+                filter: 'DATA_ELEMENT',
+                hasBaseQuery: true,
+            })
+        ).toBe(false)
     })
 
-    it('returns true when no baseQuery and no fixedDimensionTypes provided', () => {
-        const result = computeIsDisabledByFilter(undefined, 'DATA_ELEMENT')
-        expect(result).toBe(true)
+    it('is disabled for a fixed-only list without a matching fixed dimension', () => {
+        expect(
+            computeIsDisabledByFilter({
+                filter: 'CATEGORY',
+                hasBaseQuery: false,
+                fixedDimensionTypes: ['DATA_ELEMENT', 'PROGRAM_INDICATOR'],
+            })
+        ).toBe(true)
     })
 
-    it('returns false when no baseQuery but fixedDimensionTypes match filter', () => {
-        const fixedDimensionTypes: DimensionType[] = ['DATA_ELEMENT']
-        const result = computeIsDisabledByFilter(
-            undefined,
-            'DATA_ELEMENT',
-            fixedDimensionTypes
-        )
-        expect(result).toBe(false)
+    it('is enabled for a fixed-only list with a matching fixed dimension', () => {
+        expect(
+            computeIsDisabledByFilter({
+                filter: 'DATA_ELEMENT',
+                hasBaseQuery: false,
+                fixedDimensionTypes: ['DATA_ELEMENT'],
+            })
+        ).toBe(false)
     })
 
-    it('handles baseQuery without dimension type filter', () => {
-        const baseQueryWithoutDimensionType: SingleQuery = {
-            resource: 'programIndicators',
-            params: {
-                filter: ['program.id:eq:abc123'],
-            },
-        }
-        const result = computeIsDisabledByFilter(
-            baseQueryWithoutDimensionType,
-            'DATA_ELEMENT'
-        )
-        expect(result).toBe(false)
-    })
-
-    it('returns false when no baseQuery and filter is null (fixed-only list with no filter)', () => {
-        const result = computeIsDisabledByFilter(undefined, null)
-        expect(result).toBe(false)
-    })
-
-    it('returns true when no baseQuery and filter does not match fixedDimensionTypes', () => {
-        const fixedDimensionTypes: DimensionType[] = [
-            'DATA_ELEMENT',
-            'PROGRAM_INDICATOR',
-        ]
-        const result = computeIsDisabledByFilter(
-            undefined,
-            'CATEGORY',
-            fixedDimensionTypes
-        )
-        expect(result).toBe(true)
+    it('is enabled for a fixed-only list without a filter', () => {
+        expect(
+            computeIsDisabledByFilter({ filter: null, hasBaseQuery: false })
+        ).toBe(false)
     })
 })

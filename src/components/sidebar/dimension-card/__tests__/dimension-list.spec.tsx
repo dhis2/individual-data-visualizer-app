@@ -10,17 +10,19 @@ import {
 } from '@store/vis-ui-config-slice'
 import { renderWithAppWrapper } from '@test-utils/app-wrapper'
 import { act, fireEvent, screen } from '@testing-library/react'
-import type {
-    DimensionCardKey,
-    DimensionMetadataItem,
-    VisualizationType,
-} from '@types'
+import type { DimensionCardKey, DimensionMetadataItem } from '@types'
 import { useState } from 'react'
 import { describe, expect, it, vi } from 'vitest'
 import { DimensionList } from '../dimension-list'
 
 vi.mock('@components/sidebar/dimension-item', () => ({
-    DraggableDimensionItem: () => null,
+    DraggableDimensionItem: ({
+        dimension,
+        disabled,
+    }: {
+        dimension: DimensionMetadataItem
+        disabled?: boolean
+    }) => <button disabled={disabled}>{dimension.name}</button>,
 }))
 
 const match: DimensionMetadataItem = {
@@ -35,7 +37,6 @@ const listResult: UseDimensionListResult = {
     isLoading: false,
     isFetchingMore: false,
     hasMore: false,
-    hasNoData: false,
     loadMore: vi.fn(),
     isDisabledByFilter: false,
     resolvedSearchTerm: '',
@@ -79,12 +80,10 @@ const renderList = ({
     cardKey,
     subsectionKey,
     search,
-    visualizationType = 'LINE_LIST',
 }: {
     cardKey: DimensionCardKey
     subsectionKey?: string
     search: Search
-    visualizationType?: VisualizationType
 }) =>
     renderWithAppWrapper(
         <TestList
@@ -115,10 +114,7 @@ const renderList = ({
                             ? { [subsectionKey]: true }
                             : {},
                     },
-                    visUiConfig: {
-                        ...visUiConfigInitialState,
-                        visualizationType,
-                    },
+                    visUiConfig: visUiConfigInitialState,
                 },
             },
         }
@@ -161,17 +157,6 @@ describe('DimensionList', () => {
         ).toEqual({ enrollment: true })
     })
 
-    it('leaves its card collapsed while its dimensions can not be used', async () => {
-        const { store } = await renderList({
-            cardKey: 'enrollment-program-indicators',
-            search: { dimensions: [match], resolvedSearchTerm: 'we' },
-            visualizationType: 'PIVOT_TABLE',
-        })
-        expect(
-            store.getState().dimensionSelection.dimensionCardCollapsedStates
-        ).toEqual({ 'enrollment-program-indicators': true })
-    })
-
     it('opens its card again on the next search with matches', async () => {
         const { store } = await renderList({
             cardKey: 'enrollment',
@@ -184,5 +169,28 @@ describe('DimensionList', () => {
         expect(
             store.getState().dimensionSelection.dimensionCardCollapsedStates
         ).toEqual({ enrollment: false })
+    })
+
+    it('disables its items when it has a disabled message', async () => {
+        await renderWithAppWrapper(
+            <DimensionList
+                {...listResult}
+                dimensions={[match]}
+                dimensionCardKey="enrollment"
+                disabledMessage="Cannot be used"
+            />
+        )
+        expect(screen.getByRole('button', { name: 'Weight' })).toBeDisabled()
+    })
+
+    it('leaves its items enabled without a disabled message', async () => {
+        await renderWithAppWrapper(
+            <DimensionList
+                {...listResult}
+                dimensions={[match]}
+                dimensionCardKey="enrollment"
+            />
+        )
+        expect(screen.getByRole('button', { name: 'Weight' })).toBeEnabled()
     })
 })
