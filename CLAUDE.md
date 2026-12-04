@@ -590,6 +590,11 @@ it names no column. The Line Listing app saves a column whose header has no pref
 dimension ID (`eventDate`), which analytics rejects (E7224); this app saves the header name, which
 the Line Listing app reads as well.
 
+In a tracked entity line list the Line Listing app requests a stage column as
+`programId.stageId.dimensionId` and saves the sort under that header name. This app requests the
+column as `stageId.dimensionId`, so the saved sort is read as that header. Analytics sorts by
+either form.
+
 ## Grouping values by legend
 
 A numeric data item that has legend sets assigned can be grouped by legend. The chosen legend set

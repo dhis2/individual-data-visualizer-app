@@ -5,7 +5,7 @@ import {
     OU_NAME_HIERARCHY_HEADER,
     transformVisualizationForAnalyticsRequest,
 } from '@modules/analytics-request'
-import { REPETITION_INDEX_PATTERN } from '@modules/dimension/ids'
+import { REPETITION_INDEX_PATTERN, resolveId } from '@modules/dimension/ids'
 import type { SortingObject } from '@store/vis-ui-config-slice'
 import type {
     CurrentVisualization,
@@ -46,9 +46,14 @@ const isSameColumn = (a: SortColumn, b: SortColumn): boolean =>
 const getWireDimension = (headerName: string): string =>
     headerName.slice(headerName.lastIndexOf('.') + 1)
 
-/* The Line Listing app saves a sort on a column whose header has no prefix
- * under the column's dimension id (`eventDate`) instead of its header name
- * (`eventdate`), and analytics rejects the dimension id. */
+/* The Line Listing app names the sorted column in two ways this app doesn't:
+ * - In a tracked entity line list it requests a stage column as
+ *   `programId.stageId.dimensionId` and saves the sort under that header name.
+ *   This app requests the column as `stageId.dimensionId`, and analytics
+ *   sorts by either.
+ * - It saves a sort on a column whose header has no prefix under the column's
+ *   dimension id (`eventDate`) instead of its header name (`eventdate`), and
+ *   analytics rejects the dimension id. */
 const findSortedHeaderName = (
     savedDimension: string,
     visualization: CurrentVisualization
@@ -56,9 +61,12 @@ const findSortedHeaderName = (
     const headerNames = getSortableHeaderNames(
         transformVisualizationForAnalyticsRequest(visualization)
     )
+    const headerName = [savedDimension, resolveId(savedDimension)].find(
+        (name) => headerNames.includes(name)
+    )
 
-    if (headerNames.includes(savedDimension)) {
-        return savedDimension
+    if (headerName) {
+        return headerName
     }
 
     const wireDimension =
