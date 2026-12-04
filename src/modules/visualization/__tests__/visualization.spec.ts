@@ -862,6 +862,80 @@ describe('normalizeApiSavedVisualization', () => {
         expect(dimensionsOf(result)).toEqual(['ou'])
     })
 
+    const buildTrackedEntityLineList = (dim: Record<string, unknown>) =>
+        buildApiVis({
+            outputType: 'TRACKED_ENTITY_INSTANCE',
+            columns: [dim] as ApiSavedVisualization['columns'],
+        })
+
+    it.each([
+        { dimension: 'enrollmentDate', itemId: 'LAST_12_MONTHS' },
+        { dimension: 'incidentDate', itemId: '2025' },
+        { dimension: 'enrollmentDate', itemId: '2025-01-01_2025-12-31' },
+        { dimension: 'programStatus', itemId: 'ACTIVE' },
+    ])(
+        'strips the program prefix from the $dimension item $itemId and marks the vis legacy',
+        ({ dimension, itemId }) => {
+            const result = normalizeApiSavedVisualization(
+                buildTrackedEntityLineList({
+                    dimension,
+                    program: { id: PID },
+                    items: [{ id: `${PID}.${itemId}` }],
+                })
+            )
+
+            expect(result.columns?.[0].items).toEqual([{ id: itemId }])
+            expect(result.columns?.[0].program).toEqual({ id: PID })
+            expect(result.legacy).toBe(true)
+        }
+    )
+
+    it('strips the program prefix from every item of a dimension', () => {
+        const result = normalizeApiSavedVisualization(
+            buildTrackedEntityLineList({
+                dimension: 'enrollmentDate',
+                dimensionType: 'PERIOD',
+                program: { id: PID },
+                items: [{ id: `${PID}.2025` }, { id: `${PID}.2026` }],
+            })
+        )
+
+        expect(result.columns?.[0].items).toEqual([
+            { id: '2025' },
+            { id: '2026' },
+        ])
+    })
+
+    it('leaves plain items untouched and does not mark the vis legacy', () => {
+        const result = normalizeApiSavedVisualization(
+            buildTrackedEntityLineList({
+                dimension: 'enrollmentDate',
+                dimensionType: 'PERIOD',
+                program: { id: PID },
+                items: [{ id: 'LAST_12_MONTHS' }],
+            })
+        )
+
+        expect(result.columns?.[0].items).toEqual([{ id: 'LAST_12_MONTHS' }])
+        expect(result.legacy).toBeUndefined()
+    })
+
+    it("leaves an item whose prefix is not the dimension's program", () => {
+        const result = normalizeApiSavedVisualization(
+            buildTrackedEntityLineList({
+                dimension: 'enrollmentDate',
+                dimensionType: 'PERIOD',
+                program: { id: PID },
+                items: [{ id: 'otherPid.LAST_12_MONTHS' }],
+            })
+        )
+
+        expect(result.columns?.[0].items).toEqual([
+            { id: 'otherPid.LAST_12_MONTHS' },
+        ])
+        expect(result.legacy).toBeUndefined()
+    })
+
     const LSID = 'OrkEzxZEH4X'
 
     const buildGroupedVis = (dim: Record<string, unknown>) =>

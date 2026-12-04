@@ -121,12 +121,39 @@ const upgradeEnrollmentOu = (dim: DimensionRecord): DimensionRecord =>
         ? { ...dim, dimension: 'enrollmentOu' }
         : dim
 
+/* In a tracked entity line list the Line Listing app saves the items of a
+ * program's period and status dimensions as `programId.itemId`
+ * (`IpHINAT79UW.LAST_12_MONTHS`, `IpHINAT79UW.ACTIVE`). Analytics takes that
+ * form in the request parameters that app uses (`enrollmentDate=`), and
+ * rejects it inside `dimension=` (E7135), which is how this app requests
+ * every dimension. The program stays on the dimension, so the item loses
+ * nothing with its prefix. This app saves the plain item, which the Line
+ * Listing app can't request, so the rewrite flips `legacy`. */
+const stripProgramPrefixFromItems = (
+    dim: DimensionRecord,
+    vis: SavedVisualization
+): DimensionRecord => {
+    const prefix = dim.program?.id ? `${dim.program.id}.` : undefined
+    if (!prefix || !dim.items?.some((item) => item.id?.startsWith(prefix))) {
+        return dim
+    }
+    vis.legacy = true
+    return {
+        ...dim,
+        items: dim.items.map((item) =>
+            item.id?.startsWith(prefix)
+                ? { ...item, id: item.id.slice(prefix.length) }
+                : item
+        ),
+    }
+}
+
 /* Normalise one dimension, in order: materialise a legacy `pe`, rename old IDs,
  * then — unless the dim takes no program/stage context — propagate top-level
- * program/programStage and rename an enrollment `ou`. The rename runs
- * before the context check so a meta dim renamed from a legacy ID (e.g.
- * `createdDate` → `created`) is recognised as context-free. Steps flip
- * `vis.legacy` as they upgrade the shape. */
+ * program/programStage, rename an enrollment `ou` and strip the program prefix
+ * from the items. The rename runs before the context check so a meta dim
+ * renamed from a legacy ID (e.g. `createdDate` → `created`) is recognised as
+ * context-free. Steps flip `vis.legacy` as they upgrade the shape. */
 const normalizeLegacyDimension = (
     dim: DimensionRecord,
     context: LegacyDimensionContext,
@@ -139,7 +166,10 @@ const normalizeLegacyDimension = (
     if (dimensionTakesNoProgramContext(renamed)) {
         return renamed
     }
-    return upgradeEnrollmentOu(applyProgramStageContext(renamed, context))
+    return stripProgramPrefixFromItems(
+        upgradeEnrollmentOu(applyProgramStageContext(renamed, context)),
+        vis
+    )
 }
 
 type CellValue = NonNullable<SavedVisualization['value']>
@@ -179,6 +209,8 @@ const normalizeLegacyValue = (
  * - Drop top-level `program` and `programStage`, after moving the stage onto
  *   a data element cell value that names none
  * - Drop the legacy `dy`/`latitude`/`longitude` dimensions
+ * - Strip the program prefix the Line Listing app puts on the period and
+ *   status items of a tracked entity line list (`programId.LAST_12_MONTHS`)
  * - Mark output as `legacy: true` whenever any of the above upgraded the
  *   persisted shape, so the vis cannot be overwritten in place — only "Save
  *   as" is allowed. Overwriting would silently persist in the canonical
