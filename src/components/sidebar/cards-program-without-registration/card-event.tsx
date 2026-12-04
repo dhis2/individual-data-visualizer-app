@@ -9,6 +9,7 @@ import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,
 } from '@components/sidebar/use-selected-dimension-count'
+import { STAGE_DIMENSION_TYPES } from '@constants/dimensions'
 import i18n from '@dhis2/d2-i18n'
 import { useCurrentUser } from '@hooks'
 import { isStageDimensionType } from '@modules/dimension/dimension-type'
@@ -57,6 +58,7 @@ export const CardEvent: FC<CardEventProps> = ({ program }) => {
         dimensionListKey: CARD_AND_LIST_KEY,
         fixedDimensions,
         baseQuery,
+        dimensionTypes: STAGE_DIMENSION_TYPES,
         transformer,
     })
     const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = useCallback(

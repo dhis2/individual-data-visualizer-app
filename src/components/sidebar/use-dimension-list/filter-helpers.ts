@@ -2,20 +2,14 @@ import type {
     DataSourceFilter,
     DimensionMetadataItem,
     DimensionType,
-    SingleQuery,
 } from '@types'
-import { getDimensionTypesFromBaseQuery } from './query-helpers'
 
+/* Without dimension types the list's types are unknown, so it fetches
+ * whatever the filter. */
 export const isFetchEnabledByFilter = (
-    baseQuery: SingleQuery,
+    dimensionTypes: readonly DimensionType[] | undefined,
     filter: DataSourceFilter | null
-): boolean => {
-    if (!filter) {
-        return true
-    }
-    const dimensionTypes = getDimensionTypesFromBaseQuery(baseQuery)
-    return dimensionTypes === null || dimensionTypes.includes(filter)
-}
+): boolean => !filter || !dimensionTypes || dimensionTypes.includes(filter)
 
 export const filterDimensions = (
     dimensions: DimensionMetadataItem[],
@@ -33,21 +27,21 @@ export const filterDimensions = (
     })
 }
 
-export const computeIsDisabledByFilter = (
-    baseQuery: SingleQuery | undefined,
-    filter: DataSourceFilter | null,
-    fixedDimensionTypes: readonly DimensionType[] = []
-): boolean => {
-    const hasMatchingFixedDimensionType =
-        filter !== null &&
-        Array.isArray(fixedDimensionTypes) &&
-        fixedDimensionTypes.includes(filter)
+type ComputeIsDisabledByFilterConfig = {
+    filter: DataSourceFilter | null
+    hasBaseQuery: boolean
+    dimensionTypes?: readonly DimensionType[]
+    fixedDimensionTypes?: readonly DimensionType[]
+}
 
-    if (baseQuery) {
-        // List with query: disabled if fetch not enabled AND no matching fixed dimension
-        const isFetchEnabled = isFetchEnabledByFilter(baseQuery, filter)
-        return !isFetchEnabled && !hasMatchingFixedDimensionType
+export const computeIsDisabledByFilter = ({
+    filter,
+    hasBaseQuery,
+    dimensionTypes,
+    fixedDimensionTypes = [],
+}: ComputeIsDisabledByFilterConfig): boolean => {
+    if (filter === null || fixedDimensionTypes.includes(filter)) {
+        return false
     }
-    // Fixed-only list: disabled only if filter doesn't match any fixed dimension
-    return filter !== null && !hasMatchingFixedDimensionType
+    return !hasBaseQuery || !isFetchEnabledByFilter(dimensionTypes, filter)
 }
