@@ -451,8 +451,9 @@ so it reads like the TEI registration OU. The stage event OU (`{dimension: 'ou',
    stage, so the root stage is moved onto the value; attribute values get none. The
    `PROGRAM_DATA_ELEMENT` → `DATA_ELEMENT` mapping is not its concern — that runs per analytics
    request, in `transformDimensions` (`@modules/dimension/translation`). It also turns the sort
-   into a header name (see [Sorting a line list](#sorting-a-line-list)), and drops a `legend` with
-   no strategy or style: older apps save `{ showKey: false }` when no legend is used.
+   into a header name (see [Sorting a line list](#sorting-a-line-list)), drops a `legend` with
+   no strategy or style: older apps save `{ showKey: false }` when no legend is used, and strips
+   the program prefix from dimension items (see [Dimension items](#dimension-items)).
 2. `getVisualizationUiConfig` (`@modules/visualization/ui-config`) derives `visUiConfig` — layout
    arrays, items, conditions, sorting and options — from the normalized visualization. It applies two
    dimension translations on the way:
@@ -476,6 +477,20 @@ so it reads like the TEI registration OU. The stage event OU (`{dimension: 'ou',
 3. The backend's `mergeAnalyticalObject` hydrates the stage from the database (including its parent
    program via `loadProgramForStage`), then `getQualifiedDimension` rebuilds the persisted string as
    `programId.stageId.dimensionId`.
+
+### Dimension items
+
+A dimension's items (periods, statuses, org units) are plain IDs everywhere in the app:
+`LAST_12_MONTHS`, `2025`, `ACTIVE`. The dimension itself carries the program and stage. The app
+requests every dimension through `dimension=`, where analytics wants plain items
+(`IpHINAT79UW.ENROLLMENT_DATE:LAST_12_MONTHS`).
+
+The Line Listing app saves the period and status items of a program dimension in a tracked entity
+line list as `programId.itemId` (`IpHINAT79UW.LAST_12_MONTHS`). It sends them as request parameters
+(`enrollmentDate=IpHINAT79UW.LAST_12_MONTHS`), which need the prefix. Inside `dimension=`
+analytics rejects it (E7135), so `normalizeApiSavedVisualization` strips a prefix that is the
+dimension's own program on load. This app saves the plain item, which the Line Listing app can't
+request (E4014), so the step marks the visualization legacy.
 
 ### `programDimensions` field on eventVisualizations
 
