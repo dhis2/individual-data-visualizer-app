@@ -26,6 +26,7 @@ export const FilterDropdownButton: FC = () => {
     const filters = useMemo<Record<DataSourceFilter, string>>(
         () => ({
             ORGANISATION_UNIT: i18n.t('Org units'),
+            ORGANISATION_UNIT_GROUP_SET: i18n.t('Org unit group sets'),
             PERIOD: i18n.t('Periods'),
             STATUS: i18n.t('Statuses'),
             DATA_ELEMENT: i18n.t('Data elements'),
@@ -33,6 +34,7 @@ export const FilterDropdownButton: FC = () => {
             PROGRAM_INDICATOR: i18n.t('Program indicators'),
             CATEGORY: i18n.t('Categories'),
             CATEGORY_OPTION_GROUP_SET: i18n.t('Category option group sets'),
+            USER: i18n.t('Users'),
         }),
         []
     )

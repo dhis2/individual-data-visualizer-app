@@ -4,31 +4,17 @@ import type {
     DimensionType,
     SingleQuery,
 } from '@types'
-import { getFilterParamsFromBaseQuery } from './query-helpers'
-
-const FILTER_PARAM_DIMENSION_TYPE = 'dimensionType:eq:'
+import { getDimensionTypesFromBaseQuery } from './query-helpers'
 
 export const isFetchEnabledByFilter = (
     baseQuery: SingleQuery,
     filter: DataSourceFilter | null
 ): boolean => {
-    if (filter) {
-        const dimensionTypeFilter = getFilterParamsFromBaseQuery(
-            baseQuery
-        ).find((str) => str.startsWith(FILTER_PARAM_DIMENSION_TYPE))
-
-        if (dimensionTypeFilter) {
-            const dimensionType = dimensionTypeFilter.replace(
-                FILTER_PARAM_DIMENSION_TYPE,
-                ''
-            ) as DimensionType
-            // Fetch only when query filter matches enabled filter
-            return dimensionType === filter
-        }
-        // No dimension type filter in query, fetch regardless of filter
+    if (!filter) {
         return true
     }
-    return true
+    const dimensionTypes = getDimensionTypesFromBaseQuery(baseQuery)
+    return dimensionTypes === null || dimensionTypes.includes(filter)
 }
 
 export const filterDimensions = (
@@ -50,7 +36,7 @@ export const filterDimensions = (
 export const computeIsDisabledByFilter = (
     baseQuery: SingleQuery | undefined,
     filter: DataSourceFilter | null,
-    fixedDimensionTypes: DimensionType[] = []
+    fixedDimensionTypes: readonly DimensionType[] = []
 ): boolean => {
     const hasMatchingFixedDimensionType =
         filter !== null &&
