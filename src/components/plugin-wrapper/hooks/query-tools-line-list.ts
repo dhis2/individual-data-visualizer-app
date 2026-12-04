@@ -7,6 +7,7 @@ import type {
     OutputType,
 } from '@types'
 import { adaptDimensions, getRequestOptions } from './query-tools-common'
+import { splitTrackedEntityPeriods } from './tracked-entity-periods-workaround'
 
 /* A column that only displays a value is requested through `headers=` alone,
  * except an org unit group set: analytics fails on its header unless it is
@@ -33,7 +34,7 @@ export const getAdaptedVisualization = (
     const headers = getLineListHeaderNames(visualization)
 
     return {
-        adaptedVisualization: {
+        adaptedVisualization: splitTrackedEntityPeriods({
             columns: adaptDimensions(
                 columns.filter(isRequestedAsDimension),
                 visualization
@@ -47,7 +48,7 @@ export const getAdaptedVisualization = (
                 visualization
             ),
             outputType: visualization.outputType,
-        },
+        }),
         headers,
         parameters,
     }
