@@ -8,7 +8,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: i18next-conv\n"
-"POT-Creation-Date: 2026-11-27T09:26:35.196Z\n"
+"POT-Creation-Date: 2026-12-03T13:36:57.677Z\n"
 "PO-Revision-Date: 2026-07-23 07:34+0000\n"
 "Last-Translator: Karoline Tufte Lien <karoline@dhis2.org>, 2026\n"
 "Language-Team: Norwegian Bokmål (https://app.transifex.com/hisp-uio/teams/100509/nb/)\n"
@@ -770,6 +770,9 @@ msgstr ""
 msgid "Org units"
 msgstr "Org enhet"
 
+msgid "Org unit group sets"
+msgstr ""
+
 msgid "Periods"
 msgstr "Perioder"
 
@@ -788,9 +791,15 @@ msgstr "Kategorier"
 msgid "Category option group sets"
 msgstr "Kategorialternativ gruppesett"
 
+msgid "Users"
+msgstr "Brukere"
+
 msgid ""
 "Choose a data source above to see its dimensions, periods, and organisation "
 "units."
+msgstr ""
+
+msgid "Resize dimensions sidebar"
 msgstr ""
 
 msgid "Expand all cards"
@@ -819,6 +828,12 @@ msgstr ""
 msgid "Download"
 msgstr "Last ned"
 
+msgid "Save"
+msgstr "Lagre"
+
+msgid "Save…"
+msgstr "Lagre..."
+
 msgid "File"
 msgstr "Fil"
 
@@ -827,12 +842,6 @@ msgstr "Ny"
 
 msgid "Open…"
 msgstr "Åpne..."
-
-msgid "Save"
-msgstr "Lagre"
-
-msgid "Save…"
-msgstr "Lagre..."
 
 msgid "Save as…"
 msgstr "Lagre som..."
@@ -865,6 +874,11 @@ msgstr ""
 
 msgid "Save as new"
 msgstr "Lagre som ny"
+
+msgid ""
+"Can't save over a visualization from an older app. Save a copy with File › "
+"Save as…"
+msgstr ""
 
 msgid "Open"
 msgstr "Åpne"
