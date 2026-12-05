@@ -5,7 +5,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: i18next-conv\n"
-"POT-Creation-Date: 2026-11-27T09:26:35.196Z\n"
+"POT-Creation-Date: 2026-12-03T13:36:57.677Z\n"
 "PO-Revision-Date: 2026-07-23 07:34+0000\n"
 "Last-Translator: Jiří Podhorecký <jirka.p@volny.cz>, 2026\n"
 "Language-Team: Czech (https://app.transifex.com/hisp-uio/teams/100509/cs/)\n"
@@ -690,15 +690,17 @@ msgid "Page {{- page}} not found, returned to page {{- shownPage}}"
 msgstr ""
 
 msgid "Discard unsaved changes?"
-msgstr ""
+msgstr "Zahodit neuložené změny?"
 
 msgid ""
 "Are you sure you want to leave this visualization? Any unsaved changes will "
 "be lost."
 msgstr ""
+"Opravdu chcete tuto vizualizaci opustit? Všechny neuložené změny budou "
+"ztraceny."
 
 msgid "No, cancel"
-msgstr ""
+msgstr "Ne, zrušit"
 
 msgid "Yes, leave"
 msgstr "Ano, odejít"
@@ -778,6 +780,9 @@ msgstr ""
 msgid "Org units"
 msgstr "Organizační jednotky"
 
+msgid "Org unit group sets"
+msgstr ""
+
 msgid "Periods"
 msgstr "Období"
 
@@ -796,9 +801,15 @@ msgstr "Kategorie"
 msgid "Category option group sets"
 msgstr "Sady skupin možností kategorií"
 
+msgid "Users"
+msgstr "Uživatelé"
+
 msgid ""
 "Choose a data source above to see its dimensions, periods, and organisation "
 "units."
+msgstr ""
+
+msgid "Resize dimensions sidebar"
 msgstr ""
 
 msgid "Expand all cards"
@@ -829,6 +840,12 @@ msgstr ""
 msgid "Download"
 msgstr "Stáhnout"
 
+msgid "Save"
+msgstr "Uložit"
+
+msgid "Save…"
+msgstr "Uložit…"
+
 msgid "File"
 msgstr "Soubor"
 
@@ -837,12 +854,6 @@ msgstr "Nový"
 
 msgid "Open…"
 msgstr "Otevřít…"
-
-msgid "Save"
-msgstr "Uložit"
-
-msgid "Save…"
-msgstr "Uložit…"
 
 msgid "Save as…"
 msgstr "Uložit jako…"
@@ -875,6 +886,11 @@ msgstr ""
 
 msgid "Save as new"
 msgstr "Uložit jako nové"
+
+msgid ""
+"Can't save over a visualization from an older app. Save a copy with File › "
+"Save as…"
+msgstr ""
 
 msgid "Open"
 msgstr "Otevřít"
