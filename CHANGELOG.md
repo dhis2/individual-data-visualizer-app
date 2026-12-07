@@ -1,3 +1,9 @@
+## [0.1.12](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.11...v0.1.12) (2026-12-07)
+
+### Bug Fixes
+
+* name the vis type in the file menu dialogs (DHIS2-22681) ([#534](https://github.com/dhis2/individual-data-visualizer-app/issues/534)) ([86ef060](https://github.com/dhis2/individual-data-visualizer-app/commit/86ef0604ef06cca8f5d22a44b2c5dd858c4deb11)), closes [dhis2/analytics#1883](https://github.com/dhis2/analytics/issues/1883)
+
 ## [0.1.11](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.10...v0.1.11) (2026-12-07)
 
 ### Bug Fixes
