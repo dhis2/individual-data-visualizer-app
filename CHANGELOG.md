@@ -1,3 +1,9 @@
+## [0.1.11](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.10...v0.1.11) (2026-12-07)
+
+### Bug Fixes
+
+* allow Update for an event program that has a tracked entity type set (DHIS2-22663) ([#533](https://github.com/dhis2/individual-data-visualizer-app/issues/533)) ([905f0c8](https://github.com/dhis2/individual-data-visualizer-app/commit/905f0c8c647a38a1b5077f86c6d6ed94e04584c6))
+
 ## [0.1.10](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.9...v0.1.10) (2026-12-04)
 
 ### Bug Fixes
