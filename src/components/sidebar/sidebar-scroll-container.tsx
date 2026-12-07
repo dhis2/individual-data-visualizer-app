@@ -2,21 +2,35 @@ import {
     createContext,
     useContext,
     useRef,
-    type ComponentProps,
     type FC,
+    type ReactNode,
     type RefObject,
 } from 'react'
+import classes from './styles/sidebar-scroll-container.module.css'
 
 const SidebarScrollContainerContext =
     createContext<RefObject<HTMLDivElement> | null>(null)
 
-export const SidebarScrollContainer: FC<ComponentProps<'div'>> = ({
+type SidebarScrollContainerProps = {
+    onScrolledChange: (isScrolled: boolean) => void
+    children: ReactNode
+}
+
+export const SidebarScrollContainer: FC<SidebarScrollContainerProps> = ({
+    onScrolledChange,
     children,
-    ...props
 }) => {
     const ref = useRef<HTMLDivElement>(null)
     return (
-        <div ref={ref} {...props}>
+        <div
+            ref={ref}
+            className={classes.container}
+            onScroll={(event) =>
+                onScrolledChange(event.currentTarget.scrollTop > 0)
+            }
+            data-test="sidebar-scroll-container"
+            data-dnd-auto-scroll="disabled"
+        >
             <SidebarScrollContainerContext.Provider value={ref}>
                 {children}
             </SidebarScrollContainerContext.Provider>

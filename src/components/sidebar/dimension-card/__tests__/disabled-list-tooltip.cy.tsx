@@ -13,6 +13,7 @@ const OtherCards = ({ height }: { height: number }) => (
     <div
         style={{
             height,
+            flexShrink: 0,
             display: 'grid',
             placeItems: 'center',
             background: '#e8edf2',
@@ -23,7 +24,9 @@ const OtherCards = ({ height }: { height: number }) => (
     </div>
 )
 
-/* Step snapshots do not keep the scroll position, so the label shows it. */
+/* The wrapper gives the sidebar's scroll container its height, as the
+ * sidebar's flex column does in the app. Step snapshots do not keep the scroll
+ * position, so the label shows it. */
 const Sidebar = ({ children }: { children: ReactNode }) => {
     const [scrollTop, setScrollTop] = useState(0)
     return (
@@ -31,20 +34,22 @@ const Sidebar = ({ children }: { children: ReactNode }) => {
             <p style={{ margin: '0 0 4px' }}>
                 Sidebar (scrolls), scrolled {scrollTop}px
             </p>
-            <SidebarScrollContainer
-                data-test="scroll-container"
-                onScroll={(event) =>
-                    setScrollTop(event.currentTarget.scrollTop)
+            <div
+                onScrollCapture={(event) =>
+                    setScrollTop((event.target as HTMLElement).scrollTop)
                 }
                 style={{
+                    display: 'flex',
+                    flexDirection: 'column',
                     height: SIDEBAR_HEIGHT,
                     width: 250,
-                    overflowY: 'auto',
                     outline: '2px solid #147cd7',
                 }}
             >
-                {children}
-            </SidebarScrollContainer>
+                <SidebarScrollContainer onScrolledChange={() => undefined}>
+                    {children}
+                </SidebarScrollContainer>
+            </div>
         </>
     )
 }
@@ -111,7 +116,7 @@ const expectTooltip = (
         .getByDataTest('dimension-list-disabled-tooltip-content')
         .should(($tooltip) => {
             const tooltip = $tooltip[0].getBoundingClientRect()
-            const sidebar = getRect('scroll-container')
+            const sidebar = getRect('sidebar-scroll-container')
             const list = getRect('list')
             const visibleTop = Math.max(list.top, sidebar.top)
             const visible = new DOMRect(
@@ -183,7 +188,7 @@ describe('<DisabledListTooltip />', () => {
 
     it('keeps the tooltip in the middle of the sidebar while a long list scrolls under the mouse', () => {
         mountSidebar({ itemCount: 40, listTop: 0 })
-        cy.getByDataTest('scroll-container').realHover({
+        cy.getByDataTest('sidebar-scroll-container').realHover({
             scrollBehavior: false,
         })
         cy.contains(MESSAGE).should('be.visible')
@@ -193,7 +198,7 @@ describe('<DisabledListTooltip />', () => {
             })
         expectInMiddleOfSidebar()
 
-        cy.getByDataTest('scroll-container').realMouseWheel({
+        cy.getByDataTest('sidebar-scroll-container').realMouseWheel({
             deltaY: 150,
             scrollBehavior: false,
         })
