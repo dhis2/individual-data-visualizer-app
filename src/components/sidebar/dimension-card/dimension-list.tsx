@@ -8,8 +8,11 @@ import { useAppDispatch } from '@hooks'
 import { expandDimensionCardForSearchMatch } from '@store/dimensions-selection-slice'
 import type { DimensionCardKey, Program, ProgramStage } from '@types'
 import cx from 'classnames'
-import { useEffect, type FC } from 'react'
-import { DisabledListTooltip } from './disabled-list-tooltip'
+import { useEffect, type FC, type ReactNode } from 'react'
+import {
+    DisabledListTooltip,
+    type ListAnchorProps,
+} from './disabled-list-tooltip'
 import classes from './styles/dimension-list.module.css'
 
 type DimensionListContentProps = UseDimensionListResult & {
@@ -130,6 +133,27 @@ const DimensionListContent: FC<DimensionListContentProps> = ({
     )
 }
 
+const List: FC<{ anchorProps?: ListAnchorProps; children: ReactNode }> = ({
+    anchorProps,
+    children,
+}) => (
+    <ul className={classes.list} data-test="dimension-list" {...anchorProps}>
+        {children}
+    </ul>
+)
+
+const ListWithConditionalTooltip: FC<{
+    tooltipMessage?: string
+    children: ReactNode
+}> = ({ tooltipMessage, children }) =>
+    tooltipMessage ? (
+        <DisabledListTooltip message={tooltipMessage}>
+            {(anchorProps) => <List anchorProps={anchorProps}>{children}</List>}
+        </DisabledListTooltip>
+    ) : (
+        <List>{children}</List>
+    )
+
 export const DimensionList: FC<DimensionListProps> = ({
     dimensionCardKey,
     dimensionSubsectionKey,
@@ -159,20 +183,14 @@ export const DimensionList: FC<DimensionListProps> = ({
         dispatch,
     ])
 
-    const list = (
-        <ul className={classes.list} data-test="dimension-list">
+    const tooltipMessage = dimensions.length > 0 ? disabledMessage : undefined
+
+    return (
+        <ListWithConditionalTooltip tooltipMessage={tooltipMessage}>
             <DimensionListContent
                 {...contentProps}
                 disabled={Boolean(disabledMessage)}
             />
-        </ul>
-    )
-
-    return disabledMessage ? (
-        <DisabledListTooltip message={disabledMessage}>
-            {list}
-        </DisabledListTooltip>
-    ) : (
-        list
+        </ListWithConditionalTooltip>
     )
 }

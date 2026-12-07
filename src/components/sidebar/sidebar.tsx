@@ -18,6 +18,7 @@ import { CrossTetNotice } from './cross-tet-notice'
 import { DataSourceSelect } from './data-source-select/data-source-select'
 import { FilterDropdownButton } from './filter-dropdown-button'
 import { SidebarEmptyState } from './sidebar-empty-state'
+import { SidebarScrollContainer } from './sidebar-scroll-container'
 import classes from './styles/sidebar.module.css'
 import { ToggleCollapseAllButton } from './toggle-collapse-all-button'
 import { UnifiedSearchInput } from './unified-search-input'
@@ -69,7 +70,7 @@ export const Sidebar: FC = () => {
                         <FilterDropdownButton />
                         <ToggleCollapseAllButton />
                     </div>
-                    <div
+                    <SidebarScrollContainer
                         onScroll={handleScroll}
                         className={classes.dimensionCardsContainer}
                         data-dnd-auto-scroll="disabled"
@@ -101,7 +102,7 @@ export const Sidebar: FC = () => {
                         )}
                         <CardMetadata />
                         <CardOther />
-                    </div>
+                    </SidebarScrollContainer>
                 </>
             )}
         </div>

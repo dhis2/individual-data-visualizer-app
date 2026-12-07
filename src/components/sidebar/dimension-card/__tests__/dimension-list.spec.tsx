@@ -12,7 +12,7 @@ import { renderWithAppWrapper } from '@test-utils/app-wrapper'
 import { act, fireEvent, screen } from '@testing-library/react'
 import type { DimensionCardKey, DimensionMetadataItem } from '@types'
 import { useState } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DimensionList } from '../dimension-list'
 
 vi.mock('@components/sidebar/dimension-item', () => ({
@@ -31,6 +31,8 @@ const match: DimensionMetadataItem = {
     name: 'Weight',
     dimensionType: 'DATA_ELEMENT',
 }
+
+const TOOLTIP_OPEN_DELAY = 200
 
 const listResult: UseDimensionListResult = {
     dimensions: [],
@@ -205,6 +207,38 @@ describe('DimensionList', () => {
             />
         )
         expect(screen.getByRole('button', { name: 'Weight' })).toBeDisabled()
+    })
+
+    describe('disabled message tooltip', () => {
+        afterEach(() => {
+            vi.useRealTimers()
+        })
+
+        const hoverListWith = async (dimensions: DimensionMetadataItem[]) => {
+            await renderWithAppWrapper(
+                <DimensionList
+                    {...listResult}
+                    dimensions={dimensions}
+                    dimensionCardKey="enrollment"
+                    disabledMessage="Cannot be used"
+                />
+            )
+            vi.useFakeTimers()
+            fireEvent.mouseOver(screen.getByTestId('dimension-list'))
+            act(() => {
+                vi.advanceTimersByTime(TOOLTIP_OPEN_DELAY)
+            })
+        }
+
+        it('shows when a list with items is hovered', async () => {
+            await hoverListWith([match])
+            expect(screen.getByText('Cannot be used')).toBeInTheDocument()
+        })
+
+        it('does not show when an empty list is hovered', async () => {
+            await hoverListWith([])
+            expect(screen.queryByText('Cannot be used')).not.toBeInTheDocument()
+        })
     })
 
     it('leaves its items enabled without a disabled message', async () => {

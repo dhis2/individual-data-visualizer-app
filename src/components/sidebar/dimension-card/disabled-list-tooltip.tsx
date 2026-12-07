@@ -1,58 +1,90 @@
+import { useSidebarScrollContainer } from '@components/sidebar/sidebar-scroll-container'
 import { Tooltip } from '@dhis2/ui'
-import { useState, type FC, type ReactNode } from 'react'
-import classes from './styles/disabled-list-tooltip.module.css'
+import {
+    useMemo,
+    useRef,
+    type FC,
+    type FocusEventHandler,
+    type MouseEventHandler,
+    type ReactNode,
+    type RefObject,
+} from 'react'
+
+export type ListAnchorProps = {
+    ref: RefObject<HTMLUListElement>
+    onMouseEnter: MouseEventHandler<HTMLElement>
+    onMouseLeave: MouseEventHandler<HTMLElement>
+    onFocus: FocusEventHandler<HTMLElement>
+    onBlur: FocusEventHandler<HTMLElement>
+}
 
 type DisabledListTooltipProps = {
     message: string
-    children: ReactNode
+    children: (anchorProps: ListAnchorProps) => ReactNode
 }
 
-const findItem = (target: EventTarget) =>
-    (target as Element).closest<HTMLElement>(
-        '[data-test="dimension-list-item"]'
+const getVisibleRect = (list: Element, scrollContainer: Element | null) => {
+    const listRect = list.getBoundingClientRect()
+    const containerRect = scrollContainer?.getBoundingClientRect()
+    const top = Math.max(listRect.top, containerRect?.top ?? listRect.top)
+    const bottom = Math.min(
+        listRect.bottom,
+        containerRect?.bottom ?? listRect.bottom
     )
+    const height = Math.max(bottom - top, 0)
+    return {
+        top,
+        bottom: top + height,
+        left: listRect.left,
+        right: listRect.right,
+        width: listRect.width,
+        height,
+        x: listRect.left,
+        y: top,
+    }
+}
 
-/* One tooltip for the whole list, placed at the hovered item: a list can be
- * longer than the sidebar, so its own top is often out of view. */
+/* The tooltip is placed against the part of the list that is visible in the
+ * sidebar, so it stays beside the list while the sidebar scrolls. Popper takes
+ * a virtual element as reference; its contextElement tells Popper which scroll
+ * containers to follow. */
 export const DisabledListTooltip: FC<DisabledListTooltipProps> = ({
     message,
     children,
 }) => {
-    const [activeItem, setActiveItem] = useState<HTMLElement | null>(null)
+    const listRef = useRef<HTMLUListElement>(null)
+    const scrollContainerRef = useSidebarScrollContainer()
+    const visiblePartOfList = useMemo(
+        () => ({
+            getBoundingClientRect: () =>
+                listRef.current
+                    ? getVisibleRect(
+                          listRef.current,
+                          scrollContainerRef?.current ?? null
+                      )
+                    : new DOMRect(),
+            get contextElement() {
+                return listRef.current ?? undefined
+            },
+        }),
+        [scrollContainerRef]
+    )
 
     return (
-        <Tooltip content={message} dataTest="dimension-list-disabled-tooltip">
+        <Tooltip
+            content={message}
+            placement="right"
+            dataTest="dimension-list-disabled-tooltip"
+        >
             {({ ref, onMouseOver, onMouseOut, onFocus, onBlur }) => {
-                if (activeItem) {
-                    ref.current = activeItem
-                }
-                return (
-                    <div
-                        className={classes.container}
-                        onMouseOver={(event) => {
-                            const item = findItem(event.target)
-                            if (item) {
-                                setActiveItem(item)
-                                onMouseOver(event)
-                            } else {
-                                onMouseOut(event)
-                            }
-                        }}
-                        onMouseOut={onMouseOut}
-                        onFocus={(event) => {
-                            const item = findItem(event.target)
-                            if (item) {
-                                setActiveItem(item)
-                                onFocus(event)
-                            } else {
-                                onBlur(event)
-                            }
-                        }}
-                        onBlur={onBlur}
-                    >
-                        {children}
-                    </div>
-                )
+                ref.current = visiblePartOfList as unknown as HTMLElement
+                return children({
+                    ref: listRef,
+                    onMouseEnter: onMouseOver,
+                    onMouseLeave: onMouseOut,
+                    onFocus,
+                    onBlur,
+                })
             }}
         </Tooltip>
     )
