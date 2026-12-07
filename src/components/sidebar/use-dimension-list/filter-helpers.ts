@@ -5,9 +5,9 @@ import type {
 } from '@types'
 
 export const isFetchEnabledByFilter = (
-    dimensionTypes: readonly DimensionType[] = [],
+    dimensionTypes: readonly DimensionType[] | undefined,
     filter: DataSourceFilter | null
-): boolean => !filter || dimensionTypes.includes(filter)
+): boolean => !filter || Boolean(dimensionTypes?.includes(filter))
 
 export const filterDimensions = (
     dimensions: DimensionMetadataItem[],
