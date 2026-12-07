@@ -66,9 +66,7 @@ export const Sidebar: FC = () => {
                         })}
                     >
                         <UnifiedSearchInput />
-                        {isDataSourceProgramWithRegistration(
-                            dataSourceMetadataItem
-                        ) && <FilterDropdownButton />}
+                        <FilterDropdownButton />
                         <ToggleCollapseAllButton />
                     </div>
                     <div

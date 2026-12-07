@@ -1,6 +1,9 @@
 import type { UseDimensionListResult } from '@components/sidebar/use-dimension-list'
 import { render, screen } from '@testing-library/react'
-import type { DataSourceProgramWithoutRegistration } from '@types'
+import type {
+    DataSourceProgramWithoutRegistration,
+    DimensionMetadataItem,
+} from '@types'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { CardEvent, getProgramStage } from '../card-event'
 
@@ -140,6 +143,34 @@ describe('CardEvent (without registration)', () => {
         render(<CardEvent program={createProgram()} />)
 
         expect(screen.getByTestId('card-count')).toHaveTextContent('5')
+    })
+
+    it('counts the selected dimensions of its stage, categories and group sets included', () => {
+        render(<CardEvent program={createProgram()} />)
+        const isSelectedMatch = mockUseSelectedDimensionCount.mock
+            .calls[0][0] as (item: DimensionMetadataItem) => boolean
+        const createItem = (
+            dimensionType: DimensionMetadataItem['dimensionType'],
+            programStageId: string
+        ): DimensionMetadataItem => ({
+            id: `${programStageId}.dim1`,
+            dimensionId: 'dim1',
+            name: 'Dimension',
+            dimensionType,
+            programStageId,
+        })
+
+        expect(isSelectedMatch(createItem('DATA_ELEMENT', 'stage1'))).toBe(true)
+        expect(isSelectedMatch(createItem('CATEGORY', 'stage1'))).toBe(true)
+        expect(
+            isSelectedMatch(createItem('CATEGORY_OPTION_GROUP_SET', 'stage1'))
+        ).toBe(true)
+        expect(isSelectedMatch(createItem('PROGRAM_INDICATOR', 'stage1'))).toBe(
+            false
+        )
+        expect(isSelectedMatch(createItem('CATEGORY', 'other-stage'))).toBe(
+            false
+        )
     })
 
     it('throws when program has no stages', () => {

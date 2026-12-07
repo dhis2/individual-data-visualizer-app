@@ -2,34 +2,12 @@ import type {
     DataSourceFilter,
     DimensionMetadataItem,
     DimensionType,
-    SingleQuery,
 } from '@types'
-import { getFilterParamsFromBaseQuery } from './query-helpers'
-
-const FILTER_PARAM_DIMENSION_TYPE = 'dimensionType:eq:'
 
 export const isFetchEnabledByFilter = (
-    baseQuery: SingleQuery,
+    dimensionTypes: readonly DimensionType[] | undefined,
     filter: DataSourceFilter | null
-): boolean => {
-    if (filter) {
-        const dimensionTypeFilter = getFilterParamsFromBaseQuery(
-            baseQuery
-        ).find((str) => str.startsWith(FILTER_PARAM_DIMENSION_TYPE))
-
-        if (dimensionTypeFilter) {
-            const dimensionType = dimensionTypeFilter.replace(
-                FILTER_PARAM_DIMENSION_TYPE,
-                ''
-            ) as DimensionType
-            // Fetch only when query filter matches enabled filter
-            return dimensionType === filter
-        }
-        // No dimension type filter in query, fetch regardless of filter
-        return true
-    }
-    return true
-}
+): boolean => !filter || Boolean(dimensionTypes?.includes(filter))
 
 export const filterDimensions = (
     dimensions: DimensionMetadataItem[],
@@ -48,20 +26,6 @@ export const filterDimensions = (
 }
 
 export const computeIsDisabledByFilter = (
-    baseQuery: SingleQuery | undefined,
     filter: DataSourceFilter | null,
-    fixedDimensionTypes: DimensionType[] = []
-): boolean => {
-    const hasMatchingFixedDimensionType =
-        filter !== null &&
-        Array.isArray(fixedDimensionTypes) &&
-        fixedDimensionTypes.includes(filter)
-
-    if (baseQuery) {
-        // List with query: disabled if fetch not enabled AND no matching fixed dimension
-        const isFetchEnabled = isFetchEnabledByFilter(baseQuery, filter)
-        return !isFetchEnabled && !hasMatchingFixedDimensionType
-    }
-    // Fixed-only list: disabled only if filter doesn't match any fixed dimension
-    return filter !== null && !hasMatchingFixedDimensionType
-}
+    dimensionTypes: readonly DimensionType[]
+): boolean => filter !== null && !dimensionTypes.includes(filter)
