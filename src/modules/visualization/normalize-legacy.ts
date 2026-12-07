@@ -14,7 +14,10 @@ import {
 } from '@modules/dimension/time'
 import { isPopulatedLegendOption } from '@modules/options'
 import { isPopulatedString } from '@modules/utils/guards'
-import { normalizeSavedSorting } from '@modules/visualization/sorting'
+import {
+    isBareEventHierarchySort,
+    normalizeSavedSorting,
+} from '@modules/visualization/sorting'
 import type {
     ApiSavedVisualization,
     DimensionId,
@@ -222,7 +225,9 @@ const normalizeCellValue = (
  *   is already marked legacy by its top-level program.
  * - Turn the sort into the header name analytics sorts by, and drop it when it
  *   names no line list column. This does not imply `legacy`: the Line Listing
- *   app reads a header name too.
+ *   app reads a header name too. The exception is the bare `ounamehierarchy`
+ *   the Line Listing app saves for the event org unit, which becomes
+ *   `stageId.ounamehierarchy` and implies `legacy`.
  * - Drop a `legend` that has no strategy or style. Older apps save
  *   `{ showKey: false }` when no legend is used. It does not imply `legacy`:
  *   it is the same visualization without a legend.
@@ -325,7 +330,15 @@ export const normalizeApiSavedVisualization = (
         normalizedVis.legacy = true
     }
 
+    const [savedSorting] = normalizedVis.sorting ?? []
     normalizedVis.sorting = normalizeSavedSorting(normalizedVis)
+    if (
+        savedSorting &&
+        normalizedVis.sorting &&
+        isBareEventHierarchySort(savedSorting.dimension, normalizedVis)
+    ) {
+        normalizedVis.legacy = true
+    }
 
     if (isPopulatedLegendOption(legend)) {
         normalizedVis.legend = legend
