@@ -462,3 +462,61 @@ describe('getOutputTypeTooltipConfig with a cell value', () => {
         ).toBeUndefined()
     })
 })
+
+describe('getOutputTypeTooltipConfig for an event program', () => {
+    const inEventProgram = (
+        item: DimensionMetadataItem
+    ): DimensionMetadataItem => ({
+        ...item,
+        programId: 'ep1',
+        programStageId: 's1',
+    })
+
+    /* Some event programs have a tracked entity type set, a legacy
+     * misconfiguration that DHIS2's integrity checks report. */
+    const eventProgramStore = createMetadataStoreStub({
+        programs: {
+            ep1: {
+                id: 'ep1',
+                name: 'Event program',
+                programType: 'WITHOUT_REGISTRATION',
+                programStages: [],
+                trackedEntityType: { id: 'tet1', name: 'Person' },
+            },
+        },
+        dimensions: {
+            's1.de': inEventProgram(dimension('s1.de', 'DATA_ELEMENT')),
+            's1.eventDate': inEventProgram(
+                dimension('s1.eventDate', 'PERIOD', 'DATE')
+            ),
+            's1.ou': inEventProgram(
+                dimension('s1.ou', 'ORGANISATION_UNIT', 'ORGANISATION_UNIT')
+            ),
+            'tet1.tea': {
+                ...dimension('tet1.tea', 'PROGRAM_ATTRIBUTE'),
+                trackedEntityTypeId: 'tet1',
+            },
+        },
+    })
+
+    const checkEvent = (columns: string[]) =>
+        getOutputTypeTooltipConfig({
+            outputType: 'EVENT',
+            visUiConfig: buildVisUiConfig({
+                layout: { columns, rows: ['s1.eventDate'], filters: ['s1.ou'] },
+                visualizationType: 'PIVOT_TABLE',
+            }),
+            metadataStore: eventProgramStore,
+        })
+
+    it('accepts event when the program has a tracked entity type set', () => {
+        expect(checkEvent(['s1.de'])).toBeUndefined()
+    })
+
+    it('rejects event with a tracked entity attribute', () => {
+        expect(checkEvent(['s1.de', 'tet1.tea'])).toEqual({
+            content:
+                'Not valid with tracked entity attributes and event programs',
+        })
+    })
+})
