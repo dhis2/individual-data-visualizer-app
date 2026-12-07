@@ -191,6 +191,10 @@ describe('FilterDropdownButton', () => {
 
         const expectedFilters = [
             { key: 'ORGANISATION_UNIT', label: 'Org units' },
+            {
+                key: 'ORGANISATION_UNIT_GROUP_SET',
+                label: 'Org unit group sets',
+            },
             { key: 'PERIOD', label: 'Periods' },
             { key: 'STATUS', label: 'Statuses' },
             { key: 'DATA_ELEMENT', label: 'Data elements' },
@@ -201,6 +205,7 @@ describe('FilterDropdownButton', () => {
                 key: 'CATEGORY_OPTION_GROUP_SET',
                 label: 'Category option group sets',
             },
+            { key: 'USER', label: 'Users' },
         ]
 
         expectedFilters.forEach(({ key, label }) => {

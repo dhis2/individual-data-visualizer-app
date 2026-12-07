@@ -10,7 +10,7 @@ import {
 } from '@components/sidebar/use-selected-dimension-count'
 import i18n from '@dhis2/d2-i18n'
 import { useCurrentUser } from '@hooks'
-import type { Program } from '@types'
+import type { DimensionType, Program } from '@types'
 import { useCallback, useMemo, type FC } from 'react'
 
 type CardProgramIndicatorsProps = {
@@ -18,6 +18,7 @@ type CardProgramIndicatorsProps = {
 }
 
 const CARD_AND_LIST_KEY = 'event-program-indicators'
+const DIMENSION_TYPES: readonly DimensionType[] = ['PROGRAM_INDICATOR']
 
 export const CardProgramIndicators: FC<CardProgramIndicatorsProps> = ({
     program,
@@ -33,6 +34,7 @@ export const CardProgramIndicators: FC<CardProgramIndicatorsProps> = ({
     const listProps = useDimensionList({
         dimensionListKey: CARD_AND_LIST_KEY,
         baseQuery,
+        dimensionTypes: DIMENSION_TYPES,
     })
     const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = useCallback(
         (dimension) =>

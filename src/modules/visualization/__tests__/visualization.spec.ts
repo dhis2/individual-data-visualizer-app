@@ -392,7 +392,11 @@ describe('getVisualizationUiConfig', () => {
                 rows: [],
                 filters: [],
                 programDimensions: [
-                    { id: 'prog', trackedEntityType: { id: 'tet' } },
+                    {
+                        id: 'prog',
+                        programType: 'WITH_REGISTRATION',
+                        trackedEntityType: { id: 'tet' },
+                    },
                 ],
             } as unknown as SavedVisualization
 
@@ -440,7 +444,11 @@ describe('getVisualizationUiConfig', () => {
             buildCellValueInput({
                 value: { id: 'attr1' },
                 programDimensions: [
-                    { id: 'prog', trackedEntityType: { id: 'tet' } },
+                    {
+                        id: 'prog',
+                        programType: 'WITH_REGISTRATION',
+                        trackedEntityType: { id: 'tet' },
+                    },
                 ] as SavedVisualization['programDimensions'],
             }),
             storeWithDimension('tet.attr1')

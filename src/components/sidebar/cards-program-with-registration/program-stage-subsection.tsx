@@ -2,29 +2,23 @@ import {
     DimensionList,
     DimensionsCardSubsection,
 } from '@components/sidebar/dimension-card'
-import {
-    EVENT_WITH_REGISTRATION_FIXED_DIMENSION_TYPES,
-    getEventFixedDimensions,
-} from '@components/sidebar/get-event-fixed-dimensions'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
-import { getDataElementQuery } from '@components/sidebar/use-dimension-list/query-helpers'
+import { getStageDimensionsQuery } from '@components/sidebar/use-dimension-list/query-helpers'
+import { createStageTransformer } from '@components/sidebar/use-dimension-list/stage-transformer'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,
 } from '@components/sidebar/use-selected-dimension-count'
+import { STAGE_DIMENSION_TYPES } from '@constants/dimensions'
 import { useCurrentUser } from '@hooks'
+import { isStageDimensionType } from '@modules/dimension/dimension-type'
+import { getStageFixedDimensions } from '@modules/dimension/fixed'
 import type {
     DataSourceProgramWithRegistration,
     DimensionListKey,
-    DimensionType,
     ProgramStage,
 } from '@types'
 import { useCallback, useMemo, type FC } from 'react'
-
-const STAGE_DIMENSION_TYPES = new Set<DimensionType>(
-    EVENT_WITH_REGISTRATION_FIXED_DIMENSION_TYPES
-)
-STAGE_DIMENSION_TYPES.add('DATA_ELEMENT')
 
 export const ProgramStageSubsection: FC<{
     program: DataSourceProgramWithRegistration
@@ -35,21 +29,27 @@ export const ProgramStageSubsection: FC<{
     } = useCurrentUser()
     const dimensionListKey: DimensionListKey = `stage-${programStage.id}`
     const baseQuery = useMemo(
-        () => getDataElementQuery(programStage.id, displayNameProperty),
+        () => getStageDimensionsQuery(programStage.id, displayNameProperty),
         [programStage.id, displayNameProperty]
     )
     const fixedDimensions = useMemo(
-        () => getEventFixedDimensions(program, programStage),
+        () => getStageFixedDimensions(program, programStage),
         [program, programStage]
+    )
+    const transformer = useMemo(
+        () => createStageTransformer(programStage.id),
+        [programStage.id]
     )
     const listProps = useDimensionList({
         dimensionListKey,
         fixedDimensions,
         baseQuery,
+        dimensionTypes: STAGE_DIMENSION_TYPES,
+        transformer,
     })
     const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = useCallback(
         (dimension) =>
-            STAGE_DIMENSION_TYPES.has(dimension.dimensionType) &&
+            isStageDimensionType(dimension.dimensionType) &&
             dimension.programStageId === programStage.id,
         [programStage.id]
     )

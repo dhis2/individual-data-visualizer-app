@@ -722,13 +722,21 @@ describe('resolveTeiFields', () => {
 describe('resolveLayoutContext', () => {
     const trackerProgramA = {
         id: 'progA',
+        name: 'Program A',
+        programType: 'WITH_REGISTRATION',
         trackedEntityType: { id: 'tetA', name: 'Person' },
     } as unknown as Program
     const trackerProgramC = {
         id: 'progC',
+        name: 'Program C',
+        programType: 'WITH_REGISTRATION',
         trackedEntityType: { id: 'tetB', name: 'Household' },
     } as unknown as Program
-    const eventProgram = { id: 'progB' } as unknown as Program
+    const eventProgram = {
+        id: 'progB',
+        name: 'Program B',
+        programType: 'WITHOUT_REGISTRATION',
+    } as unknown as Program
 
     const tetOuDim = {
         id: 'tetA.ou',
@@ -919,9 +927,15 @@ describe('resolveLayoutContext', () => {
 describe('resolveDimensionTetId', () => {
     const trackerProgramA = {
         id: 'progA',
+        name: 'Program A',
+        programType: 'WITH_REGISTRATION',
         trackedEntityType: { id: 'tetA', name: 'Person' },
     } as unknown as Program
-    const eventProgram = { id: 'progB' } as unknown as Program
+    const eventProgram = {
+        id: 'progB',
+        name: 'Program B',
+        programType: 'WITHOUT_REGISTRATION',
+    } as unknown as Program
 
     it('returns trackedEntityTypeId directly when the dim carries it', () => {
         const dim = makeDim({
@@ -949,6 +963,23 @@ describe('resolveDimensionTetId', () => {
             programId: 'progB',
         })
         const store = makeStore({ programs: { progB: eventProgram } })
+        expect(resolveDimensionTetId(dim, store)).toBeNull()
+    })
+
+    it('returns null for an event program that has a TET set', () => {
+        const dim = makeDim({
+            id: 'evtStage.de1',
+            dimensionId: 'de1',
+            programId: 'progB',
+        })
+        const store = makeStore({
+            programs: {
+                progB: {
+                    ...eventProgram,
+                    trackedEntityType: { id: 'tetA', name: 'Person' },
+                },
+            },
+        })
         expect(resolveDimensionTetId(dim, store)).toBeNull()
     })
 

@@ -4,6 +4,7 @@ import {
 } from '@components/sidebar/dimension-card'
 import type { Transformer } from '@components/sidebar/use-dimension-list'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
+import type { DimensionListBaseQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,
@@ -15,8 +16,8 @@ import { getAggregatableDimensionFields } from '@modules/query'
 import { isObject, isPopulatedString } from '@modules/utils/guards'
 import type {
     DimensionMetadataItem,
+    DimensionType,
     MetadataItem,
-    SingleQuery,
     ValueType,
 } from '@types'
 import { useCallback, type FC, useMemo } from 'react'
@@ -26,6 +27,7 @@ type CardTrackedEntityTypeProps = {
 }
 
 const CARD_AND_LIST_KEY = 'tracked-entity-type'
+const DIMENSION_TYPES: readonly DimensionType[] = ['PROGRAM_ATTRIBUTE']
 
 const transformItem = (
     item: unknown,
@@ -91,7 +93,7 @@ export const CardTrackedEntityType: FC<CardTrackedEntityTypeProps> = ({
         () => new Set(fixedDimensions.map((dimension) => dimension.id)),
         [fixedDimensions]
     )
-    const baseQuery = useMemo<SingleQuery>(
+    const baseQuery = useMemo<DimensionListBaseQuery>(
         () => ({
             resource: 'trackedEntityTypes',
             id: trackedEntityType.id,
@@ -113,6 +115,7 @@ export const CardTrackedEntityType: FC<CardTrackedEntityTypeProps> = ({
     const listProps = useDimensionList({
         dimensionListKey: CARD_AND_LIST_KEY,
         baseQuery,
+        dimensionTypes: DIMENSION_TYPES,
         fixedDimensions,
         transformer,
     })

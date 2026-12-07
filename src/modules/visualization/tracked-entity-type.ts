@@ -12,5 +12,5 @@ export const getTetId = (
 ): string | undefined =>
     visualization.trackedEntityType?.id ??
     visualization.programDimensions?.find(
-        (program) => program.trackedEntityType
+        (program) => program.programType === 'WITH_REGISTRATION'
     )?.trackedEntityType?.id

@@ -136,7 +136,8 @@ type TeiFields = {
 /* A dimension's TET: TET-registration dims carry trackedEntityTypeId
  * directly; any dim with a programId resolves through the program's
  * trackedEntityType. Generic dims (period, org unit, metadata) have neither
- * and resolve to null. */
+ * and resolve to null. So do event programs, even with a trackedEntityType
+ * set: a legacy misconfiguration that DHIS2's integrity checks report. */
 export const resolveDimensionTetId = (
     dim: DimensionMetadataItem,
     metadataStore: MetadataStore
@@ -145,10 +146,12 @@ export const resolveDimensionTetId = (
         return dim.trackedEntityTypeId
     }
     if (dim.programId) {
-        return (
-            metadataStore.getProgramMetadataItemOrThrow(dim.programId)
-                .trackedEntityType?.id ?? null
+        const program = metadataStore.getProgramMetadataItemOrThrow(
+            dim.programId
         )
+        return program.programType === 'WITH_REGISTRATION'
+            ? (program.trackedEntityType?.id ?? null)
+            : null
     }
     return null
 }

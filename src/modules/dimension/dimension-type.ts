@@ -1,3 +1,7 @@
+import {
+    STAGE_DIMENSION_TYPES,
+    STAGE_FIXED_DIMENSION_TYPES,
+} from '@constants/dimensions'
 import type { DimensionType } from '@types'
 
 export const getUiDimensionType = (
@@ -34,3 +38,11 @@ const ITEM_BASED_DIMENSION_TYPES: ReadonlySet<DimensionType> = new Set([
  * conditions. */
 export const isItemBasedDimensionType = (dimensionType: DimensionType) =>
     ITEM_BASED_DIMENSION_TYPES.has(dimensionType)
+
+const ALL_STAGE_DIMENSION_TYPES: ReadonlySet<DimensionType> = new Set([
+    ...STAGE_FIXED_DIMENSION_TYPES,
+    ...STAGE_DIMENSION_TYPES,
+])
+
+export const isStageDimensionType = (dimensionType: DimensionType) =>
+    ALL_STAGE_DIMENSION_TYPES.has(dimensionType)

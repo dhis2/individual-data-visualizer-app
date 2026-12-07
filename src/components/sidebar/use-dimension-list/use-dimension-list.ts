@@ -19,9 +19,9 @@ import {
 import type {
     DimensionListKey,
     DimensionMetadataItem,
-    SingleQuery,
+    DimensionType,
 } from '@types'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useIsMounted } from 'usehooks-ts'
 import { defaultTransformer, type Transformer } from './default-transformer'
 import {
@@ -29,14 +29,19 @@ import {
     filterDimensions,
     isFetchEnabledByFilter,
 } from './filter-helpers'
-import { buildQuery } from './query-helpers'
+import {
+    buildQuery,
+    getRequestedDimensionTypes,
+    type DimensionListBaseQuery,
+} from './query-helpers'
 import { useIsDelayedFetchingMore } from './use-delayed-is-fetching-more'
 import { useListFetchState } from './use-list-fetch-state'
 
 export type UseDimensionListOptions = {
     dimensionListKey?: DimensionListKey
     fixedDimensions?: DimensionMetadataItem[]
-    baseQuery?: SingleQuery
+    baseQuery?: DimensionListBaseQuery
+    dimensionTypes?: readonly DimensionType[]
     transformer?: Transformer
 }
 
@@ -58,6 +63,7 @@ export const useDimensionList = ({
     dimensionListKey,
     fixedDimensions = DEFAULT_FIXED_DIMENSIONS,
     baseQuery,
+    dimensionTypes,
     transformer = defaultTransformer,
 }: UseDimensionListOptions): UseDimensionListResult => {
     const appDispatch = useAppDispatch()
@@ -77,10 +83,19 @@ export const useDimensionList = ({
             Boolean(
                 dimensionListKey &&
                 baseQuery &&
-                isFetchEnabledByFilter(baseQuery, filter)
+                isFetchEnabledByFilter(dimensionTypes, filter)
             ),
-        [dimensionListKey, baseQuery, filter]
+        [dimensionListKey, baseQuery, dimensionTypes, filter]
     )
+    const requestedDimensionTypes = useMemo(
+        () => getRequestedDimensionTypes(dimensionTypes, filter),
+        [dimensionTypes, filter]
+    )
+    const requestedDimensionTypesKey = requestedDimensionTypes?.join(',') ?? ''
+    const lastFirstPageRequestRef = useRef<{
+        searchTerm: string
+        dimensionTypes: string
+    } | null>(null)
     const [resolvedSearchTerm, setResolvedSearchTerm] = useState<string>(() =>
         isInAsyncMode ? '' : searchTerm
     )
@@ -106,8 +121,11 @@ export const useDimensionList = ({
     ])
     const isDisabledByFilter = useMemo(() => {
         const fixedDimensionTypes = fixedDimensions.map((d) => d.dimensionType)
-        return computeIsDisabledByFilter(baseQuery, filter, fixedDimensionTypes)
-    }, [baseQuery, filter, fixedDimensions])
+        return computeIsDisabledByFilter(filter, [
+            ...(dimensionTypes ?? []),
+            ...fixedDimensionTypes,
+        ])
+    }, [dimensionTypes, filter, fixedDimensions])
 
     // Stable fetch function with access to latest values
     const performFetch = useStableCallback(async (page: number) => {
@@ -124,6 +142,12 @@ export const useDimensionList = ({
         }
 
         onFetchStart(page)
+        if (page === 1) {
+            lastFirstPageRequestRef.current = {
+                searchTerm,
+                dimensionTypes: requestedDimensionTypesKey,
+            }
+        }
         appDispatch(setDimensionListLoadStart(dimensionListKey!))
 
         try {
@@ -131,6 +155,7 @@ export const useDimensionList = ({
                 api.endpoints.query.initiate(
                     buildQuery({
                         baseQuery: baseQuery!,
+                        dimensionTypes: requestedDimensionTypes,
                         searchTerm,
                         page,
                         nameProp: displayNameProperty,
@@ -168,11 +193,19 @@ export const useDimensionList = ({
             setResolvedSearchTerm(searchTerm)
         }
     })
-    const onMountAndSearchTermChange = useStableCallback(() => {
-        if (isInAsyncMode) {
-            performFetch(1)
-        } else {
+    const syncWithRequest = useStableCallback(() => {
+        if (!isInAsyncMode) {
             setResolvedSearchTerm(searchTerm)
+            return
+        }
+        const lastRequest = lastFirstPageRequestRef.current
+        const isLastRequest =
+            lastRequest?.searchTerm === searchTerm &&
+            lastRequest.dimensionTypes === requestedDimensionTypesKey
+        /* The filter, unlike the search term, can change during a fetch:
+         * the next fetch then waits until that one is done. */
+        if (!isLastRequest && !fetchState.isFetching) {
+            performFetch(1)
         }
     })
 
@@ -199,10 +232,15 @@ export const useDimensionList = ({
         }
     }, [appDispatch, dimensionListKey])
 
-    // Fetch whenever search term changes and on mount
     useEffect(() => {
-        onMountAndSearchTermChange()
-    }, [searchTerm, onMountAndSearchTermChange])
+        syncWithRequest()
+    }, [
+        searchTerm,
+        requestedDimensionTypesKey,
+        isInAsyncMode,
+        fetchState.isFetching,
+        syncWithRequest,
+    ])
 
     return useMemo(
         () => ({

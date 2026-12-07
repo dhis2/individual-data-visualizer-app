@@ -1,44 +1,36 @@
 import { DimensionCard } from '@components/sidebar/dimension-card'
-import { EVENT_WITH_REGISTRATION_FIXED_DIMENSION_TYPES } from '@components/sidebar/get-event-fixed-dimensions'
 import { computeIsDisabledByFilter } from '@components/sidebar/use-dimension-list'
-import { getDataElementQueryTemplate } from '@components/sidebar/use-dimension-list/query-helpers'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,
 } from '@components/sidebar/use-selected-dimension-count'
+import {
+    STAGE_DIMENSION_TYPES,
+    STAGE_FIXED_DIMENSION_TYPES,
+} from '@constants/dimensions'
 import i18n from '@dhis2/d2-i18n'
-import { useAppSelector, useCurrentUser } from '@hooks'
+import { useAppSelector } from '@hooks'
+import { isStageDimensionType } from '@modules/dimension/dimension-type'
 import { isPopulatedString } from '@modules/utils/guards'
 import { getFilter } from '@store/dimensions-selection-slice'
-import type { DataSourceProgramWithRegistration, DimensionType } from '@types'
+import type { DataSourceProgramWithRegistration } from '@types'
 import { type FC, useCallback, useMemo } from 'react'
 import { ProgramStageSubsection } from './program-stage-subsection'
+
+const DIMENSION_TYPES = [
+    ...STAGE_DIMENSION_TYPES,
+    ...STAGE_FIXED_DIMENSION_TYPES,
+]
 
 type CardEventProps = {
     program: DataSourceProgramWithRegistration
 }
 
-const EVENT_DIMENSION_TYPES = new Set<DimensionType>(
-    EVENT_WITH_REGISTRATION_FIXED_DIMENSION_TYPES
-).add('DATA_ELEMENT')
-
 export const CardEvent: FC<CardEventProps> = ({ program }) => {
-    const {
-        settings: { displayNameProperty },
-    } = useCurrentUser()
     const filter = useAppSelector(getFilter)
-    const stageQueryWithoutStageId = useMemo(
-        () => getDataElementQueryTemplate(displayNameProperty),
-        [displayNameProperty]
-    )
     const isDisabledByFilter = useMemo(
-        () =>
-            computeIsDisabledByFilter(
-                stageQueryWithoutStageId,
-                filter,
-                EVENT_WITH_REGISTRATION_FIXED_DIMENSION_TYPES
-            ),
-        [stageQueryWithoutStageId, filter]
+        () => computeIsDisabledByFilter(filter, DIMENSION_TYPES),
+        [filter]
     )
     const stageIdLookup = useMemo(
         () =>
@@ -49,7 +41,7 @@ export const CardEvent: FC<CardEventProps> = ({ program }) => {
     )
     const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = useCallback(
         (dimension) =>
-            EVENT_DIMENSION_TYPES.has(dimension.dimensionType) &&
+            isStageDimensionType(dimension.dimensionType) &&
             isPopulatedString(dimension.programStageId) &&
             stageIdLookup.has(dimension.programStageId),
         [stageIdLookup]

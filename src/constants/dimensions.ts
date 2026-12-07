@@ -10,6 +10,20 @@ export const PROGRAM_DIMENSION_TYPES =
         'PROGRAM_INDICATOR',
     ] as const)
 
+export const STAGE_DIMENSION_TYPES =
+    asStringLiteralSubsetArray<DimensionType>()([
+        'DATA_ELEMENT',
+        'CATEGORY',
+        'CATEGORY_OPTION_GROUP_SET',
+    ] as const)
+
+export const STAGE_FIXED_DIMENSION_TYPES =
+    asStringLiteralSubsetArray<DimensionType>()([
+        'ORGANISATION_UNIT',
+        'STATUS',
+        'PERIOD',
+    ] as const)
+
 export const DIMENSION_IDS = [
     'completed',
     'created',
