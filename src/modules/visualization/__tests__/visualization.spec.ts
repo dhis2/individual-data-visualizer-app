@@ -943,6 +943,33 @@ describe('normalizeApiSavedVisualization', () => {
         expect(result.legacy).toBeUndefined()
     })
 
+    it('drops a legend that only sets showKey', () => {
+        const result = normalizeApiSavedVisualization(
+            buildApiVis({
+                legend: { showKey: false },
+            } as Partial<ApiSavedVisualization>)
+        )
+
+        expect(result).not.toHaveProperty('legend')
+        expect(result.legacy).toBeUndefined()
+    })
+
+    it.each([
+        {
+            showKey: true,
+            strategy: 'FIXED',
+            style: 'FILL',
+            set: { id: LSID, displayName: 'Legend' },
+        },
+        { showKey: false, strategy: 'BY_DATA_ITEM', style: 'TEXT' },
+    ])('keeps a legend with a strategy and a style: %j', (legend) => {
+        const result = normalizeApiSavedVisualization(
+            buildApiVis({ legend } as Partial<ApiSavedVisualization>)
+        )
+
+        expect(result.legend).toEqual(legend)
+    })
+
     const buildCellValueVis = (
         overrides: Partial<ApiSavedVisualization> = {}
     ) =>

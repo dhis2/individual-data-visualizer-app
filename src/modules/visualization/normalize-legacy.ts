@@ -12,6 +12,7 @@ import {
     outputTypeTimeDimensionMap,
     timeFieldTimeDimensionMap,
 } from '@modules/dimension/time'
+import { isPopulatedLegendOption } from '@modules/options'
 import { isPopulatedString } from '@modules/utils/guards'
 import { normalizeSavedSorting } from '@modules/visualization/sorting'
 import type {
@@ -207,6 +208,9 @@ const normalizeLegacyValue = (
  * - Turn the sort into the header name analytics sorts by, and drop it when it
  *   names no line list column. This does not imply `legacy`: the Line Listing
  *   app reads a header name too.
+ * - Drop a `legend` that has no strategy or style. Older apps save
+ *   `{ showKey: false }` when no legend is used. It does not imply `legacy`:
+ *   it is the same visualization without a legend.
  *
  * Out of scope (handled downstream — these run on every load, not just legacy
  * visualizations, so they do not imply the `legacy` flag):
@@ -228,6 +232,7 @@ export const normalizeApiSavedVisualization = (
         filters = [],
         sortOrder,
         topLimit,
+        legend,
         ...rest
     } = apiVis
     const normalizedVis = rest as SavedVisualization
@@ -306,6 +311,10 @@ export const normalizeApiSavedVisualization = (
     }
 
     normalizedVis.sorting = normalizeSavedSorting(normalizedVis)
+
+    if (isPopulatedLegendOption(legend)) {
+        normalizedVis.legend = legend
+    }
 
     if (sortOrder !== 0) {
         normalizedVis.sortOrder = sortOrder

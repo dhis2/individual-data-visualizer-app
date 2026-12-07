@@ -451,7 +451,8 @@ so it reads like the TEI registration OU. The stage event OU (`{dimension: 'ou',
    stage, so the root stage is moved onto the value; attribute values get none. The
    `PROGRAM_DATA_ELEMENT` → `DATA_ELEMENT` mapping is not its concern — that runs per analytics
    request, in `transformDimensions` (`@modules/dimension/translation`). It also turns the sort
-   into a header name (see [Sorting a line list](#sorting-a-line-list)).
+   into a header name (see [Sorting a line list](#sorting-a-line-list)), and drops a `legend` with
+   no strategy or style: older apps save `{ showKey: false }` when no legend is used.
 2. `getVisualizationUiConfig` (`@modules/visualization/ui-config`) derives `visUiConfig` — layout
    arrays, items, conditions, sorting and options — from the normalized visualization. It applies two
    dimension translations on the way:
