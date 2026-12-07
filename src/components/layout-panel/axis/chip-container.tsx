@@ -9,10 +9,22 @@ interface ChipContainerProps extends ComponentPropsWithoutRef<'div'> {
     isEmpty?: boolean
     isDragging?: boolean
     showBlank?: boolean
+    isStatic?: boolean
 }
 
 export const ChipContainer = forwardRef<HTMLDivElement, ChipContainerProps>(
-    ({ isEmpty, isDragging, showBlank, className, children, ...rest }, ref) => (
+    (
+        {
+            isEmpty,
+            isDragging,
+            showBlank,
+            isStatic,
+            className,
+            children,
+            ...rest
+        },
+        ref
+    ) => (
         <div
             ref={ref}
             className={cx(
@@ -21,6 +33,7 @@ export const ChipContainer = forwardRef<HTMLDivElement, ChipContainerProps>(
                     [styles.chipEmpty]: isEmpty,
                     [styles.active]: isDragging,
                     [styles.showBlank]: showBlank,
+                    [styles.static]: isStatic,
                 },
                 className
             )}

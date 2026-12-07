@@ -15,7 +15,7 @@ export interface ChipBaseProps {
     isGrouped?: boolean
     isEmpty?: boolean
     isDragging?: boolean
-    onClick: () => void
+    onClick?: () => void
 }
 
 export const ChipBase: React.FC<ChipBaseProps> = ({
@@ -27,36 +27,47 @@ export const ChipBase: React.FC<ChipBaseProps> = ({
     isEmpty,
     isDragging,
     onClick,
-}) => (
-    <button
-        type="button"
-        className={cx(classes.chipBase, {
-            [classes.empty]: isEmpty,
-            [classes.dragging]: isDragging,
-        })}
-        onClick={onClick}
-    >
-        {dimensionType && (
-            <div className={classes.leftIcon}>
-                <DimensionTypeIcon dimensionType={dimensionType} />
-            </div>
-        )}
-        <span className={classes.label}>
-            <span className={classes.primary}>{dimensionName}</span>
-            {suffix && (
-                <span
-                    className={classes.secondary}
-                    data-test="chip-suffix"
-                >{`· ${suffix}`}</span>
+}) => {
+    const className = cx(classes.chipBase, {
+        [classes.empty]: isEmpty,
+        [classes.dragging]: isDragging,
+        [classes.static]: !onClick,
+    })
+    const content = (
+        <>
+            {dimensionType && (
+                <div className={classes.leftIcon}>
+                    <DimensionTypeIcon dimensionType={dimensionType} />
+                </div>
             )}
-        </span>
-        <span className={classes.items} data-test="chip-items">
-            {itemsText}
-        </span>
-        {isGrouped && (
-            <span className={classes.groupingIcon} data-test="chip-grouping">
-                <GroupingIcon />
+            <span className={classes.label}>
+                <span className={classes.primary}>{dimensionName}</span>
+                {suffix && (
+                    <span
+                        className={classes.secondary}
+                        data-test="chip-suffix"
+                    >{`· ${suffix}`}</span>
+                )}
             </span>
-        )}
-    </button>
-)
+            <span className={classes.items} data-test="chip-items">
+                {itemsText}
+            </span>
+            {isGrouped && (
+                <span
+                    className={classes.groupingIcon}
+                    data-test="chip-grouping"
+                >
+                    <GroupingIcon />
+                </span>
+            )}
+        </>
+    )
+
+    return onClick ? (
+        <button type="button" className={className} onClick={onClick}>
+            {content}
+        </button>
+    ) : (
+        <div className={className}>{content}</div>
+    )
+}

@@ -1,3 +1,4 @@
+import { AnimatedSwap } from '@components/shared/animated-swap'
 import {
     AGGREGATED_VISUALIZATION_TYPES,
     INDIVIDUAL_VISUALIZATION_TYPES,
@@ -20,8 +21,8 @@ import { getVisUiConfigVisualizationType } from '@store/vis-ui-config-slice'
 import type { EventVisualizationType, VisualizationType } from '@types'
 import cx from 'classnames'
 import type { FC, ReactNode } from 'react'
-import { useState, useRef } from 'react'
-import { ConversionConfirmationModal } from './conversion-confirmation-modal'
+import { useEffect, useState, useRef } from 'react'
+import { ConversionConfirmationPanel } from './conversion-confirmation-panel'
 import classes from './styles/visualization-type-selector.module.css'
 import { useVisTypeConversion } from './use-vis-type-conversion'
 
@@ -49,16 +50,27 @@ const comingSoonVisTypeIcons: Record<ComingSoonVisType, ReactNode> = {
 type ListItemProps = {
     visType: VisualizationType
     isSelected: boolean
+    hasFocus?: boolean
     onClick: () => void
 }
 
 export const ListItem: FC<ListItemProps> = ({
     visType,
     isSelected,
+    hasFocus,
     onClick,
 }) => {
+    const buttonRef = useRef<HTMLButtonElement>(null)
+
+    useEffect(() => {
+        if (hasFocus) {
+            buttonRef.current?.focus()
+        }
+    }, [hasFocus])
+
     return (
         <button
+            ref={buttonRef}
             className={cx(classes.gridItem, {
                 [classes.active]: isSelected,
             })}
@@ -92,6 +104,7 @@ type VisTypeSectionProps = {
     title: string
     visTypes: readonly VisualizationType[]
     selectedVisType: VisualizationType
+    focusedVisType: VisualizationType | null
     onSelect: (visType: VisualizationType) => void
     children?: ReactNode
 }
@@ -100,10 +113,11 @@ const VisTypeSection: FC<VisTypeSectionProps> = ({
     title,
     visTypes,
     selectedVisType,
+    focusedVisType,
     onSelect,
     children,
 }) => (
-    <div className={classes.section}>
+    <div>
         <div className={classes.sectionHeader}>{title}</div>
         <div className={classes.grid}>
             {visTypes.map((visType) => (
@@ -111,6 +125,7 @@ const VisTypeSection: FC<VisTypeSectionProps> = ({
                     key={visType}
                     visType={visType}
                     isSelected={visType === selectedVisType}
+                    hasFocus={visType === focusedVisType}
                     onClick={() => onSelect(visType)}
                 />
             ))}
@@ -129,19 +144,43 @@ export const VisualizationTypeSelector: FC = () => {
     } = useVisTypeConversion()
 
     const [listIsOpen, setListIsOpen] = useState(false)
-    const buttonRef = useRef<HTMLDivElement>(null)
+    /* The tile to hand focus back to when a confirmation is cancelled. */
+    const [focusedVisType, setFocusedVisType] =
+        useState<VisualizationType | null>(null)
+    const anchorRef = useRef<HTMLDivElement>(null)
+    const buttonRef = useRef<HTMLButtonElement>(null)
 
-    const toggleList = () => setListIsOpen(!listIsOpen)
+    const closeList = () => {
+        setListIsOpen(false)
+        setFocusedVisType(null)
+        cancelConversion()
+    }
+    const toggleList = () => (listIsOpen ? closeList() : setListIsOpen(true))
 
     const selectVisType = (visType: VisualizationType) => {
-        setListIsOpen(false)
-        convertTo(visType)
+        setFocusedVisType(null)
+        const needsConfirmation = convertTo(visType)
+        if (!needsConfirmation) {
+            closeList()
+        }
+    }
+
+    const confirmAndClose = () => {
+        confirmConversion()
+        closeList()
+        buttonRef.current?.focus()
+    }
+
+    const cancelAndShowTypes = () => {
+        setFocusedVisType(pendingConversion?.targetVisType ?? null)
+        cancelConversion()
     }
 
     return (
         <>
-            <div ref={buttonRef}>
+            <div ref={anchorRef}>
                 <button
+                    ref={buttonRef}
                     onClick={toggleList}
                     className={cx(classes.button, {
                         [classes.listIsOpen]: listIsOpen,
@@ -161,49 +200,73 @@ export const VisualizationTypeSelector: FC = () => {
                 </button>
             </div>
             {listIsOpen && (
-                <Layer onBackdropClick={toggleList}>
-                    <Popper reference={buttonRef} placement="bottom-start">
+                <Layer onBackdropClick={closeList}>
+                    <Popper reference={anchorRef} placement="bottom-start">
                         <div
                             className={classes.container}
                             data-test="visualization-type-selector-list"
                         >
-                            <VisTypeSection
-                                title={i18n.t('Individual data view')}
-                                visTypes={INDIVIDUAL_VISUALIZATION_TYPES}
-                                selectedVisType={visualizationType}
-                                onSelect={selectVisType}
-                            />
-                            <VisTypeSection
-                                title={i18n.t('Aggregated view')}
-                                visTypes={AGGREGATED_VISUALIZATION_TYPES}
-                                selectedVisType={visualizationType}
-                                onSelect={selectVisType}
+                            <AnimatedSwap
+                                viewKey={
+                                    pendingConversion ? 'confirmation' : 'types'
+                                }
+                                direction={
+                                    pendingConversion ? 'forward' : 'back'
+                                }
                             >
-                                {COMING_SOON_VIS_TYPES.map((visType) => (
-                                    <ComingSoonListItem
-                                        key={visType}
-                                        visType={visType}
-                                    />
-                                ))}
-                            </VisTypeSection>
+                                {pendingConversion ? (
+                                    <div className={classes.confirmation}>
+                                        <ConversionConfirmationPanel
+                                            targetVisType={
+                                                pendingConversion.targetVisType
+                                            }
+                                            discardedDimensions={
+                                                pendingConversion.discardedDimensions
+                                            }
+                                            defaultedDimensions={
+                                                pendingConversion.defaultedDimensions
+                                            }
+                                            onConfirm={confirmAndClose}
+                                            onCancel={cancelAndShowTypes}
+                                        />
+                                    </div>
+                                ) : (
+                                    <div className={classes.sections}>
+                                        <VisTypeSection
+                                            title={i18n.t(
+                                                'Individual data view'
+                                            )}
+                                            visTypes={
+                                                INDIVIDUAL_VISUALIZATION_TYPES
+                                            }
+                                            selectedVisType={visualizationType}
+                                            focusedVisType={focusedVisType}
+                                            onSelect={selectVisType}
+                                        />
+                                        <VisTypeSection
+                                            title={i18n.t('Aggregated view')}
+                                            visTypes={
+                                                AGGREGATED_VISUALIZATION_TYPES
+                                            }
+                                            selectedVisType={visualizationType}
+                                            focusedVisType={focusedVisType}
+                                            onSelect={selectVisType}
+                                        >
+                                            {COMING_SOON_VIS_TYPES.map(
+                                                (visType) => (
+                                                    <ComingSoonListItem
+                                                        key={visType}
+                                                        visType={visType}
+                                                    />
+                                                )
+                                            )}
+                                        </VisTypeSection>
+                                    </div>
+                                )}
+                            </AnimatedSwap>
                         </div>
                     </Popper>
                 </Layer>
-            )}
-            {pendingConversion && (
-                <ConversionConfirmationModal
-                    targetVisType={pendingConversion.targetVisType}
-                    discardedProgramIndicatorNames={
-                        pendingConversion.discardedProgramIndicatorNames
-                    }
-                    discardedUserDimensionNames={
-                        pendingConversion.discardedUserDimensionNames
-                    }
-                    emptyDimensionNames={pendingConversion.emptyDimensionNames}
-                    defaultItemNames={pendingConversion.defaultItemNames}
-                    onConfirm={confirmConversion}
-                    onCancel={cancelConversion}
-                />
             )}
         </>
     )

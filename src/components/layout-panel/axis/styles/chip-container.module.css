@@ -18,7 +18,7 @@
     align-items: center;
 }
 
-.chip:hover {
+.chip:not(.static):hover {
     background: #cdeae8;
     border: 1px solid #93c4bf;
     box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
@@ -30,9 +30,18 @@
     color: var(--colors-grey900);
 }
 
-.chipEmpty:hover {
+.chipEmpty:not(.static):hover {
     background-color: var(--colors-grey200);
     border-color: var(--colors-grey400);
+}
+
+.static {
+    margin: 0;
+}
+
+.static,
+.static .content {
+    cursor: default;
 }
 
 .showBlank .content {
