@@ -9,6 +9,7 @@ import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,
 } from '@components/sidebar/use-selected-dimension-count'
+import { STAGE_DIMENSION_TYPES } from '@constants/dimensions'
 import { useCurrentUser } from '@hooks'
 import { isStageDimensionType } from '@modules/dimension/dimension-type'
 import { getStageFixedDimensions } from '@modules/dimension/fixed'
@@ -43,6 +44,7 @@ export const ProgramStageSubsection: FC<{
         dimensionListKey,
         fixedDimensions,
         baseQuery,
+        dimensionTypes: STAGE_DIMENSION_TYPES,
         transformer,
     })
     const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = useCallback(
