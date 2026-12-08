@@ -29,6 +29,7 @@ import { isFetchEnabledByFilter } from './filter-helpers'
 import {
     buildQuery,
     getRequestedDimensionTypes,
+    isFetchedOnceQuery,
     type DimensionListBaseQuery,
 } from './query-helpers'
 import { useIsDelayedFetchingMore } from './use-delayed-is-fetching-more'
@@ -196,15 +197,12 @@ export const useFetchedDimensions = ({
         startDelayedFetchingMore,
         completeDelayedFetchingMore,
     } = useIsDelayedFetchingMore()
-    const isInAsyncMode = useMemo(
-        () =>
-            Boolean(
-                dimensionListKey &&
-                baseQuery &&
-                isFetchEnabledByFilter(dimensionTypes, filter)
-            ),
-        [dimensionListKey, baseQuery, dimensionTypes, filter]
-    )
+    const canFetch = Boolean(dimensionListKey && baseQuery)
+    const isFetchedOnce = canFetch && isFetchedOnceQuery(baseQuery)
+    const isServerSearched =
+        canFetch &&
+        !isFetchedOnce &&
+        isFetchEnabledByFilter(dimensionTypes, filter)
     const requestedDimensionTypes = useMemo(
         () => getRequestedDimensionTypes(dimensionTypes, filter),
         [dimensionTypes, filter]
@@ -215,17 +213,18 @@ export const useFetchedDimensions = ({
         dimensionTypes: string
     } | null>(null)
     const [resolvedSearchTerm, setResolvedSearchTerm] = useState<string>(() =>
-        isInAsyncMode ? '' : searchTerm
+        isServerSearched ? '' : searchTerm
     )
 
     // Stable fetch function with access to latest values
     const performFetch = useStableCallback(async (page: number) => {
-        if (!isInAsyncMode || fetchState.isFetching) {
+        if ((!isServerSearched && !isFetchedOnce) || fetchState.isFetching) {
             /* Note that this is a theoretical safeguard. The UnifiedSearchInput
              * delays state updates until loading completes and the card components
              * remount when the data source changes so this cannot really be called
-             * during a fetch. And the internal logic in this hook should not allow,
-             * this function to be called when the hook is not in async mode */
+             * during a fetch. And the internal logic in this hook should not allow
+             * this function to be called for a list that is neither searched on
+             * the server nor fetched once */
             logger.error(
                 'performFetch was called during a fetch or for a fixed dimensions list, this should not happen.'
             )
@@ -244,13 +243,15 @@ export const useFetchedDimensions = ({
         try {
             const rawResponseData = await appDispatch(
                 api.endpoints.query.initiate(
-                    buildQuery({
-                        baseQuery: baseQuery!,
-                        dimensionTypes: requestedDimensionTypes,
-                        searchTerm,
-                        page,
-                        nameProp: displayNameProperty,
-                    })
+                    isFetchedOnce
+                        ? baseQuery!
+                        : buildQuery({
+                              baseQuery: baseQuery!,
+                              dimensionTypes: requestedDimensionTypes,
+                              searchTerm,
+                              page,
+                              nameProp: displayNameProperty,
+                          })
                 )
             ).unwrap()
 
@@ -266,8 +267,10 @@ export const useFetchedDimensions = ({
                 currentPage: page,
                 nextPage,
                 isNarrowedRequest:
-                    searchTerm !== '' ||
-                    requestedDimensionTypes?.length !== dimensionTypes?.length,
+                    !isFetchedOnce &&
+                    (searchTerm !== '' ||
+                        requestedDimensionTypes?.length !==
+                            dimensionTypes?.length),
             })
             appDispatch(setDimensionListLoadSuccess(dimensionListKey!))
             setResolvedSearchTerm(searchTerm)
@@ -287,8 +290,23 @@ export const useFetchedDimensions = ({
         }
     })
     const syncWithRequest = useStableCallback(() => {
-        if (!isInAsyncMode) {
+        if (!isServerSearched) {
             setResolvedSearchTerm(searchTerm)
+            /* Searching and filtering a list fetched once happen on the
+             * client, so the list is fetched on mount (a card remounts when
+             * the data source changes), and again only when a search follows
+             * a failed fetch. */
+            const lastRequest = lastFirstPageRequestRef.current
+            const isRetryAfterError =
+                fetchState.error !== undefined &&
+                lastRequest?.searchTerm !== searchTerm
+            if (
+                isFetchedOnce &&
+                !fetchState.isFetching &&
+                (lastRequest === null || isRetryAfterError)
+            ) {
+                performFetch(1)
+            }
             return
         }
         const lastRequest = lastFirstPageRequestRef.current
@@ -303,11 +321,16 @@ export const useFetchedDimensions = ({
     })
 
     const loadMore = useCallback(() => {
-        if (fetchState.nextPage !== null && !fetchState.isFetching) {
+        if (
+            isServerSearched &&
+            fetchState.nextPage !== null &&
+            !fetchState.isFetching
+        ) {
             performFetch(fetchState.nextPage)
             startDelayedFetchingMore()
         }
     }, [
+        isServerSearched,
         fetchState.nextPage,
         fetchState.isFetching,
         performFetch,
@@ -330,7 +353,7 @@ export const useFetchedDimensions = ({
     }, [
         searchTerm,
         requestedDimensionTypesKey,
-        isInAsyncMode,
+        isServerSearched,
         fetchState.isFetching,
         syncWithRequest,
     ])
@@ -341,7 +364,7 @@ export const useFetchedDimensions = ({
             isLoading: fetchState.isLoading,
             isFetchingMore: isDelayedFetchingMore,
             error: fetchState.error,
-            hasMore: isInAsyncMode && fetchState.nextPage !== null,
+            hasMore: isServerSearched && fetchState.nextPage !== null,
             hasNoData: fetchState.hasNoData,
             loadMore,
             resolvedSearchTerm,
@@ -353,7 +376,7 @@ export const useFetchedDimensions = ({
             fetchState.nextPage,
             fetchState.hasNoData,
             isDelayedFetchingMore,
-            isInAsyncMode,
+            isServerSearched,
             loadMore,
             resolvedSearchTerm,
         ]

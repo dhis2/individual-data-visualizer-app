@@ -1,5 +1,5 @@
 import type { DataSourceFilter, DimensionMetadataItem } from '@types'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { filterDimensions } from './filter-helpers'
 import { DIMENSION_LIST_PAGE_SIZE } from './query-helpers'
 
@@ -21,11 +21,6 @@ export const useClientSideDimensions = (
     })
     const isShownCountCurrent =
         shownCount.searchTerm === searchTerm && shownCount.filter === filter
-
-    if (!isShownCountCurrent) {
-        setShownCount({ count: DIMENSION_LIST_PAGE_SIZE, searchTerm, filter })
-    }
-
     const count = isShownCountCurrent
         ? shownCount.count
         : DIMENSION_LIST_PAGE_SIZE
@@ -35,12 +30,25 @@ export const useClientSideDimensions = (
     )
     const loadMore = useCallback(
         () =>
-            setShownCount((current) => ({
-                ...current,
-                count: current.count + DIMENSION_LIST_PAGE_SIZE,
-            })),
-        []
+            setShownCount({
+                count: count + DIMENSION_LIST_PAGE_SIZE,
+                searchTerm,
+                filter,
+            }),
+        [count, searchTerm, filter]
     )
+
+    /* Without this, a count shown for an earlier search would come back
+     * when that search is made again. */
+    useEffect(() => {
+        if (!isShownCountCurrent) {
+            setShownCount({
+                count: DIMENSION_LIST_PAGE_SIZE,
+                searchTerm,
+                filter,
+            })
+        }
+    }, [isShownCountCurrent, searchTerm, filter])
 
     return useMemo(
         () => ({

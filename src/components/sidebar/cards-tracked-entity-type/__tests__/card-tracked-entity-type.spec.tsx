@@ -128,6 +128,19 @@ describe('CardTrackedEntityType', () => {
         expect(call.baseQuery.id).toBe('tet1')
     })
 
+    it('fetches the attributes once, to search them on the client', () => {
+        render(
+            <CardTrackedEntityType
+                trackedEntityType={createTrackedEntityType()}
+            />
+        )
+
+        const call = mockUseDimensionList.mock.calls[0][0] as {
+            baseQuery: { params: { paging: boolean } }
+        }
+        expect(call.baseQuery.params.paging).toBe(false)
+    })
+
     it('lists program attributes, so a filter for another type disables it', () => {
         render(
             <CardTrackedEntityType

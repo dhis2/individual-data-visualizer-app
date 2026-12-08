@@ -100,6 +100,16 @@ describe('useClientSideDimensions', () => {
         expect(result.current.hasMore).toBe(true)
     })
 
+    it('goes back to the first 10 when the search term is cleared again', () => {
+        const { result, rerender } = renderClientSideDimensions(ITEMS)
+
+        act(() => result.current.loadMore())
+        rerender({ dimensions: ITEMS, searchTerm: 'item', filter: null })
+        rerender({ dimensions: ITEMS, searchTerm: '', filter: null })
+
+        expect(result.current.dimensions).toEqual(ITEMS.slice(0, 10))
+    })
+
     it('goes back to the first 10 when the filter changes', () => {
         const { result, rerender } = renderClientSideDimensions(ITEMS)
 

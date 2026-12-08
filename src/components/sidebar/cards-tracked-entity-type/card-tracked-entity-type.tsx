@@ -98,6 +98,7 @@ export const CardTrackedEntityType: FC<CardTrackedEntityTypeProps> = ({
             resource: 'trackedEntityTypes',
             id: trackedEntityType.id,
             params: {
+                paging: false,
                 fields: [
                     'id',
                     `${displayNameProperty}~rename(name)`,

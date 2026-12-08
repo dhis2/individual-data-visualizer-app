@@ -6,8 +6,15 @@ import type {
     SingleQuery,
 } from '@types'
 
+/* `paging: true` lists are searched, filtered and paged by the server.
+ * `paging: false` lists are fetched once and searched, filtered and shown
+ * 10 at a time on the client. */
 export type DimensionListBaseQuery = Omit<SingleQuery, 'params'> & {
-    params?: SingleQuery['params'] & { filter?: never; page?: never }
+    params: SingleQuery['params'] & {
+        paging: boolean
+        filter?: never
+        page?: never
+    }
 }
 
 export type SingleQueryWithFilterParam = Omit<SingleQuery, 'params'> & {
@@ -18,6 +25,10 @@ export type SingleQueryWithFilterParam = Omit<SingleQuery, 'params'> & {
 }
 
 export const DIMENSION_LIST_PAGE_SIZE = 10
+
+export const isFetchedOnceQuery = (
+    baseQuery: DimensionListBaseQuery | undefined
+): boolean => baseQuery?.params.paging === false
 
 const getDimensionTypeFilter = (
     dimensionTypes: readonly DimensionType[]

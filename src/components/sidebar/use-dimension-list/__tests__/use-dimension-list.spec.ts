@@ -135,7 +135,10 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
         valueType: 'TEXT',
     }
 
-    const baseQuery: DimensionListBaseQuery = { resource: 'dimensions' }
+    const baseQuery: DimensionListBaseQuery = {
+        resource: 'dimensions',
+        params: { paging: true },
+    }
     const DATA_ELEMENT_TYPES: DimensionType[] = ['DATA_ELEMENT']
 
     // ===== HELPER FUNCTIONS =====
@@ -1784,7 +1787,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
             () =>
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
-                    baseQuery: { resource: 'trackedEntityTypes' },
+                    baseQuery,
                     transformer: customTransformer,
                 }),
             store
@@ -1797,9 +1800,231 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
         expect(result.current.hasMore).toBe(false) // No pager in response
     })
 
+    describe('a list fetched once', () => {
+        const fetchedOnceQuery: DimensionListBaseQuery = {
+            resource: 'trackedEntityTypes',
+            id: 'tet1',
+            params: { paging: false },
+        }
+        const ATTRIBUTE_TYPES: DimensionType[] = ['PROGRAM_ATTRIBUTE']
+        const attributes = Array.from({ length: 25 }, (_, index) => {
+            const number = String(index + 1).padStart(2, '0')
+            return createDimension({
+                id: `tet1.attr-${number}`,
+                dimensionId: `attr-${number}`,
+                name: `Attribute ${number}`,
+                dimensionType: 'PROGRAM_ATTRIBUTE',
+            })
+        })
+        const registrationOrgUnit = createDimension({
+            id: 'tet1.ou',
+            dimensionId: 'ou',
+            name: 'Registration org. unit',
+            dimensionType: 'ORGANISATION_UNIT',
+        })
+        const renderFetchedOnceList = ({
+            store = createStoreWithPreloadedState(),
+            fetchedDimensions = attributes,
+            fixedDimensions,
+        }: {
+            store?: ReturnType<typeof setupStore>
+            fetchedDimensions?: DimensionMetadataItem[]
+            fixedDimensions?: DimensionMetadataItem[]
+        } = {}) =>
+            renderHookWithReduxStoreProvider(
+                () =>
+                    useDimensionList({
+                        dimensionListKey: 'tracked-entity-type',
+                        baseQuery: fetchedOnceQuery,
+                        dimensionTypes: ATTRIBUTE_TYPES,
+                        fixedDimensions,
+                        transformer: () => ({
+                            dimensions: fetchedDimensions,
+                            nextPage: null,
+                        }),
+                    }),
+                store
+            )
+        const waitForFetch = () =>
+            act(() => vi.advanceTimersByTimeAsync(mockApiDelay))
+
+        it('fetches once on mount, without filter or page params', async () => {
+            const store = createStoreWithPreloadedState({ searchTerm: 'attr' })
+            renderFetchedOnceList({ store })
+            await waitForFetch()
+
+            expect(mockInitiateCallCount).toBe(1)
+            expect(lastInitiateQuery).toEqual(fetchedOnceQuery)
+        })
+
+        it('does not fetch again on a search, a filter or loadMore', async () => {
+            const store = createStoreWithPreloadedState()
+            const { result } = renderFetchedOnceList({ store })
+            await waitForFetch()
+
+            act(() => {
+                store.dispatch(setSearchTerm('attribute'))
+            })
+            await waitForFetch()
+            act(() => {
+                store.dispatch(setFilter('PROGRAM_ATTRIBUTE'))
+            })
+            await waitForFetch()
+            act(() => {
+                result.current.loadMore()
+            })
+            await waitForFetch()
+
+            expect(mockInitiateCallCount).toBe(1)
+        })
+
+        it('searches the fetched items on the client', async () => {
+            const store = createStoreWithPreloadedState()
+            const { result } = renderFetchedOnceList({ store })
+            await waitForFetch()
+
+            act(() => {
+                store.dispatch(setSearchTerm('attribute 2'))
+            })
+
+            expect(result.current.dimensions.map(({ name }) => name)).toEqual([
+                'Attribute 20',
+                'Attribute 21',
+                'Attribute 22',
+                'Attribute 23',
+                'Attribute 24',
+                'Attribute 25',
+            ])
+            expect(result.current.resolvedSearchTerm).toBe('attribute 2')
+            expect(result.current.hasMore).toBe(false)
+        })
+
+        it('shows 10 more on loadMore without a loading state', async () => {
+            const { result } = renderFetchedOnceList()
+            await waitForFetch()
+
+            expect(result.current.dimensions).toEqual(attributes.slice(0, 10))
+            expect(result.current.hasMore).toBe(true)
+
+            act(() => {
+                result.current.loadMore()
+            })
+
+            expect(result.current.dimensions).toEqual(attributes.slice(0, 20))
+            await act(() => vi.advanceTimersByTimeAsync(500))
+            expect(result.current.isFetchingMore).toBe(false)
+        })
+
+        it('fetches on mount when the filter leaves the list out, and shows the items once it is cleared', async () => {
+            const store = createStoreWithPreloadedState({
+                filter: 'DATA_ELEMENT',
+            })
+            const { result } = renderFetchedOnceList({ store })
+            await waitForFetch()
+
+            expect(mockInitiateCallCount).toBe(1)
+            expect(result.current.isDisabledByFilter).toBe(true)
+            expect(result.current.dimensions).toEqual([])
+
+            act(() => {
+                store.dispatch(clearFilter())
+            })
+
+            expect(result.current.dimensions).toEqual(attributes.slice(0, 10))
+            expect(mockInitiateCallCount).toBe(1)
+        })
+
+        it('filters by the search made while the fetch was in flight', async () => {
+            const store = createStoreWithPreloadedState()
+            const { result } = renderFetchedOnceList({ store })
+
+            act(() => {
+                store.dispatch(setSearchTerm('attribute 2'))
+            })
+            await waitForFetch()
+
+            expect(mockInitiateCallCount).toBe(1)
+            expect(result.current.dimensions).toHaveLength(6)
+        })
+
+        it('puts the fixed items in front', async () => {
+            const store = createStoreWithPreloadedState()
+            const { result } = renderFetchedOnceList({
+                store,
+                fixedDimensions: [registrationOrgUnit],
+            })
+            await waitForFetch()
+
+            expect(result.current.dimensions).toEqual([
+                registrationOrgUnit,
+                ...attributes.slice(0, 10),
+            ])
+
+            act(() => {
+                store.dispatch(setSearchTerm('registration'))
+            })
+
+            expect(result.current.dimensions).toEqual([registrationOrgUnit])
+        })
+
+        it('reports hasNoData when nothing was fetched and there are no fixed items', async () => {
+            const { result } = renderFetchedOnceList({ fetchedDimensions: [] })
+            await waitForFetch()
+
+            expect(result.current.hasNoData).toBe(true)
+        })
+
+        it('reports hasNoData when nothing was fetched during a search', async () => {
+            const { result } = renderFetchedOnceList({
+                store: createStoreWithPreloadedState({ searchTerm: 'name' }),
+                fetchedDimensions: [],
+            })
+            await waitForFetch()
+
+            expect(result.current.hasNoData).toBe(true)
+        })
+
+        it('fetches again on the next search after a failed fetch', async () => {
+            mockApiError = new Error('API Error: Failed to fetch attributes')
+            const store = createStoreWithPreloadedState()
+            const { result } = renderFetchedOnceList({ store })
+            await waitForFetch()
+
+            mockApiError = null
+            act(() => {
+                store.dispatch(setSearchTerm('attribute 2'))
+            })
+            await waitForFetch()
+
+            expect(mockInitiateCallCount).toBe(2)
+            expect(lastInitiateQuery).toEqual(fetchedOnceQuery)
+            expect(result.current.error).toBeUndefined()
+            expect(result.current.dimensions).toHaveLength(6)
+        })
+
+        it('does not fetch again after a failed fetch until the search changes', async () => {
+            mockApiError = new Error('API Error: Failed to fetch attributes')
+            renderFetchedOnceList()
+            await waitForFetch()
+            await waitForFetch()
+
+            expect(mockInitiateCallCount).toBe(1)
+        })
+
+        it('reports the fetch error', async () => {
+            mockApiError = new Error('API Error: Failed to fetch attributes')
+            const { result } = renderFetchedOnceList()
+            await waitForFetch()
+
+            expect(result.current.error?.message).toContain('API Error')
+            expect(result.current.dimensions).toEqual([])
+        })
+    })
+
     describe('a query for several dimension types', () => {
         const multiTypeQuery: DimensionListBaseQuery = {
             resource: 'analytics/events/query/dimensions',
+            params: { paging: true },
         }
         const allTypesFilter =
             'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]'

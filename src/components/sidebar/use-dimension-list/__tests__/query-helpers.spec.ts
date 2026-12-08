@@ -80,7 +80,7 @@ describe('buildQuery', () => {
 
     it('sends no dimension type filter for a list without types', () => {
         const result = buildQuery({
-            baseQuery: { resource: 'trackedEntityTypes', id: 'tet-1' },
+            baseQuery: { resource: 'dimensions', params: { paging: true } },
             searchTerm: 'age',
             page: 1,
             nameProp: 'displayName',
