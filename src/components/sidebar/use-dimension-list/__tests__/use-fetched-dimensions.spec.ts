@@ -2,7 +2,10 @@ import type { EngineError } from '@api/parse-engine-error'
 import { act, renderHook } from '@testing-library/react'
 import type { DimensionMetadataItem } from '@types'
 import { describe, it, expect } from 'vitest'
-import { useListFetchState, type ListFetchState } from '../use-list-fetch-state'
+import {
+    useListFetchState,
+    type ListFetchState,
+} from '../use-fetched-dimensions'
 
 const mockDimension: DimensionMetadataItem = {
     id: 'test-id',
