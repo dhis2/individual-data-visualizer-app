@@ -46,6 +46,7 @@ const transformItem = (
     ) {
         const attrId = item.trackedEntityAttribute.id
         return {
+            ...item.trackedEntityAttribute,
             id: `${trackedEntityTypeId}.${attrId}`,
             dimensionId: attrId,
             name: item.trackedEntityAttribute.name,
