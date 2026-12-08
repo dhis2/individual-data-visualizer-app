@@ -17,6 +17,8 @@ export type SingleQueryWithFilterParam = Omit<SingleQuery, 'params'> & {
     }
 }
 
+export const DIMENSION_LIST_PAGE_SIZE = 10
+
 const getDimensionTypeFilter = (
     dimensionTypes: readonly DimensionType[]
 ): string =>
@@ -81,7 +83,7 @@ export const buildQuery = ({
 const createSharedParams = (
     nameProp: CurrentUser['settings']['displayNameProperty']
 ) => ({
-    pageSize: 10,
+    pageSize: DIMENSION_LIST_PAGE_SIZE,
     order: `${nameProp}:asc`,
     paging: true,
 })
