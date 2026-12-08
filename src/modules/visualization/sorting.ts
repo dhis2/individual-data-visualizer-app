@@ -11,6 +11,7 @@ import type {
     CurrentVisualization,
     DimensionId,
     OutputType,
+    SavedVisualization,
     Sorting,
 } from '@types'
 
@@ -50,7 +51,7 @@ const getWireDimension = (headerName: string): string =>
  * shown as the bare `ounamehierarchy`, while its header is
  * `stageId.ounamehierarchy`. In events/query the bare name always means the
  * event org unit. */
-export const isBareEventHierarchySort = (
+const isBareEventHierarchySort = (
     savedDimension: string,
     visualization: CurrentVisualization
 ): boolean =>
@@ -89,18 +90,26 @@ const findSortedHeaderName = (
         : undefined
 }
 
-/* A saved sort as the header name analytics sorts by, or nothing when it
- * names no column of the line list. */
+/* Turns a saved sort into the header name analytics sorts by, or drops it when
+ * it names no column of the line list. Renaming the bare hierarchy header
+ * rewrites the persisted shape, so it marks the visualization legacy. */
 export const normalizeSavedSorting = (
-    visualization: CurrentVisualization
-): Sorting[] | undefined => {
+    visualization: SavedVisualization
+): void => {
     const [sorting] = visualization.sorting ?? []
     const headerName =
         sorting && findSortedHeaderName(sorting.dimension, visualization)
 
-    return headerName
+    visualization.sorting = headerName
         ? [{ dimension: headerName, direction: sorting.direction }]
         : undefined
+
+    if (
+        headerName &&
+        isBareEventHierarchySort(sorting.dimension, visualization)
+    ) {
+        visualization.legacy = true
+    }
 }
 
 export const getVisUiConfigSorting = (

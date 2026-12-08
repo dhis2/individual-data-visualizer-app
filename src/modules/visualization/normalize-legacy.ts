@@ -14,10 +14,7 @@ import {
 } from '@modules/dimension/time'
 import { isPopulatedLegendOption } from '@modules/options'
 import { isPopulatedString } from '@modules/utils/guards'
-import {
-    isBareEventHierarchySort,
-    normalizeSavedSorting,
-} from '@modules/visualization/sorting'
+import { normalizeSavedSorting } from '@modules/visualization/sorting'
 import type {
     ApiSavedVisualization,
     DimensionId,
@@ -330,15 +327,7 @@ export const normalizeApiSavedVisualization = (
         normalizedVis.legacy = true
     }
 
-    const [savedSorting] = normalizedVis.sorting ?? []
-    normalizedVis.sorting = normalizeSavedSorting(normalizedVis)
-    if (
-        savedSorting &&
-        normalizedVis.sorting &&
-        isBareEventHierarchySort(savedSorting.dimension, normalizedVis)
-    ) {
-        normalizedVis.legacy = true
-    }
+    normalizeSavedSorting(normalizedVis)
 
     if (isPopulatedLegendOption(legend)) {
         normalizedVis.legend = legend
