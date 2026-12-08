@@ -174,7 +174,9 @@ export const useDimensionList = ({
                 dimensions,
                 currentPage: page,
                 nextPage,
-                searchTerm,
+                isNarrowedRequest:
+                    searchTerm !== '' ||
+                    requestedDimensionTypes?.length !== dimensionTypes?.length,
             })
             appDispatch(setDimensionListLoadSuccess(dimensionListKey!))
             setResolvedSearchTerm(searchTerm)

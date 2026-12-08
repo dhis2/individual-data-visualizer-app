@@ -10,13 +10,14 @@ export type ListFetchState = {
     fetchedDimensions: DimensionMetadataItem[]
     nextPage: number | null
     error?: EngineError
-    hasNoData: boolean // True only when page 1, no search term, no data, no fixed dimensions
+    hasNoData: boolean
 }
 type FetchSuccessPayload = {
     dimensions: DimensionMetadataItem[]
     currentPage: number
     nextPage: number | null
-    searchTerm: string
+    /* A search, or a filter that leaves out some of the list's types */
+    isNarrowedRequest: boolean
 }
 type FetchStartAction = {
     type: 'FETCH_START'
@@ -63,24 +64,22 @@ const reducer = (
             }
 
         case 'FETCH_SUCCESS': {
+            const fetchedDimensions =
+                action.payload.currentPage === 1
+                    ? action.payload.dimensions
+                    : [...state.fetchedDimensions, ...action.payload.dimensions]
             return {
                 ...state,
                 isUninitialized: false,
                 isLoading: false,
                 isFetchingMore: false,
                 isFetching: false,
-                fetchedDimensions:
-                    action.payload.currentPage === 1
-                        ? action.payload.dimensions
-                        : [
-                              ...state.fetchedDimensions,
-                              ...action.payload.dimensions,
-                          ],
+                fetchedDimensions,
                 nextPage: action.payload.nextPage,
                 error: undefined,
-                hasNoData: action.payload.searchTerm
-                    ? state.hasNoData
-                    : action.payload.dimensions.length === 0,
+                hasNoData:
+                    !action.payload.isNarrowedRequest &&
+                    fetchedDimensions.length === 0,
             }
         }
 
@@ -92,6 +91,7 @@ const reducer = (
                 isFetchingMore: false,
                 isFetching: false,
                 error: action.payload,
+                hasNoData: false,
             }
         default:
             return state
