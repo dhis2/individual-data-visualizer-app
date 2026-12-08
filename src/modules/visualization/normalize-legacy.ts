@@ -12,6 +12,7 @@ import {
     outputTypeTimeDimensionMap,
     timeFieldTimeDimensionMap,
 } from '@modules/dimension/time'
+import { isPopulatedLegendOption } from '@modules/options'
 import { isPopulatedString } from '@modules/utils/guards'
 import { normalizeSavedSorting } from '@modules/visualization/sorting'
 import type {
@@ -156,6 +157,21 @@ const normalizeLegacyValue = (
         ? { ...value, programStage: stageRef }
         : value
 
+const normalizeCellValue = (
+    vis: SavedVisualization,
+    stageRef: LegacyDimensionContext['stageRef']
+): void => {
+    if (!vis.value) {
+        delete vis.aggregationType
+        return
+    }
+    vis.value = normalizeLegacyValue(vis.value, vis, stageRef)
+    vis.aggregationType = replaceUnsupportedAggregationType(
+        vis.aggregationType ?? 'DEFAULT',
+        getCellValueItem(vis) ?? {}
+    )
+}
+
 /**
  * Legacy → canonical normalisation for saved visualizations received from the
  * eventVisualizations API. Converts the legacy shapes (old line-listing
@@ -207,6 +223,9 @@ const normalizeLegacyValue = (
  * - Turn the sort into the header name analytics sorts by, and drop it when it
  *   names no line list column. This does not imply `legacy`: the Line Listing
  *   app reads a header name too.
+ * - Drop a `legend` that has no strategy or style. Older apps save
+ *   `{ showKey: false }` when no legend is used. It does not imply `legacy`:
+ *   it is the same visualization without a legend.
  *
  * Out of scope (handled downstream — these run on every load, not just legacy
  * visualizations, so they do not imply the `legacy` flag):
@@ -228,6 +247,7 @@ export const normalizeApiSavedVisualization = (
         filters = [],
         sortOrder,
         topLimit,
+        legend,
         ...rest
     } = apiVis
     const normalizedVis = rest as SavedVisualization
@@ -307,6 +327,10 @@ export const normalizeApiSavedVisualization = (
 
     normalizedVis.sorting = normalizeSavedSorting(normalizedVis)
 
+    if (isPopulatedLegendOption(legend)) {
+        normalizedVis.legend = legend
+    }
+
     if (sortOrder !== 0) {
         normalizedVis.sortOrder = sortOrder
     }
@@ -314,19 +338,7 @@ export const normalizeApiSavedVisualization = (
         normalizedVis.topLimit = topLimit
     }
 
-    if (!normalizedVis.value) {
-        delete normalizedVis.aggregationType
-    } else {
-        normalizedVis.value = normalizeLegacyValue(
-            normalizedVis.value,
-            normalizedVis,
-            context.stageRef
-        )
-        normalizedVis.aggregationType = replaceUnsupportedAggregationType(
-            normalizedVis.aggregationType ?? 'DEFAULT',
-            getCellValueItem(normalizedVis) ?? {}
-        )
-    }
+    normalizeCellValue(normalizedVis, context.stageRef)
 
     /* Legacy visualizations don't set the hide flags reliably, so they are
      * inferred from the text. The apps that produced them never generated a
