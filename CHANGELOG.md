@@ -1,3 +1,9 @@
+## [0.1.16](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.15...v0.1.16) (2026-12-08)
+
+### Bug Fixes
+
+* respect "Period types available in analytics apps" only (DHIS2-22634) ([#548](https://github.com/dhis2/individual-data-visualizer-app/issues/548)) ([21af187](https://github.com/dhis2/individual-data-visualizer-app/commit/21af187894f8b3aa5acf7c9ad7832d329753b437))
+
 ## [0.1.15](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.14...v0.1.15) (2026-12-08)
 
 ### Bug Fixes
