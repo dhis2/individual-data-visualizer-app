@@ -17,26 +17,7 @@ describe('defaultTransformer', () => {
         }
 
         const result = defaultTransformer(mockApiResponse)
-        expect(result.dimensions[0].id).toBe('api-id-1')
-        expect(result.nextPage).toBe(2)
-    })
-
-    it('returns null nextPage on last page', () => {
-        const mockApiResponse = {
-            dimensions: [
-                {
-                    id: 'api-id-1',
-                    name: 'API Dimension 1',
-                    dimensionType: 'DATA_ELEMENT',
-                    dimensionItemType: 'DATA_ELEMENT',
-                    valueType: 'TEXT',
-                },
-            ],
-            pager: { page: 3, pageCount: 3, pageSize: 50, total: 150 },
-        }
-
-        const result = defaultTransformer(mockApiResponse)
-        expect(result.nextPage).toBe(null)
+        expect(result[0].id).toBe('api-id-1')
     })
 
     it('throws on invalid response', () => {
@@ -50,8 +31,7 @@ describe('defaultTransformer', () => {
         }
 
         const result = defaultTransformer(mockApiResponse)
-        expect(result.dimensions).toEqual([])
-        expect(result.nextPage).toBe(null)
+        expect(result).toEqual([])
     })
 
     it('throws when pager is missing', () => {

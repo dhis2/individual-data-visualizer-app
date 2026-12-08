@@ -68,10 +68,9 @@ export const transformTrackedEntityTypeAttributes = (
         'trackedEntityTypeAttributes' in data &&
         Array.isArray(data.trackedEntityTypeAttributes)
     ) {
-        const dimensions = data.trackedEntityTypeAttributes.map((item) =>
+        return data.trackedEntityTypeAttributes.map((item) =>
             transformItem(item, trackedEntityTypeId)
         )
-        return { dimensions, nextPage: null }
     } else {
         throw new Error('Invalid response data')
     }

@@ -25,7 +25,7 @@ describe('createStageTransformer', () => {
             ])
         )
 
-        expect(result.dimensions.map((dimension) => dimension.id)).toEqual([
+        expect(result.map((dimension) => dimension.id)).toEqual([
             'stage-1.cat-1',
             'stage-1.cogs-1',
         ])
@@ -43,7 +43,7 @@ describe('createStageTransformer', () => {
             ])
         )
 
-        expect(result.dimensions[0]).toMatchObject({
+        expect(result[0]).toMatchObject({
             id: 'stage-1.de-1',
             dimensionId: 'de-1',
             programStageId: 'stage-1',
@@ -61,17 +61,14 @@ describe('createStageTransformer', () => {
             ])
         )
 
-        expect(result).toEqual({
-            dimensions: [
-                {
-                    id: 'stage-1.cat-1',
-                    dimensionId: 'cat-1',
-                    programStageId: 'stage-1',
-                    name: 'Implementing Partner',
-                    dimensionType: 'CATEGORY',
-                },
-            ],
-            nextPage: 2,
-        })
+        expect(result).toEqual([
+            {
+                id: 'stage-1.cat-1',
+                dimensionId: 'cat-1',
+                programStageId: 'stage-1',
+                name: 'Implementing Partner',
+                dimensionType: 'CATEGORY',
+            },
+        ])
     })
 })

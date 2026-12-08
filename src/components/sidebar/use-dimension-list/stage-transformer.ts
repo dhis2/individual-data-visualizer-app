@@ -6,18 +6,13 @@ import { defaultTransformer, type Transformer } from './default-transformer'
  * without the stage prefix. */
 export const createStageTransformer =
     (programStageId: string): Transformer =>
-    (data) => {
-        const { dimensions, nextPage } = defaultTransformer(data)
-        return {
-            dimensions: dimensions.map((dimension) => {
-                const dimensionId = extractPlainDimensionId(dimension.id)
-                return {
-                    ...dimension,
-                    id: `${programStageId}.${dimensionId}`,
-                    dimensionId,
-                    programStageId,
-                }
-            }),
-            nextPage,
-        }
-    }
+    (data) =>
+        defaultTransformer(data).map((dimension) => {
+            const dimensionId = extractPlainDimensionId(dimension.id)
+            return {
+                ...dimension,
+                id: `${programStageId}.${dimensionId}`,
+                dimensionId,
+                programStageId,
+            }
+        })

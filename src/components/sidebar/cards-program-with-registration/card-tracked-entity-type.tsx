@@ -21,18 +21,13 @@ const DIMENSION_TYPES: readonly DimensionType[] = ['PROGRAM_ATTRIBUTE']
 export const transformProgramAttributes = (
     data: unknown,
     trackedEntityTypeId: string
-): ReturnType<Transformer> => {
-    const { dimensions, nextPage } = defaultTransformer(data)
-    return {
-        nextPage,
-        dimensions: dimensions.map((dimension) => ({
-            ...dimension,
-            id: `${trackedEntityTypeId}.${dimension.dimensionId ?? dimension.id}`,
-            dimensionId: dimension.dimensionId ?? dimension.id,
-            trackedEntityTypeId,
-        })),
-    }
-}
+): ReturnType<Transformer> =>
+    defaultTransformer(data).map((dimension) => ({
+        ...dimension,
+        id: `${trackedEntityTypeId}.${dimension.dimensionId ?? dimension.id}`,
+        dimensionId: dimension.dimensionId ?? dimension.id,
+        trackedEntityTypeId,
+    }))
 
 type CardTrackedEntityTypeProps = {
     program: DataSourceProgramWithRegistration

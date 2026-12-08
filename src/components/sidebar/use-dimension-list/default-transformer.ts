@@ -2,10 +2,7 @@ import { isDimensionMetadataItem } from '@modules/metadata/item-guards'
 import { isObject } from '@modules/utils/guards'
 import type { DimensionMetadataItem } from '@types'
 
-export type Transformer = (data: unknown) => {
-    dimensions: DimensionMetadataItem[]
-    nextPage: number | null
-}
+export type Transformer = (data: unknown) => DimensionMetadataItem[]
 
 export const defaultTransformer: Transformer = (data) => {
     if (!isObject(data) || !('pager' in data) || !('dimensions' in data)) {
@@ -33,6 +30,5 @@ export const defaultTransformer: Transformer = (data) => {
         throw new Error('Invalid dimension metadata items')
     }
 
-    const nextPage = pager.page < pager.pageCount ? pager.page + 1 : null
-    return { dimensions, nextPage }
+    return dimensions
 }

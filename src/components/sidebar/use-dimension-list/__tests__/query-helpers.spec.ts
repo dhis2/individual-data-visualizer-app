@@ -2,6 +2,7 @@ import { STAGE_DIMENSION_TYPES } from '@constants/dimensions'
 import { describe, it, expect } from 'vitest'
 import {
     buildQuery,
+    getDimensionListRequest,
     getRequestedDimensionTypes,
     getEnrollmentProgramIndicatorQuery,
     getEventProgramIndicatorQuery,
@@ -40,18 +41,88 @@ describe('getRequestedDimensionTypes', () => {
     })
 })
 
+describe('getDimensionListRequest', () => {
+    const pagedQuery: DimensionListBaseQuery = {
+        resource: 'analytics/events/query/dimensions',
+        params: { paging: true },
+    }
+    const fetchedOnceQuery: DimensionListBaseQuery = {
+        resource: 'trackedEntityTypes',
+        id: 'tet-1',
+        params: { paging: false },
+    }
+    const getRequest = (
+        config: Partial<Parameters<typeof getDimensionListRequest>[0]>
+    ) =>
+        getDimensionListRequest({
+            baseQuery: pagedQuery,
+            dimensionTypes: STAGE_DIMENSION_TYPES,
+            searchTerm: '',
+            filter: null,
+            nameProp: 'displayName',
+            ...config,
+        })
+
+    it('has nothing to fetch without a base query', () => {
+        expect(getRequest({ baseQuery: undefined })).toBeNull()
+    })
+
+    it('sends the base query of a list fetched once, whatever the search or filter', () => {
+        expect(
+            getRequest({
+                baseQuery: fetchedOnceQuery,
+                searchTerm: 'name',
+                filter: 'DATA_ELEMENT',
+            })
+        ).toEqual({ query: fetchedOnceQuery, isNarrowed: false })
+    })
+
+    it('has nothing to fetch for a filter outside the types of a paged list', () => {
+        expect(getRequest({ filter: 'PROGRAM_INDICATOR' })).toBeNull()
+    })
+
+    it('asks a paged list for every type, not narrowed, without search or filter', () => {
+        const request = getRequest({})
+        expect(request?.query.params?.filter).toEqual([
+            'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]',
+            'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]',
+        ])
+        expect(request?.isNarrowed).toBe(false)
+    })
+
+    it('is narrowed by a search', () => {
+        expect(getRequest({ searchTerm: 'malaria' })?.isNarrowed).toBe(true)
+    })
+
+    it('asks only for the filtered type, narrowed', () => {
+        const request = getRequest({ filter: 'CATEGORY' })
+        expect(request?.query.params?.filter).toEqual([
+            'dimensionType:eq:CATEGORY',
+        ])
+        expect(request?.isNarrowed).toBe(true)
+    })
+
+    it('is not narrowed by a filter for the only type of the list', () => {
+        expect(
+            getRequest({
+                dimensionTypes: ['DATA_ELEMENT'],
+                filter: 'DATA_ELEMENT',
+            })?.isNarrowed
+        ).toBe(false)
+    })
+})
+
 describe('buildQuery', () => {
     const baseQuery: DimensionListBaseQuery = {
         resource: 'dimensions',
         params: { paging: true },
     }
 
-    it('adds the page and keeps the base query params', () => {
+    it('adds the type filter and keeps the base query params', () => {
         const result = buildQuery({
             baseQuery,
             dimensionTypes: ['DATA_ELEMENT'],
             searchTerm: '',
-            page: 3,
             nameProp: 'displayName',
         })
         expect(result).toEqual({
@@ -59,7 +130,6 @@ describe('buildQuery', () => {
             params: {
                 paging: true,
                 filter: ['dimensionType:eq:DATA_ELEMENT'],
-                page: 3,
             },
         })
     })
@@ -69,7 +139,6 @@ describe('buildQuery', () => {
             baseQuery,
             dimensionTypes: ['DATA_ELEMENT'],
             searchTerm: 'sec zone',
-            page: 1,
             nameProp: 'displayShortName',
         })
         expect(result.params.filter).toEqual([
@@ -82,7 +151,6 @@ describe('buildQuery', () => {
         const result = buildQuery({
             baseQuery: { resource: 'dimensions', params: { paging: true } },
             searchTerm: 'age',
-            page: 1,
             nameProp: 'displayName',
         })
         expect(result.params.filter).toEqual(['displayName:ilike:age'])
@@ -97,7 +165,6 @@ describe('buildQuery', () => {
             baseQuery,
             dimensionTypes: ['DATA_ELEMENT'],
             searchTerm: 'test',
-            page: 2,
             nameProp: 'displayName',
         })
         expect(baseQuery).toEqual(originalBaseQuery)
@@ -108,7 +175,6 @@ describe('buildQuery', () => {
             baseQuery,
             dimensionTypes: STAGE_DIMENSION_TYPES,
             searchTerm: 'malaria',
-            page: 1,
             nameProp: 'displayName',
         })
         expect(result.params.filter).toEqual([

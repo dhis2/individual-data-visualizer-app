@@ -58,7 +58,7 @@ const fromRecordedList = (
     response: unknown,
     dimensionId: string,
     source: string
-) => findId(defaultTransformer(response).dimensions, dimensionId, source)
+) => findId(defaultTransformer(response), dimensionId, source)
 
 const getProgramTetId = (programId: string): string => {
     const tetId = getProgram(programId).trackedEntityType?.id
@@ -115,7 +115,7 @@ export const sidebarIds = {
                     programId as keyof typeof recordedDimensions.programAttributes
                 ],
                 getProgramTetId(programId)
-            ).dimensions,
+            ),
             attributeId,
             `attributes of program ${programId}`
         ),
@@ -124,7 +124,7 @@ export const sidebarIds = {
             transformTrackedEntityTypeAttributes(
                 recordedTrackedEntityType,
                 recordedTrackedEntityType.id
-            ).dimensions,
+            ),
             attributeId,
             'tracked entity type attributes'
         ),

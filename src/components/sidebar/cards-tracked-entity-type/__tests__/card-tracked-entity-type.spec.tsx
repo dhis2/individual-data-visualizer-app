@@ -201,7 +201,7 @@ describe('CardTrackedEntityType', () => {
 
 describe('transformTrackedEntityTypeAttributes', () => {
     it('keeps the aggregation type and option set', () => {
-        const { dimensions } = transformTrackedEntityTypeAttributes(
+        const dimensions = transformTrackedEntityTypeAttributes(
             {
                 trackedEntityTypeAttributes: [
                     {
