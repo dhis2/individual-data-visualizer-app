@@ -9,7 +9,6 @@ import {
 } from '@dhis2/ui'
 import {
     useAddMetadata,
-    useAppCachedData,
     useAppDispatch,
     useAppSelector,
     useMetadataItems,
@@ -19,8 +18,8 @@ import {
     getVisUiConfigPlainItemIdsByDimension,
     setVisUiConfigItemsByDimension,
 } from '@store/vis-ui-config-slice.js'
-import type { DimensionMetadataItem, MetadataItem, PeriodType } from '@types'
-import { useEffect, useState, useMemo, type FC } from 'react'
+import type { DimensionMetadataItem, MetadataItem } from '@types'
+import { useEffect, useState, type FC } from 'react'
 import classes from './styles/period-dimension-modal-content.module.css'
 
 export const OPTION_PRESETS = 'PRESETS'
@@ -98,36 +97,8 @@ type PeriodDimensionModalContentProps = {
 export const PeriodDimensionModalContent: FC<
     PeriodDimensionModalContentProps
 > = ({ dimension }) => {
-    const { systemSettings } = useAppCachedData()
     const dispatch = useAppDispatch()
     const addMetadata = useAddMetadata()
-
-    const excludedPeriodTypes = useMemo(() => {
-        const types: PeriodType[] = []
-
-        if (systemSettings.hideDailyPeriods) {
-            types.push('DAILY')
-        }
-        if (systemSettings.hideBiWeeklyPeriods) {
-            types.push(
-                'WEEKLY',
-                'WEEKLYWED',
-                'WEEKLYTHU',
-                'WEEKLYSAT',
-                'WEEKLYSUN'
-            )
-        }
-        if (systemSettings.hideBiWeeklyPeriods) {
-            types.push('BIWEEKLY')
-        }
-        if (systemSettings.hideMonthlyPeriods) {
-            types.push('MONTHLY')
-        }
-        if (systemSettings.hideBiMonthlyPeriods) {
-            types.push('BIMONTHLY')
-        }
-        return types
-    }, [systemSettings])
 
     const selectedIds = useAppSelector((state) =>
         getVisUiConfigPlainItemIdsByDimension(state, dimension?.id)
@@ -208,7 +179,6 @@ export const PeriodDimensionModalContent: FC<
                         onSelect={({ items }) =>
                             updatePeriodDimensionItems(items)
                         }
-                        excludedPeriodTypes={excludedPeriodTypes}
                     />
                 )}
                 {entryMethod === OPTION_START_END_DATES && (

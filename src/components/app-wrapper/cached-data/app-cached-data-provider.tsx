@@ -65,11 +65,6 @@ type TransformedSystemSettings = {
     dateFormat: SystemSettings['keyDateFormat']
     relativePeriod: SystemSettings['keyAnalysisRelativePeriod']
     digitGroupSeparator: SystemSettings['keyAnalysisDigitGroupSeparator']
-    hideDailyPeriods: SystemSettings['keyHideDailyPeriods']
-    hideWeeklyPeriods: SystemSettings['keyHideWeeklyPeriods']
-    hideBiWeeklyPeriods: SystemSettings['keyHideBiWeeklyPeriods']
-    hideMonthlyPeriods: SystemSettings['keyHideMonthlyPeriods']
-    hideBiMonthlyPeriods: SystemSettings['keyHideBiMonthlyPeriods']
     ignoreApprovalYearThreshold: SystemSettings['keyIgnoreAnalyticsApprovalYearThreshold']
 }
 export type AppCachedData = CachedData & {
@@ -87,11 +82,6 @@ const providerDataTransformation = (
         dateFormat: systemSettings.keyDateFormat,
         relativePeriod: systemSettings.keyAnalysisRelativePeriod,
         digitGroupSeparator: systemSettings.keyAnalysisDigitGroupSeparator,
-        hideDailyPeriods: systemSettings.keyHideDailyPeriods,
-        hideWeeklyPeriods: systemSettings.keyHideWeeklyPeriods,
-        hideBiWeeklyPeriods: systemSettings.keyHideBiWeeklyPeriods,
-        hideMonthlyPeriods: systemSettings.keyHideMonthlyPeriods,
-        hideBiMonthlyPeriods: systemSettings.keyHideBiMonthlyPeriods,
         ignoreApprovalYearThreshold:
             systemSettings.keyIgnoreAnalyticsApprovalYearThreshold,
     }
