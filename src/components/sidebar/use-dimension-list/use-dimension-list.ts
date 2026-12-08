@@ -13,7 +13,7 @@ import {
     isFetchedOnceQuery,
     type DimensionListBaseQuery,
 } from './query-helpers'
-import { useClientSideDimensions } from './use-client-side-dimensions'
+import { useClientSideShownCount } from './use-client-side-shown-count'
 import { useFetchedDimensions } from './use-fetched-dimensions'
 
 export type UseDimensionListOptions = {
@@ -67,10 +67,20 @@ export const useDimensionList = ({
         searchTerm,
         filter,
     })
-    const clientSide = useClientSideDimensions(
-        isFetchedOnce ? fetchedDimensions : NO_DIMENSIONS,
+    const { shownCount, loadMore: loadMoreShown } = useClientSideShownCount(
         resolvedSearchTerm,
         resolvedFilter
+    )
+    const matchingFetchedOnce = useMemo(
+        () =>
+            isFetchedOnce
+                ? filterDimensions(
+                      fetchedDimensions,
+                      resolvedSearchTerm,
+                      resolvedFilter
+                  )
+                : NO_DIMENSIONS,
+        [isFetchedOnce, fetchedDimensions, resolvedSearchTerm, resolvedFilter]
     )
     const dimensions = useMemo(() => {
         const filteredFixed = filterDimensions(
@@ -79,7 +89,7 @@ export const useDimensionList = ({
             resolvedFilter
         )
         const shownFetched = isFetchedOnce
-            ? clientSide.dimensions
+            ? matchingFetchedOnce.slice(0, shownCount)
             : fetchedDimensions
         return [...filteredFixed, ...shownFetched]
     }, [
@@ -88,10 +98,13 @@ export const useDimensionList = ({
         resolvedSearchTerm,
         resolvedFilter,
         isFetchedOnce,
-        clientSide.dimensions,
+        matchingFetchedOnce,
+        shownCount,
     ])
-    const hasMore = isFetchedOnce ? clientSide.hasMore : hasMoreFetched
-    const loadMore = isFetchedOnce ? clientSide.loadMore : loadMoreFetched
+    const hasMore = isFetchedOnce
+        ? matchingFetchedOnce.length > shownCount
+        : hasMoreFetched
+    const loadMore = isFetchedOnce ? loadMoreShown : loadMoreFetched
     const isDisabledByFilter = useMemo(() => {
         const fixedDimensionTypes = fixedDimensions.map((d) => d.dimensionType)
         return computeIsDisabledByFilter(filter, [

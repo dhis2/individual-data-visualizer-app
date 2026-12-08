@@ -1915,6 +1915,24 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
             expect(result.current.isFetchingMore).toBe(false)
         })
 
+        it('shows every item after the last loadMore and has no more', async () => {
+            const { result } = renderFetchedOnceList()
+            await waitForFetch()
+
+            act(() => result.current.loadMore())
+            act(() => result.current.loadMore())
+
+            expect(result.current.dimensions).toEqual(attributes)
+            expect(result.current.hasMore).toBe(false)
+        })
+
+        it('has no more when nothing was fetched', async () => {
+            const { result } = renderFetchedOnceList({ fetchedDimensions: [] })
+            await waitForFetch()
+
+            expect(result.current.hasMore).toBe(false)
+        })
+
         it('fetches on mount when the filter leaves the list out, and shows the items once it is cleared', async () => {
             const store = createStoreWithPreloadedState({
                 filter: 'DATA_ELEMENT',
