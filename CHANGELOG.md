@@ -1,3 +1,9 @@
+## [0.1.15](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.14...v0.1.15) (2026-12-08)
+
+### Bug Fixes
+
+* pass each time period item separated in trackedEntities/query [DHIS2-22699] ([#538](https://github.com/dhis2/individual-data-visualizer-app/issues/538)) ([3ed7ac0](https://github.com/dhis2/individual-data-visualizer-app/commit/3ed7ac041f81c98e60c05f9d85a54a3659ffb809))
+
 ## [0.1.14](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.13...v0.1.14) (2026-12-08)
 
 ### Bug Fixes
