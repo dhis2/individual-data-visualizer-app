@@ -7,6 +7,10 @@ allowBuilds:
   esbuild: true
   opensrc: true
   unrs-resolver: true
+# Keeps one version of a package where one satisfies every range, also in
+# Dependabot's lockfile updates. Duplicate versions can break tools that are
+# loaded together (e.g. two postcss copies crash Stylelint).
+autoDedupe: true
 minimumReleaseAge: 4320
 minimumReleaseAgeExclude:
   - '@dhis2/*'
