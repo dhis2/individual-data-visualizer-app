@@ -1,3 +1,9 @@
+## [0.1.13](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.12...v0.1.13) (2026-12-08)
+
+### Bug Fixes
+
+* drop incomplete legend from visualizations on load (DHIS2-22704) ([#542](https://github.com/dhis2/individual-data-visualizer-app/issues/542)) ([212e16a](https://github.com/dhis2/individual-data-visualizer-app/commit/212e16a9c6f56f04e156cb07dd3717d5d9a942b1))
+
 ## [0.1.12](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.11...v0.1.12) (2026-12-07)
 
 ### Bug Fixes
