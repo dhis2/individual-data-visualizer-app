@@ -81,6 +81,53 @@ describe('loading a sorted visualization', () => {
         ])
     })
 
+    describe('saved by the Line Listing app on a tracked entity stage column', () => {
+        const dataElementColumn: DimensionRecord = {
+            dimension: 'de1',
+            dimensionType: 'PROGRAM_DATA_ELEMENT',
+            valueType: 'NUMBER',
+            program: { id: PROGRAM_ID },
+            programStage: { id: STAGE_ID },
+        }
+        const loadTrackedEntitySorting = (
+            savedDimension: string,
+            columns: DimensionRecord[]
+        ) =>
+            loadSorting({
+                outputType: 'TRACKED_ENTITY_INSTANCE',
+                trackedEntityType: { id: TET_ID, name: 'Person' },
+                columns,
+                sorting: [{ dimension: savedDimension, direction: 'ASC' }],
+            })
+
+        it('turns the header name with a program into the header name of the column', () => {
+            expect(
+                loadTrackedEntitySorting(`${PROGRAM_ID}.${STAGE_ID}.de1`, [
+                    dataElementColumn,
+                ])
+            ).toEqual([{ dimension: `${STAGE_ID}.de1`, direction: 'ASC' }])
+        })
+
+        it('keeps the repetition of a repeated column', () => {
+            expect(
+                loadTrackedEntitySorting(`${PROGRAM_ID}.${STAGE_ID}[-1].de1`, [
+                    {
+                        ...dataElementColumn,
+                        repetition: { indexes: [0, -1] },
+                    },
+                ])
+            ).toEqual([{ dimension: `${STAGE_ID}[-1].de1`, direction: 'ASC' }])
+        })
+
+        it('drops the sort when the column is not in the line list', () => {
+            expect(
+                loadTrackedEntitySorting(`${PROGRAM_ID}.${STAGE_ID}.de1`, [
+                    enrollmentDateColumn,
+                ])
+            ).toBeUndefined()
+        })
+    })
+
     it('keeps only the first sort', () => {
         expect(
             loadSorting({
