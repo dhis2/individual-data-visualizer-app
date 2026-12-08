@@ -58,6 +58,7 @@ export const useDimensionList = ({
         hasNoData,
         loadMore: loadMoreFetched,
         resolvedSearchTerm,
+        resolvedFilter,
     } = useFetchedDimensions({
         dimensionListKey,
         baseQuery,
@@ -69,25 +70,23 @@ export const useDimensionList = ({
     const clientSide = useClientSideDimensions(
         isFetchedOnce ? fetchedDimensions : NO_DIMENSIONS,
         resolvedSearchTerm,
-        filter
+        resolvedFilter
     )
     const dimensions = useMemo(() => {
         const filteredFixed = filterDimensions(
             fixedDimensions,
             resolvedSearchTerm,
-            filter
+            resolvedFilter
         )
-        /* The server searches a paged list, but a page can still hold types
-         * the filter leaves out. */
         const shownFetched = isFetchedOnce
             ? clientSide.dimensions
-            : filterDimensions(fetchedDimensions, '', filter)
+            : fetchedDimensions
         return [...filteredFixed, ...shownFetched]
     }, [
         fixedDimensions,
         fetchedDimensions,
         resolvedSearchTerm,
-        filter,
+        resolvedFilter,
         isFetchedOnce,
         clientSide.dimensions,
     ])

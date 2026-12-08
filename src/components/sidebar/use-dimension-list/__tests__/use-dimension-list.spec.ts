@@ -2102,6 +2102,55 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
             ])
         })
 
+        it('keeps showing the list of the previous filter until the new page arrives', async () => {
+            const fixedDataElement = createDimension({
+                id: 'fixed-de',
+                name: 'Fixed data element',
+                dimensionType: 'DATA_ELEMENT',
+            })
+            const fixedCategory = createDimension({
+                id: 'fixed-cat',
+                name: 'Fixed category',
+                dimensionType: 'CATEGORY',
+            })
+            mockApiResponse = {
+                dimensions: [mockApiDimension, category],
+                pager: { page: 1, pageCount: 1, pageSize: 10, total: 2 },
+            }
+            const store = createStoreWithPreloadedState()
+            const { result } = await renderHookAndWaitForInitialLoad(
+                () =>
+                    useDimensionList({
+                        dimensionListKey: 'event-program-indicators',
+                        baseQuery: multiTypeQuery,
+                        dimensionTypes: STAGE_DIMENSION_TYPES,
+                        fixedDimensions: [fixedDataElement, fixedCategory],
+                    }),
+                store
+            )
+            const previousList = [
+                fixedDataElement,
+                fixedCategory,
+                mockApiDimension,
+                category,
+            ]
+            expect(result.current.dimensions).toEqual(previousList)
+
+            mockApiResponse = {
+                dimensions: [category],
+                pager: { page: 1, pageCount: 1, pageSize: 10, total: 1 },
+            }
+            act(() => {
+                store.dispatch(setFilter('CATEGORY'))
+            })
+
+            expect(result.current.dimensions).toEqual(previousList)
+
+            await act(() => vi.advanceTimersByTimeAsync(mockApiDelay))
+
+            expect(result.current.dimensions).toEqual([fixedCategory, category])
+        })
+
         it('does not fetch when the filter is not one of the types', async () => {
             const store = createStoreWithPreloadedState()
             await renderMultiTypeList(store)

@@ -159,6 +159,8 @@ export const useListFetchState = (
     }
 }
 
+const NO_DIMENSIONS: DimensionMetadataItem[] = []
+
 type UseFetchedDimensionsOptions = {
     dimensionListKey?: DimensionListKey
     baseQuery?: DimensionListBaseQuery
@@ -177,6 +179,7 @@ type UseFetchedDimensionsResult = {
     hasNoData: boolean
     loadMore: () => void
     resolvedSearchTerm: string
+    resolvedFilter: DataSourceFilter | null
 }
 
 export const useFetchedDimensions = ({
@@ -214,6 +217,17 @@ export const useFetchedDimensions = ({
     } | null>(null)
     const [resolvedSearchTerm, setResolvedSearchTerm] = useState<string>(() =>
         isServerSearched ? '' : searchTerm
+    )
+    const [resolvedFilter, setResolvedFilter] =
+        useState<DataSourceFilter | null>(() =>
+            isServerSearched ? null : filter
+        )
+    const resolveRequest = useCallback(
+        (requestSearchTerm: string, requestFilter: DataSourceFilter | null) => {
+            setResolvedSearchTerm(requestSearchTerm)
+            setResolvedFilter(requestFilter)
+        },
+        []
     )
 
     // Stable fetch function with access to latest values
@@ -273,7 +287,7 @@ export const useFetchedDimensions = ({
                             dimensionTypes?.length),
             })
             appDispatch(setDimensionListLoadSuccess(dimensionListKey!))
-            setResolvedSearchTerm(searchTerm)
+            resolveRequest(searchTerm, filter)
         } catch (error) {
             if (!isMounted()) {
                 return
@@ -286,12 +300,12 @@ export const useFetchedDimensions = ({
                     error: parsedError,
                 })
             )
-            setResolvedSearchTerm(searchTerm)
+            resolveRequest(searchTerm, filter)
         }
     })
     const syncWithRequest = useStableCallback(() => {
         if (!isServerSearched) {
-            setResolvedSearchTerm(searchTerm)
+            resolveRequest(searchTerm, filter)
             /* Searching and filtering a list fetched once happen on the
              * client, so the list is fetched on mount (a card remounts when
              * the data source changes), and again only when a search follows
@@ -315,7 +329,12 @@ export const useFetchedDimensions = ({
             lastRequest.dimensionTypes === requestedDimensionTypesKey
         /* The filter, unlike the search term, can change during a fetch:
          * the next fetch then waits until that one is done. */
-        if (!isLastRequest && !fetchState.isFetching) {
+        if (fetchState.isFetching) {
+            return
+        }
+        if (isLastRequest) {
+            resolveRequest(searchTerm, filter)
+        } else {
             performFetch(1)
         }
     })
@@ -352,15 +371,21 @@ export const useFetchedDimensions = ({
         syncWithRequest()
     }, [
         searchTerm,
+        filter,
         requestedDimensionTypesKey,
         isServerSearched,
         fetchState.isFetching,
         syncWithRequest,
     ])
 
+    const isResolvedFilterFetched =
+        isFetchedOnce || isFetchEnabledByFilter(dimensionTypes, resolvedFilter)
+
     return useMemo(
         () => ({
-            fetchedDimensions: fetchState.fetchedDimensions,
+            fetchedDimensions: isResolvedFilterFetched
+                ? fetchState.fetchedDimensions
+                : NO_DIMENSIONS,
             isLoading: fetchState.isLoading,
             isFetchingMore: isDelayedFetchingMore,
             error: fetchState.error,
@@ -368,6 +393,7 @@ export const useFetchedDimensions = ({
             hasNoData: fetchState.hasNoData,
             loadMore,
             resolvedSearchTerm,
+            resolvedFilter,
         }),
         [
             fetchState.fetchedDimensions,
@@ -379,6 +405,8 @@ export const useFetchedDimensions = ({
             isServerSearched,
             loadMore,
             resolvedSearchTerm,
+            resolvedFilter,
+            isResolvedFilterFetched,
         ]
     )
 }
