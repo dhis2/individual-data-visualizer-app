@@ -1,3 +1,4 @@
+import { STAGE_DIMENSION_TYPES } from '@constants/dimensions'
 import {
     dimensionSelectionSlice,
     setSearchTerm,
@@ -8,9 +9,10 @@ import * as dimensionSelectionActions from '@store/dimensions-selection-slice'
 import { renderHookWithReduxStoreProvider } from '@test-utils/render-with-redux-store-provider'
 import { setupStore } from '@test-utils/setup-store'
 import { act } from '@testing-library/react'
-import type { DimensionMetadataItem, SingleQuery } from '@types'
+import type { DimensionMetadataItem, DimensionType, SingleQuery } from '@types'
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { useDimensionList, type Transformer } from '..'
+import type { DimensionListBaseQuery } from '../query-helpers'
 
 // ===== MOCK SETUP =====
 let mockApiResponse: unknown = null
@@ -133,12 +135,8 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
         valueType: 'TEXT',
     }
 
-    const baseQuery: SingleQuery = {
-        resource: 'dimensions',
-        params: {
-            filter: ['dimensionType:eq:DATA_ELEMENT'],
-        },
-    }
+    const baseQuery: DimensionListBaseQuery = { resource: 'dimensions' }
+    const DATA_ELEMENT_TYPES: DimensionType[] = ['DATA_ELEMENT']
 
     // ===== HELPER FUNCTIONS =====
     /**
@@ -234,6 +232,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -265,6 +264,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -304,6 +304,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -351,7 +352,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
             },
         ]
 
-        // Create store with PROGRAM_INDICATOR filter (doesn't match DATA_ELEMENT in baseQuery)
+        // Create store with PROGRAM_INDICATOR filter (not one of the list types)
         const store = createStoreWithPreloadedState({
             filter: 'PROGRAM_INDICATOR',
         })
@@ -362,6 +363,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                     dimensionListKey: 'event-program-indicators',
                     fixedDimensions,
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -394,6 +396,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             createStoreWithPreloadedState({ filter: 'DATA_ELEMENT' })
         )
@@ -472,6 +475,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                     dimensionListKey: 'event-program-indicators',
                     fixedDimensions,
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -535,7 +539,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
             }),
         ]
 
-        // Setup fetched dimensions (DATA_ELEMENT type from baseQuery)
+        // Setup fetched dimensions (of the list type DATA_ELEMENT)
         const fetchedDimension1 = createDimension({
             id: 'fetched-de-1',
             name: 'Fetched Data Element',
@@ -554,6 +558,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                     dimensionListKey: 'event-program-indicators',
                     fixedDimensions,
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -582,7 +587,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
         })
 
         // Only PROGRAM_INDICATOR items should be shown
-        // No new fetch happens because filter doesn't match baseQuery
+        // No new fetch happens because the filter is not one of the list types
         expect(result.current.dimensions).toEqual([fixedDimensions[1]])
 
         // Apply filter that matches no items
@@ -623,6 +628,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -750,6 +756,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -811,6 +818,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -884,6 +892,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -994,12 +1003,13 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     fixedDimensions,
-                    baseQuery, // baseQuery has DATA_ELEMENT filter
+                    baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
 
-        // No API call expected (filter doesn't match baseQuery)
+        // No API call expected (the filter is not one of the list types)
         expect(mockInitiateCallCount).toBe(0)
         // fixedDimensions filtered out by filter (none match PROGRAM_INDICATOR)
         expect(result.current.dimensions).toEqual([])
@@ -1032,6 +1042,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -1100,6 +1111,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -1223,13 +1235,6 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
             }),
         ]
 
-        const baseQuery: SingleQuery = {
-            resource: 'dimensions',
-            params: {
-                filter: ['dimensionType:eq:DATA_ELEMENT'],
-            },
-        }
-
         // Initial API response (empty search)
         const initialFetchedDimension = createDimension({
             id: 'fetched-1',
@@ -1249,6 +1254,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                     dimensionListKey: 'event-program-indicators',
                     fixedDimensions,
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -1315,13 +1321,6 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
             }),
         ]
 
-        const baseQuery: SingleQuery = {
-            resource: 'dimensions',
-            params: {
-                filter: ['dimensionType:eq:DATA_ELEMENT'],
-            },
-        }
-
         // No API response needed because filter mismatch disables fetch
         mockApiResponse = null
 
@@ -1335,6 +1334,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                     dimensionListKey: 'event-program-indicators',
                     fixedDimensions,
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -1375,6 +1375,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -1392,15 +1393,6 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
     })
 
     it('isDisabledByFilter recomputes when filter changes', async () => {
-        const baseQuery: SingleQuery = {
-            resource: 'dataElements',
-            params: {
-                filter: [
-                    'dimensionType:eq:DATA_ELEMENT',
-                    'domainType:eq:TRACKER',
-                ],
-            },
-        }
         const fixedDimensions: DimensionMetadataItem[] = [
             createDimension({ id: 'dim-1', dimensionType: 'DATA_ELEMENT' }),
             createDimension({
@@ -1416,22 +1408,23 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                     fixedDimensions,
                 }),
             store
         )
 
-        // Initially enabled (DATA_ELEMENT matches baseQuery)
+        // Initially enabled (DATA_ELEMENT is a list type)
         expect(result.current.isDisabledByFilter).toBe(false)
 
-        // Change to PROGRAM_INDICATOR (doesn't match baseQuery but matches fixedDimensions)
+        // Change to PROGRAM_INDICATOR (not a list type, but matches fixedDimensions)
         act(() => {
             store.dispatch(setFilter('PROGRAM_INDICATOR'))
         })
 
         expect(result.current.isDisabledByFilter).toBe(false)
 
-        // Change to CATEGORY (doesn't match baseQuery or fixedDimensions)
+        // Change to CATEGORY (matches neither the list types nor fixedDimensions)
         act(() => {
             store.dispatch(setFilter('CATEGORY'))
         })
@@ -1440,13 +1433,6 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
     })
 
     it('shows the fetched dimensions again when the filter is switched back or cleared', async () => {
-        const baseQuery: SingleQuery = {
-            resource: 'dimensions',
-            params: {
-                filter: ['dimensionType:eq:DATA_ELEMENT'],
-            },
-        }
-
         // Setup API response with DATA_ELEMENT dimensions
         const fetchedDataElement1 = createDimension({
             id: 'fetched-de-1',
@@ -1471,6 +1457,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -1544,13 +1531,6 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
     })
 
     it('does not fetch when dimensionListKey is undefined even with baseQuery', async () => {
-        const baseQuery: SingleQuery = {
-            resource: 'dimensions',
-            params: {
-                filter: ['dimensionType:eq:DATA_ELEMENT'],
-            },
-        }
-
         const store = createStoreWithPreloadedState({ filter: 'DATA_ELEMENT' })
 
         const { result } = renderHookWithReduxStoreProvider(
@@ -1558,11 +1538,12 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     // No dimensionListKey provided
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
 
-        // Should not fetch even though filter matches baseQuery
+        // Should not fetch even though the filter is a list type
         expect(result.current.dimensions).toEqual([])
         expect(result.current.isLoading).toBe(false)
         expect(mockInitiateCallCount).toBe(0)
@@ -1646,6 +1627,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -1669,6 +1651,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -1714,6 +1697,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -1733,6 +1717,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
                     baseQuery,
+                    dimensionTypes: DATA_ELEMENT_TYPES,
                 }),
             store
         )
@@ -1801,9 +1786,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
             () =>
                 useDimensionList({
                     dimensionListKey: 'event-program-indicators',
-                    baseQuery: {
-                        resource: 'trackedEntityTypes',
-                    } as SingleQuery,
+                    baseQuery: { resource: 'trackedEntityTypes' },
                     transformer: customTransformer,
                 }),
             store
@@ -1817,13 +1800,8 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
     })
 
     describe('a query for several dimension types', () => {
-        const multiTypeQuery: SingleQuery = {
+        const multiTypeQuery: DimensionListBaseQuery = {
             resource: 'analytics/events/query/dimensions',
-            params: {
-                filter: [
-                    'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]',
-                ],
-            },
         }
         const allTypesFilter =
             'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]'
@@ -1838,6 +1816,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                     useDimensionList({
                         dimensionListKey: 'event-program-indicators',
                         baseQuery: multiTypeQuery,
+                        dimensionTypes: STAGE_DIMENSION_TYPES,
                     }),
                 store
             )
@@ -1924,6 +1903,7 @@ describe('useDimensionList - Fake Timers with Real Redux Store', () => {
                     useDimensionList({
                         dimensionListKey: 'event-program-indicators',
                         baseQuery: multiTypeQuery,
+                        dimensionTypes: STAGE_DIMENSION_TYPES,
                     }),
                 store
             )

@@ -241,7 +241,11 @@ describe('getVisualizationTitle', () => {
         const vis = buildVis({
             type: 'PIVOT_TABLE',
             programDimensions: [
-                { ...buildProgram(), trackedEntityType: { id: TET_ID } },
+                {
+                    ...buildProgram(),
+                    programType: 'WITH_REGISTRATION',
+                    trackedEntityType: { id: TET_ID },
+                },
             ] as CurrentVisualization['programDimensions'],
             value: { id: 'attr1' },
             aggregationType: 'DEFAULT',

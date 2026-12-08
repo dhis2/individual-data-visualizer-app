@@ -1,6 +1,4 @@
-import { STAGE_DIMENSION_TYPES } from '@constants/dimensions'
 import { getAggregatableDimensionFields, getIdNameFields } from '@modules/query'
-import { isObject, isPopulatedString } from '@modules/utils/guards'
 import type {
     CurrentUser,
     DataSourceFilter,
@@ -8,50 +6,15 @@ import type {
     SingleQuery,
 } from '@types'
 
+export type DimensionListBaseQuery = Omit<SingleQuery, 'params'> & {
+    params?: SingleQuery['params'] & { filter?: never; page?: never }
+}
+
 export type SingleQueryWithFilterParam = Omit<SingleQuery, 'params'> & {
     params: Omit<SingleQuery['params'], 'filter' | 'page'> & {
         filter: string[]
         page: number
     }
-}
-
-export const getFilterParamsFromBaseQuery = (
-    baseQuery: SingleQuery | undefined
-): string[] => {
-    if (!(isObject(baseQuery?.params) && 'filter' in baseQuery.params)) {
-        return []
-    }
-
-    if (
-        Array.isArray(baseQuery.params.filter) &&
-        baseQuery.params.filter.every((str) => isPopulatedString(str))
-    ) {
-        return [...baseQuery.params.filter]
-    }
-    throw new Error('Invalid filter query params')
-}
-
-const DIMENSION_TYPE_EQ_PREFIX = 'dimensionType:eq:'
-const DIMENSION_TYPE_IN_PATTERN = /^dimensionType:in:\[(.*)\]$/
-
-const parseDimensionTypeFilter = (param: string): DimensionType[] | null => {
-    if (param.startsWith(DIMENSION_TYPE_EQ_PREFIX)) {
-        return [param.slice(DIMENSION_TYPE_EQ_PREFIX.length) as DimensionType]
-    }
-    const inMatch = DIMENSION_TYPE_IN_PATTERN.exec(param)
-    return inMatch ? (inMatch[1].split(',') as DimensionType[]) : null
-}
-
-export const getDimensionTypesFromBaseQuery = (
-    baseQuery: SingleQuery | undefined
-): DimensionType[] | null => {
-    for (const param of getFilterParamsFromBaseQuery(baseQuery)) {
-        const dimensionTypes = parseDimensionTypeFilter(param)
-        if (dimensionTypes) {
-            return dimensionTypes
-        }
-    }
-    return null
 }
 
 const getDimensionTypeFilter = (
@@ -61,83 +24,66 @@ const getDimensionTypeFilter = (
         ? `dimensionType:eq:${dimensionTypes[0]}`
         : `dimensionType:in:[${dimensionTypes.join(',')}]`
 
-/* A query for several types asks for the filtered type only, so every page
+/* A list of several types asks for the filtered type only, so every page
  * holds items of that type. */
-const isNarrowedByFilter = (
-    dimensionTypes: DimensionType[] | null,
+export const getRequestedDimensionTypes = (
+    dimensionTypes: readonly DimensionType[] | undefined,
     filter: DataSourceFilter | null
-): filter is DataSourceFilter =>
+): readonly DimensionType[] | undefined =>
     filter !== null &&
-    dimensionTypes !== null &&
+    dimensionTypes !== undefined &&
     dimensionTypes.length > 1 &&
     dimensionTypes.includes(filter)
-
-export const getRequestedDimensionTypes = (
-    baseQuery: SingleQuery | undefined,
-    filter: DataSourceFilter | null
-): DimensionType[] | null => {
-    const dimensionTypes = getDimensionTypesFromBaseQuery(baseQuery)
-    return isNarrowedByFilter(dimensionTypes, filter)
         ? [filter]
         : dimensionTypes
+
+const getDimensionTypeFilterParams = (
+    dimensionTypes: readonly DimensionType[] | undefined
+): string[] => {
+    if (!dimensionTypes) {
+        return []
+    }
+    const dimensionTypeFilter = getDimensionTypeFilter(dimensionTypes)
+    /* The backend splits a lone `filter` value on its commas, which breaks an
+     * `in:[a,b]` filter. Sent twice, each value is kept whole. */
+    return dimensionTypes.length > 1
+        ? [dimensionTypeFilter, dimensionTypeFilter]
+        : [dimensionTypeFilter]
 }
 
 type BuildQueryConfig = {
-    baseQuery: SingleQuery
+    baseQuery: DimensionListBaseQuery
+    dimensionTypes?: readonly DimensionType[]
     searchTerm: string
     page: number
     nameProp: CurrentUser['settings']['displayNameProperty']
-    filter: DataSourceFilter | null
 }
 
 export const buildQuery = ({
     baseQuery,
+    dimensionTypes,
     searchTerm,
     page,
     nameProp,
-    filter,
 }: BuildQueryConfig): SingleQueryWithFilterParam => {
-    const query = { ...baseQuery }
-    const requestedDimensionTypes = getRequestedDimensionTypes(query, filter)
-    const params = {
-        ...query.params,
-        filter: getFilterParamsFromBaseQuery(query).map((param) =>
-            requestedDimensionTypes && parseDimensionTypeFilter(param)
-                ? getDimensionTypeFilter(requestedDimensionTypes)
-                : param
-        ),
-        page,
-    }
-
-    /* The backend splits a lone `filter` value on its commas, which breaks an
-     * `in:[a,b]` filter. Sent twice, each value is kept whole. */
-    if (requestedDimensionTypes && requestedDimensionTypes.length > 1) {
-        params.filter.push(getDimensionTypeFilter(requestedDimensionTypes))
-    }
+    const filterParams = getDimensionTypeFilterParams(dimensionTypes)
 
     if (searchTerm) {
-        params.filter.push(`${nameProp}:ilike:${searchTerm}`)
+        filterParams.push(`${nameProp}:ilike:${searchTerm}`)
     }
 
     return {
-        ...query,
-        params,
+        ...baseQuery,
+        params: { ...baseQuery.params, filter: filterParams, page },
     }
 }
 
-type SharedParamsConfig = {
+const createSharedParams = (
     nameProp: CurrentUser['settings']['displayNameProperty']
-    dimensionTypes: readonly DimensionType[]
-}
-
-const createSharedParams = ({
-    nameProp,
-    dimensionTypes,
-}: SharedParamsConfig) => ({
+) => ({
     pageSize: 10,
     order: `${nameProp}:asc`,
     paging: true,
-    filter: [getDimensionTypeFilter(dimensionTypes)],
 })
 
 const getDataItemFields = (
@@ -150,13 +96,10 @@ const getDataItemFields = (
 export const getEnrollmentProgramIndicatorQuery = (
     programId: string,
     nameProp: CurrentUser['settings']['displayNameProperty']
-): SingleQuery => ({
+): DimensionListBaseQuery => ({
     resource: 'analytics/enrollments/query/dimensions',
     params: {
-        ...createSharedParams({
-            nameProp,
-            dimensionTypes: ['PROGRAM_INDICATOR'],
-        }),
+        ...createSharedParams(nameProp),
         fields: getDataItemFields(nameProp),
         programId,
     },
@@ -165,13 +108,10 @@ export const getEnrollmentProgramIndicatorQuery = (
 export const getEventProgramIndicatorQuery = (
     programId: string,
     nameProp: CurrentUser['settings']['displayNameProperty']
-): SingleQuery => ({
+): DimensionListBaseQuery => ({
     resource: 'analytics/events/query/dimensions',
     params: {
-        ...createSharedParams({
-            nameProp,
-            dimensionTypes: ['PROGRAM_INDICATOR'],
-        }),
+        ...createSharedParams(nameProp),
         fields: getDataItemFields(nameProp),
         programId,
     },
@@ -184,58 +124,37 @@ export const getProgramAttributeQuery = (
     programId: string,
     trackedEntityTypeId: string,
     nameProp: CurrentUser['settings']['displayNameProperty']
-): SingleQuery => ({
+): DimensionListBaseQuery => ({
     resource: 'analytics/trackedEntities/query/dimensions',
     params: {
-        ...createSharedParams({
-            nameProp,
-            dimensionTypes: ['PROGRAM_ATTRIBUTE'],
-        }),
+        ...createSharedParams(nameProp),
         fields: getDataItemFields(nameProp),
         trackedEntityType: trackedEntityTypeId,
         program: programId,
     },
 })
 
-export const getStageDimensionsQueryTemplate = (
-    nameProp: CurrentUser['settings']['displayNameProperty']
-): SingleQuery => ({
-    resource: 'analytics/events/query/dimensions',
-    params: {
-        ...createSharedParams({
-            nameProp,
-            dimensionTypes: STAGE_DIMENSION_TYPES,
-        }),
-        fields: getDataItemFields(nameProp),
-    },
-})
-
 export const getStageDimensionsQuery = (
     programStageId: string,
     nameProp: CurrentUser['settings']['displayNameProperty']
-): SingleQuery => {
-    const template = getStageDimensionsQueryTemplate(nameProp)
-    return {
-        ...template,
-        params: {
-            ...template.params,
-            programStageId,
-        },
-    }
-}
+): DimensionListBaseQuery => ({
+    resource: 'analytics/events/query/dimensions',
+    params: {
+        ...createSharedParams(nameProp),
+        fields: getDataItemFields(nameProp),
+        programStageId,
+    },
+})
 
 /**
  * Create query for other dimensions (organisation unit group sets)
  */
 export const getOtherDimensionsQuery = (
     nameProp: CurrentUser['settings']['displayNameProperty']
-): SingleQuery => ({
+): DimensionListBaseQuery => ({
     resource: 'dimensions',
     params: {
-        ...createSharedParams({
-            nameProp,
-            dimensionTypes: ['ORGANISATION_UNIT_GROUP_SET'],
-        }),
+        ...createSharedParams(nameProp),
         fields: `${getIdNameFields(nameProp)},dimensionType`,
     },
 })

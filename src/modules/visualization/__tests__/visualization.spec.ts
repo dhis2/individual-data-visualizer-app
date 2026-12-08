@@ -392,7 +392,11 @@ describe('getVisualizationUiConfig', () => {
                 rows: [],
                 filters: [],
                 programDimensions: [
-                    { id: 'prog', trackedEntityType: { id: 'tet' } },
+                    {
+                        id: 'prog',
+                        programType: 'WITH_REGISTRATION',
+                        trackedEntityType: { id: 'tet' },
+                    },
                 ],
             } as unknown as SavedVisualization
 
@@ -440,7 +444,11 @@ describe('getVisualizationUiConfig', () => {
             buildCellValueInput({
                 value: { id: 'attr1' },
                 programDimensions: [
-                    { id: 'prog', trackedEntityType: { id: 'tet' } },
+                    {
+                        id: 'prog',
+                        programType: 'WITH_REGISTRATION',
+                        trackedEntityType: { id: 'tet' },
+                    },
                 ] as SavedVisualization['programDimensions'],
             }),
             storeWithDimension('tet.attr1')
@@ -933,6 +941,33 @@ describe('normalizeApiSavedVisualization', () => {
         expect(result.columns?.[0].legendSet).toBeUndefined()
         expect(result.columns?.[0].filter).toBeUndefined()
         expect(result.legacy).toBeUndefined()
+    })
+
+    it('drops a legend that only sets showKey', () => {
+        const result = normalizeApiSavedVisualization(
+            buildApiVis({
+                legend: { showKey: false },
+            } as Partial<ApiSavedVisualization>)
+        )
+
+        expect(result).not.toHaveProperty('legend')
+        expect(result.legacy).toBeUndefined()
+    })
+
+    it.each([
+        {
+            showKey: true,
+            strategy: 'FIXED',
+            style: 'FILL',
+            set: { id: LSID, displayName: 'Legend' },
+        },
+        { showKey: false, strategy: 'BY_DATA_ITEM', style: 'TEXT' },
+    ])('keeps a legend with a strategy and a style: %j', (legend) => {
+        const result = normalizeApiSavedVisualization(
+            buildApiVis({ legend } as Partial<ApiSavedVisualization>)
+        )
+
+        expect(result.legend).toEqual(legend)
     })
 
     const buildCellValueVis = (

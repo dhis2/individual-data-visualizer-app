@@ -1,3 +1,27 @@
+## [0.1.14](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.13...v0.1.14) (2026-12-08)
+
+### Bug Fixes
+
+* **translations:** sync translations from transifex (master) ([#540](https://github.com/dhis2/individual-data-visualizer-app/issues/540)) ([1875055](https://github.com/dhis2/individual-data-visualizer-app/commit/1875055c61e698c65c4756cc562ec2adaced4e7b))
+
+## [0.1.13](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.12...v0.1.13) (2026-12-08)
+
+### Bug Fixes
+
+* drop incomplete legend from visualizations on load (DHIS2-22704) ([#542](https://github.com/dhis2/individual-data-visualizer-app/issues/542)) ([212e16a](https://github.com/dhis2/individual-data-visualizer-app/commit/212e16a9c6f56f04e156cb07dd3717d5d9a942b1))
+
+## [0.1.12](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.11...v0.1.12) (2026-12-07)
+
+### Bug Fixes
+
+* name the vis type in the file menu dialogs (DHIS2-22681) ([#534](https://github.com/dhis2/individual-data-visualizer-app/issues/534)) ([86ef060](https://github.com/dhis2/individual-data-visualizer-app/commit/86ef0604ef06cca8f5d22a44b2c5dd858c4deb11)), closes [dhis2/analytics#1883](https://github.com/dhis2/analytics/issues/1883)
+
+## [0.1.11](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.10...v0.1.11) (2026-12-07)
+
+### Bug Fixes
+
+* allow Update for an event program that has a tracked entity type set (DHIS2-22663) ([#533](https://github.com/dhis2/individual-data-visualizer-app/issues/533)) ([905f0c8](https://github.com/dhis2/individual-data-visualizer-app/commit/905f0c8c647a38a1b5077f86c6d6ed94e04584c6))
+
 ## [0.1.10](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.9...v0.1.10) (2026-12-04)
 
 ### Bug Fixes

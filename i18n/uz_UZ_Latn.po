@@ -6,7 +6,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: i18next-conv\n"
-"POT-Creation-Date: 2026-11-27T09:26:35.196Z\n"
+"POT-Creation-Date: 2026-12-03T13:36:57.677Z\n"
 "PO-Revision-Date: 2026-07-23 07:34+0000\n"
 "Last-Translator: Yury Rogachev <yury@dhis2.org>, 2026\n"
 "Language-Team: Uzbek (Latin) (https://app.transifex.com/hisp-uio/teams/100509/uz@Latn/)\n"
@@ -758,6 +758,9 @@ msgstr ""
 msgid "Org units"
 msgstr ""
 
+msgid "Org unit group sets"
+msgstr ""
+
 msgid "Periods"
 msgstr "Davrlar"
 
@@ -776,9 +779,15 @@ msgstr "Kategoriyalar"
 msgid "Category option group sets"
 msgstr ""
 
+msgid "Users"
+msgstr "Foydalanuvchilar"
+
 msgid ""
 "Choose a data source above to see its dimensions, periods, and organisation "
 "units."
+msgstr ""
+
+msgid "Resize dimensions sidebar"
 msgstr ""
 
 msgid "Expand all cards"
@@ -806,6 +815,12 @@ msgstr ""
 msgid "Download"
 msgstr "Юклаш"
 
+msgid "Save"
+msgstr "Saqlash"
+
+msgid "Save…"
+msgstr ""
+
 msgid "File"
 msgstr "Fayl"
 
@@ -813,12 +828,6 @@ msgid "New"
 msgstr "Yangi"
 
 msgid "Open…"
-msgstr ""
-
-msgid "Save"
-msgstr "Saqlash"
-
-msgid "Save…"
 msgstr ""
 
 msgid "Save as…"
@@ -851,6 +860,11 @@ msgid "Save a copy with the new name instead?"
 msgstr ""
 
 msgid "Save as new"
+msgstr ""
+
+msgid ""
+"Can't save over a visualization from an older app. Save a copy with File › "
+"Save as…"
 msgstr ""
 
 msgid "Open"
