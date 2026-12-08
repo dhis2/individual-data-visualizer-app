@@ -1,3 +1,4 @@
+import { useDimensionListInfiniteQuery } from '@api/dimension-list-api'
 import type { EngineError } from '@api/parse-engine-error'
 import {
     useAppDispatch,
@@ -23,7 +24,6 @@ import type {
 } from '@types'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { defaultTransformer, type Transformer } from './default-transformer'
-import { useDimensionListInfiniteQuery } from './dimension-list-api'
 import { computeIsDisabledByFilter, filterDimensions } from './filter-helpers'
 import {
     getDimensionListRequest,
