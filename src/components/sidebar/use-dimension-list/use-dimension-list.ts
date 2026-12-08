@@ -23,7 +23,6 @@ import type {
     DimensionType,
 } from '@types'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { defaultTransformer, type Transformer } from './default-transformer'
 import { computeIsDisabledByFilter, filterDimensions } from './filter-helpers'
 import {
     getDimensionListRequest,
@@ -38,7 +37,6 @@ export type UseDimensionListOptions = {
     fixedDimensions?: DimensionMetadataItem[]
     baseQuery?: DimensionListBaseQuery
     dimensionTypes?: readonly DimensionType[]
-    transformer?: Transformer
 }
 
 export type UseDimensionListResult = {
@@ -78,7 +76,6 @@ export const useDimensionList = ({
     fixedDimensions = DEFAULT_FIXED_DIMENSIONS,
     baseQuery,
     dimensionTypes,
-    transformer = defaultTransformer,
 }: UseDimensionListOptions): UseDimensionListResult => {
     const appDispatch = useAppDispatch()
     const { displayNameProperty } = useCurrentUser().settings
@@ -110,9 +107,9 @@ export const useDimensionList = ({
     const fetchedDimensions = useMemo(
         () =>
             hasShownRequest && shownPages
-                ? shownPages.pages.flatMap((page) => transformer(page))
+                ? shownPages.pages.flatMap((page) => page.dimensions)
                 : NO_DIMENSIONS,
-        [hasShownRequest, shownPages, transformer]
+        [hasShownRequest, shownPages]
     )
     const { shownCount, loadMore: loadMoreShown } = useClientSideShownCount(
         shownQuery.searchTerm,

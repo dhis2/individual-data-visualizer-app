@@ -19,7 +19,7 @@ import type {
     SingleQuery,
 } from '@types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useDimensionList, type Transformer } from '..'
+import { useDimensionList } from '..'
 import type { DimensionListBaseQuery } from '../query-helpers'
 
 vi.mock(
@@ -133,23 +133,22 @@ describe('useDimensionList', () => {
 
         const renderList = ({
             store,
+            query = baseQuery,
             dimensionTypes = STAGE_DIMENSION_TYPES,
             fixedDimensions,
-            transformer,
         }: {
             store: TestStore
+            query?: DimensionListBaseQuery
             dimensionTypes?: readonly DimensionType[]
             fixedDimensions?: DimensionMetadataItem[]
-            transformer?: Transformer
         }) =>
             renderHookWithReduxStoreProvider(
                 () =>
                     useDimensionList({
                         dimensionListKey: 'event-program-indicators',
-                        baseQuery,
+                        baseQuery: query,
                         dimensionTypes,
                         fixedDimensions,
-                        transformer,
                     }),
                 asAppStore(store)
             )
@@ -184,15 +183,20 @@ describe('useDimensionList', () => {
             expect(ids(result.current.dimensions)).toEqual(['ou', 'de-1'])
         })
 
-        it('passes each page through the transformer', async () => {
+        it('keys the items by the stage the query asks for', async () => {
             const { store } = setup({
-                respond: () => createPage([dataElement]),
+                respond: () => createPage([category]),
             })
-            const transformer: Transformer = () => [category]
-            const { result } = renderList({ store, transformer })
+            const { result } = renderList({
+                store,
+                query: {
+                    ...baseQuery,
+                    params: { paging: true, programStageId: 'stage-1' },
+                },
+            })
             await settle()
 
-            expect(result.current.dimensions).toEqual([category])
+            expect(ids(result.current.dimensions)).toEqual(['stage-1.cat-1'])
         })
 
         it('appends the next page on loadMore and has no more after the last page', async () => {
@@ -570,13 +574,30 @@ describe('useDimensionList', () => {
             id: 'tet1',
             params: { paging: false },
         }
-        const attributes = Array.from({ length: 25 }, (_, index) => {
-            const number = String(index + 1).padStart(2, '0')
-            return createDimension(
-                `attr-${number}`,
-                'PROGRAM_ATTRIBUTE',
-                `Attribute ${number}`
-            )
+        const attributes: DimensionMetadataItem[] = Array.from(
+            { length: 25 },
+            (_, index) => {
+                const number = String(index + 1).padStart(2, '0')
+                return {
+                    id: `tet1.attr-${number}`,
+                    dimensionId: `attr-${number}`,
+                    name: `Attribute ${number}`,
+                    valueType: 'TEXT',
+                    dimensionType: 'PROGRAM_ATTRIBUTE',
+                    trackedEntityTypeId: 'tet1',
+                }
+            }
+        )
+        const toResponse = (items: DimensionMetadataItem[]) => ({
+            trackedEntityTypeAttributes: items.map(
+                ({ dimensionId, name, valueType }) => ({
+                    trackedEntityAttribute: {
+                        id: dimensionId,
+                        name,
+                        valueType,
+                    },
+                })
+            ),
         })
         const registrationOrgUnit = createDimension(
             'ou',
@@ -598,15 +619,13 @@ describe('useDimensionList', () => {
                         baseQuery: fetchedOnceQuery,
                         dimensionTypes: ['PROGRAM_ATTRIBUTE'],
                         fixedDimensions,
-                        transformer: (data) =>
-                            (data as { attributes: DimensionMetadataItem[] })
-                                .attributes,
                     }),
                 asAppStore(store)
             )
         const respondWith =
             (items: DimensionMetadataItem[] = attributes): Respond =>
-            () => ({ attributes: items })
+            () =>
+                toResponse(items)
 
         it('fetches its base query once, without page or filter params', async () => {
             const { store, requests } = setup({
@@ -641,12 +660,12 @@ describe('useDimensionList', () => {
             })
 
             expect(ids(result.current.dimensions)).toEqual([
-                'attr-20',
-                'attr-21',
-                'attr-22',
-                'attr-23',
-                'attr-24',
-                'attr-25',
+                'tet1.attr-20',
+                'tet1.attr-21',
+                'tet1.attr-22',
+                'tet1.attr-23',
+                'tet1.attr-24',
+                'tet1.attr-25',
             ])
             expect(result.current.resolvedSearchTerm).toBe('attribute 2')
             expect(result.current.hasMore).toBe(false)
@@ -731,12 +750,12 @@ describe('useDimensionList', () => {
             await settle()
 
             expect(ids(result.current.dimensions)).toEqual([
-                'attr-20',
-                'attr-21',
-                'attr-22',
-                'attr-23',
-                'attr-24',
-                'attr-25',
+                'tet1.attr-20',
+                'tet1.attr-21',
+                'tet1.attr-22',
+                'tet1.attr-23',
+                'tet1.attr-24',
+                'tet1.attr-25',
             ])
         })
 
@@ -758,7 +777,7 @@ describe('useDimensionList', () => {
                     if (shouldFail) {
                         throw new Error('Failed to fetch attributes')
                     }
-                    return { attributes }
+                    return toResponse(attributes)
                 },
             })
             const { result } = renderFetchedOnceList({ store })

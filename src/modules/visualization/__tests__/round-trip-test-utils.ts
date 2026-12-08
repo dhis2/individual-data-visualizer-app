@@ -1,12 +1,10 @@
-import { transformProgramAttributes } from '@components/sidebar/cards-program-with-registration/card-tracked-entity-type'
-import { transformTrackedEntityTypeAttributes } from '@components/sidebar/cards-tracked-entity-type/card-tracked-entity-type'
-import { defaultTransformer } from '@components/sidebar/use-dimension-list/default-transformer'
 import {
     getEnrollmentFixedDimensions,
     getFixedMetaDimensions,
     getStageFixedDimensions,
     getTrackedEntityTypeFixedDimensions,
 } from '@modules/dimension/fixed'
+import { toDimensionListPage } from '@modules/dimension/list-page'
 import recordedDimensions from '@modules/visualization/__fixtures__/round-trip/sidebar/dimensions.json'
 import recordedPrograms from '@modules/visualization/__fixtures__/round-trip/sidebar/programs.json'
 import recordedTrackedEntityType from '@modules/visualization/__fixtures__/round-trip/sidebar/tracked-entity-type.json'
@@ -58,7 +56,12 @@ const fromRecordedList = (
     response: unknown,
     dimensionId: string,
     source: string
-) => findId(defaultTransformer(response), dimensionId, source)
+) =>
+    findId(
+        toDimensionListPage(response, { resource: 'dimensions' }).dimensions,
+        dimensionId,
+        source
+    )
 
 const getProgramTetId = (programId: string): string => {
     const tetId = getProgram(programId).trackedEntityType?.id
@@ -110,21 +113,24 @@ export const sidebarIds = {
         ),
     programAttribute: (programId: string, attributeId: string) =>
         findId(
-            transformProgramAttributes(
+            toDimensionListPage(
                 recordedDimensions.programAttributes[
                     programId as keyof typeof recordedDimensions.programAttributes
                 ],
-                getProgramTetId(programId)
-            ),
+                {
+                    resource: 'analytics/trackedEntities/query/dimensions',
+                    params: { trackedEntityType: getProgramTetId(programId) },
+                }
+            ).dimensions,
             attributeId,
             `attributes of program ${programId}`
         ),
     trackedEntityTypeAttribute: (attributeId: string) =>
         findId(
-            transformTrackedEntityTypeAttributes(
-                recordedTrackedEntityType,
-                recordedTrackedEntityType.id
-            ),
+            toDimensionListPage(recordedTrackedEntityType, {
+                resource: 'trackedEntityTypes',
+                id: recordedTrackedEntityType.id,
+            }).dimensions,
             attributeId,
             'tracked entity type attributes'
         ),

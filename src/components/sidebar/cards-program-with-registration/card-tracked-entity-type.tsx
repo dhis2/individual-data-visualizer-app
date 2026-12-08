@@ -3,8 +3,6 @@ import {
     DimensionList,
 } from '@components/sidebar/dimension-card'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
-import { defaultTransformer } from '@components/sidebar/use-dimension-list/default-transformer'
-import type { Transformer } from '@components/sidebar/use-dimension-list/default-transformer'
 import { getProgramAttributeQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import {
     useSelectedDimensionCount,
@@ -17,17 +15,6 @@ import type { DataSourceProgramWithRegistration, DimensionType } from '@types'
 import { useCallback, useMemo, type FC } from 'react'
 
 const DIMENSION_TYPES: readonly DimensionType[] = ['PROGRAM_ATTRIBUTE']
-
-export const transformProgramAttributes = (
-    data: unknown,
-    trackedEntityTypeId: string
-): ReturnType<Transformer> =>
-    defaultTransformer(data).map((dimension) => ({
-        ...dimension,
-        id: `${trackedEntityTypeId}.${dimension.dimensionId ?? dimension.id}`,
-        dimensionId: dimension.dimensionId ?? dimension.id,
-        trackedEntityTypeId,
-    }))
 
 type CardTrackedEntityTypeProps = {
     program: DataSourceProgramWithRegistration
@@ -59,17 +46,11 @@ export const CardTrackedEntityType: FC<CardTrackedEntityTypeProps> = ({
             ),
         [program.id, program.trackedEntityType.id, displayNameProperty]
     )
-    const transformer = useCallback<Transformer>(
-        (data) =>
-            transformProgramAttributes(data, program.trackedEntityType.id),
-        [program.trackedEntityType.id]
-    )
     const listProps = useDimensionList({
         dimensionListKey: CARD_AND_LIST_KEY,
         baseQuery,
         dimensionTypes: DIMENSION_TYPES,
         fixedDimensions,
-        transformer,
     })
     const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = useCallback(
         (selectedDimension) => {

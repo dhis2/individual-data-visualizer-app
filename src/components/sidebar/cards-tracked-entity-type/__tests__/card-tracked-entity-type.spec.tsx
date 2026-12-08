@@ -2,10 +2,7 @@ import type { UseDimensionListResult } from '@components/sidebar/use-dimension-l
 import { render, screen } from '@testing-library/react'
 import type { MetadataItem } from '@types'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import {
-    CardTrackedEntityType,
-    transformTrackedEntityTypeAttributes,
-} from '../card-tracked-entity-type'
+import { CardTrackedEntityType } from '../card-tracked-entity-type'
 
 const mockUseDimensionList = vi.fn()
 const mockUseSelectedDimensionCount = vi.fn()
@@ -103,20 +100,6 @@ describe('CardTrackedEntityType', () => {
         )
     })
 
-    it('passes a custom transformer to useDimensionList', () => {
-        render(
-            <CardTrackedEntityType
-                trackedEntityType={createTrackedEntityType()}
-            />
-        )
-
-        const call = mockUseDimensionList.mock.calls[0][0] as {
-            transformer: unknown
-        }
-        expect(call.transformer).toBeDefined()
-        expect(typeof call.transformer).toBe('function')
-    })
-
     it('builds a query for trackedEntityTypes resource', () => {
         render(
             <CardTrackedEntityType
@@ -196,39 +179,5 @@ describe('CardTrackedEntityType', () => {
             'data-count',
             '4'
         )
-    })
-})
-
-describe('transformTrackedEntityTypeAttributes', () => {
-    it('keeps the aggregation type and option set', () => {
-        const dimensions = transformTrackedEntityTypeAttributes(
-            {
-                trackedEntityTypeAttributes: [
-                    {
-                        trackedEntityAttribute: {
-                            id: 'a1',
-                            name: 'Gender',
-                            valueType: 'TEXT',
-                            aggregationType: 'NONE',
-                            optionSet: { id: 'os1' },
-                        },
-                    },
-                ],
-            },
-            'tet1'
-        )
-
-        expect(dimensions).toEqual([
-            {
-                id: 'tet1.a1',
-                dimensionId: 'a1',
-                name: 'Gender',
-                valueType: 'TEXT',
-                aggregationType: 'NONE',
-                optionSet: { id: 'os1' },
-                dimensionType: 'PROGRAM_ATTRIBUTE',
-                trackedEntityTypeId: 'tet1',
-            },
-        ])
     })
 })
