@@ -9,7 +9,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: i18next-conv\n"
-"POT-Creation-Date: 2026-11-27T09:26:35.196Z\n"
+"POT-Creation-Date: 2026-12-03T13:36:57.677Z\n"
 "PO-Revision-Date: 2026-07-23 07:34+0000\n"
 "Last-Translator: easylin <lin_xd@126.com>, 2026\n"
 "Language-Team: Chinese (https://app.transifex.com/hisp-uio/teams/100509/zh/)\n"
@@ -28,12 +28,12 @@ msgstr "此应用无法检索所需数据。"
 msgid ""
 "Some dimensions were not added because they cannot be used in a {{- "
 "visTypeName}}: {{- list}}."
-msgstr ""
+msgstr "某些维度未被添加，因为它们无法在{{- visTypeName}} 中使用：{{- list}} 。"
 
 msgid ""
 "Some dimensions were not added because they cannot be combined with {{- "
 "layoutTetName}} dimensions: {{- list}}."
-msgstr ""
+msgstr "某些维度未被添加，因为它们无法与{{- layoutTetName}} 的维度结合使用：{{- list}} 。"
 
 msgid "This app needs a newer version of DHIS2"
 msgstr "此应用需要更新版的DHIS2"
@@ -42,6 +42,8 @@ msgid ""
 "This server is running version {{- currentVersion}}. Individual Data "
 "Visualizer needs {{- requiredVersion}} or later."
 msgstr ""
+"该服务器正在运行{{- currentVersion}} 版本。Individual Data Visualizer需要{{- "
+"requiredVersion}} 或更高版本。"
 
 msgid "Changes not applied"
 msgstr "更改未应用"
@@ -77,7 +79,7 @@ msgid "and"
 msgstr "和"
 
 msgid "{{- valueType}} type dimensions cannot be filtered."
-msgstr ""
+msgstr "{{- valueType}} 无法对类型尺寸进行筛选。"
 
 msgid "This dimension cannot be filtered."
 msgstr "此维度无法进行筛选。"
@@ -93,7 +95,7 @@ msgstr "添加过滤器"
 
 msgid "{{- count}} more"
 msgid_plural "{{- count}} more"
-msgstr[0] ""
+msgstr[0] "{{- count}} 更多"
 
 msgid "Grouping"
 msgstr "分组"
@@ -316,7 +318,7 @@ msgid "Not valid with event programs"
 msgstr "不适用于活动项目"
 
 msgid "Not valid with first or last value aggregation"
-msgstr ""
+msgstr "不适用于首值或末值聚合"
 
 msgid "Not valid with Completed on"
 msgstr "不适用于“已完成于”的情况"
@@ -340,7 +342,7 @@ msgid "Add at least one dimension to columns"
 msgstr "为各列添加至少一个维度"
 
 msgid "Select at least one item for every period and org unit dimension"
-msgstr ""
+msgstr "请为每个期间和组织单位维度至少选择一项"
 
 msgid "Select at least one period"
 msgstr "请至少选择一个时间段"
@@ -390,7 +392,7 @@ msgstr "转换为{{- visType}}"
 msgid ""
 "{{- names}} will be removed from the layout because program indicators are "
 "not supported in pivot tables."
-msgstr ""
+msgstr "{{- names}} 由于数据透视表不支持程序指示符，因此该元素将从布局中移除。"
 
 msgid ""
 "{{- names}} will be removed from the layout because it is not supported in "
@@ -398,7 +400,7 @@ msgid ""
 msgid_plural ""
 "{{- names}} will be removed from the layout because it is not supported in "
 "pivot tables."
-msgstr[0] ""
+msgstr[0] "{{- names}} 将从布局中移除，因为数据透视表不支持这些内容。"
 
 msgid ""
 "{{- names}} has no items. In a pivot table every org unit and period "
@@ -409,12 +411,13 @@ msgid_plural ""
 "dimension needs at least one item, so the default selection will be used: "
 "{{- defaults}}."
 msgstr[0] ""
+"{{- names}} 没有项目。在数据透视表中，每个组织单位和时间维度都需要至少一个项目，因此将使用默认选项：{{- defaults}} 。"
 
 msgid "Cancel"
 msgstr "取消"
 
 msgid "Use defaults and convert"
-msgstr ""
+msgstr "使用默认值并进行转换"
 
 msgid "Convert"
 msgstr "转换"
@@ -476,7 +479,7 @@ msgid_plural "{{- formattedCount}} event"
 msgstr[0] "{{- formattedCount}} 活动"
 
 msgid "{{- formattedCount}} {{- pluralLabel}}"
-msgstr ""
+msgstr "{{- formattedCount}} {{- pluralLabel}}"
 
 msgid "most recent"
 msgstr "最近的"
@@ -491,7 +494,7 @@ msgid "most recent {{- repeatEventIndex}}"
 msgstr "最新{{- repeatEventIndex}}"
 
 msgid "{{- label}} ({{- repetition}})"
-msgstr ""
+msgstr "{{- label}} ({{- repetition}})"
 
 msgid "Column sub-totals"
 msgstr "列小计"
@@ -668,7 +671,7 @@ msgid "Show without filters"
 msgstr "显示无过滤器"
 
 msgid "Page {{- page}} not found, returned to page {{- shownPage}}"
-msgstr ""
+msgstr "页面{{- page}} 未找到，已返回当前页面{{- shownPage}}"
 
 msgid "Discard unsaved changes?"
 msgstr "放弃没有保存的修改?"
@@ -759,6 +762,9 @@ msgstr "所选的维度均无法添加到此布局中。"
 msgid "Org units"
 msgstr "组织机构"
 
+msgid "Org unit group sets"
+msgstr ""
+
 msgid "Periods"
 msgstr "期间"
 
@@ -777,10 +783,16 @@ msgstr "分类"
 msgid "Category option group sets"
 msgstr "分类选项组集"
 
+msgid "Users"
+msgstr "用户管理"
+
 msgid ""
 "Choose a data source above to see its dimensions, periods, and organisation "
 "units."
 msgstr "请从上方选择一个数据源，以查看其维度、时间段和组织单位。"
+
+msgid "Resize dimensions sidebar"
+msgstr ""
 
 msgid "Expand all cards"
 msgstr "展开所有卡片"
@@ -807,6 +819,12 @@ msgstr "您浏览量最高的可视化图表"
 msgid "Download"
 msgstr "下载"
 
+msgid "Save"
+msgstr "保存"
+
+msgid "Save…"
+msgstr "保存…"
+
 msgid "File"
 msgstr "文件"
 
@@ -815,12 +833,6 @@ msgstr "新建"
 
 msgid "Open…"
 msgstr "打开…"
-
-msgid "Save"
-msgstr "保存"
-
-msgid "Save…"
-msgstr "保存…"
 
 msgid "Save as…"
 msgstr "另存为…"
@@ -853,6 +865,11 @@ msgstr "要改用新名称保存一份吗？"
 
 msgid "Save as new"
 msgstr "另存为新"
+
+msgid ""
+"Can't save over a visualization from an older app. Save a copy with File › "
+"Save as…"
+msgstr ""
 
 msgid "Open"
 msgstr "打开"
@@ -1046,7 +1063,7 @@ msgid "No value"
 msgstr "无值"
 
 msgid "{{- label}}: {{- value}}"
-msgstr ""
+msgstr "{{- label}}:{{- value}}"
 
 msgid ""
 "{{- dataSourceTetName}} dimensions cannot be combined with {{- "
@@ -1054,7 +1071,7 @@ msgid ""
 msgstr "{{- dataSourceTetName}} 这些尺寸无法与布局中已有的{{- layoutTetName}} 尺寸结合使用。"
 
 msgid "Cannot be used in a {{- visType}}."
-msgstr ""
+msgstr "不能在{{- visType}} 中使用。"
 
 msgid "Last updated on"
 msgstr "最后更新时间"
@@ -1105,7 +1122,7 @@ msgid "Groups"
 msgstr "组"
 
 msgid "{{- programName}}, {{- stageName}}"
-msgstr ""
+msgstr "{{- programName}},{{- stageName}}"
 
 msgid "Visualization not found"
 msgstr "找不到可视化"
@@ -1221,15 +1238,15 @@ msgid ""
 msgstr "所选维度未返回任何数据。这可能是因为没有相关数据，也可能是您无权访问该数据。"
 
 msgid "Logged out"
-msgstr ""
+msgstr "已注销"
 
 msgid "Your session has ended. Log in again in another tab, then retry."
-msgstr ""
+msgstr "您的会话已结束。请在另一个标签页中重新登录，然后重试。"
 
 msgid ""
 "Your account doesn't have permission to do this. Contact a system "
 "administrator."
-msgstr ""
+msgstr "您的账户无权执行此操作。请联系系统管理员。"
 
 msgid "Analytics request error"
 msgstr "分析请求错误"
