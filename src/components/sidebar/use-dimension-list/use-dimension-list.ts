@@ -17,7 +17,6 @@ import {
     setDimensionListLoadSuccess,
 } from '@store/dimensions-selection-slice'
 import type {
-    DataSourceFilter,
     DimensionListKey,
     DimensionMetadataItem,
     DimensionType,
@@ -51,24 +50,20 @@ export type UseDimensionListResult = {
     resolvedSearchTerm: string
 }
 
-type ListQuery = {
-    searchTerm: string
-    filter: DataSourceFilter | null
-}
-
 const DEFAULT_FIXED_DIMENSIONS: DimensionMetadataItem[] = []
 const NO_DIMENSIONS: DimensionMetadataItem[] = []
 
-/* The value of the last render in which it was ready, so a list keeps
- * showing what it showed until the data for a new search or filter is in. */
-const useLastReadyValue = <T>(value: T, isReady: boolean): T => {
-    const [lastReadyValue, setLastReadyValue] = useState(value)
+/* The value while it is settled, otherwise the last value that was: a list
+ * keeps showing what it showed until the data for a new search or filter is
+ * in. */
+const useSettledValue = <T>(value: T, isSettled: boolean): T => {
+    const [settledValue, setSettledValue] = useState(value)
     useEffect(() => {
-        if (isReady) {
-            setLastReadyValue(value)
+        if (isSettled) {
+            setSettledValue(value)
         }
-    }, [isReady, value])
-    return isReady ? value : lastReadyValue
+    }, [isSettled, value])
+    return isSettled ? value : settledValue
 }
 
 export const useDimensionList = ({
@@ -83,65 +78,71 @@ export const useDimensionList = ({
     const filter = useAppSelector(getFilter)
     const isFetchedOnce = isFetchedOnceQuery(baseQuery)
 
-    const getRequest = (query: ListQuery) =>
-        getDimensionListRequest({
-            baseQuery: dimensionListKey ? baseQuery : undefined,
+    const fetchableBaseQuery = dimensionListKey ? baseQuery : undefined
+    const request = useMemo(
+        () =>
+            getDimensionListRequest({
+                baseQuery: fetchableBaseQuery,
+                dimensionTypes,
+                searchTerm,
+                filter,
+                nameProp: displayNameProperty,
+            }),
+        [
+            fetchableBaseQuery,
             dimensionTypes,
-            nameProp: displayNameProperty,
-            ...query,
-        })
-    const currentQuery = useMemo(
-        () => ({ searchTerm, filter }),
-        [searchTerm, filter]
+            searchTerm,
+            filter,
+            displayNameProperty,
+        ]
     )
-    const request = getRequest(currentQuery)
     const result = useDimensionListInfiniteQuery(request?.query ?? skipToken)
     const error = result.error as EngineError | undefined
-    const isReady =
+    const isSettled =
         request === null || result.currentData !== undefined || result.isError
-    const shownQuery = useLastReadyValue(currentQuery, isReady)
-    const shownRequest = getRequest(shownQuery)
-    const hasShownRequest = shownRequest !== null
-    const shownPages = isReady ? result.currentData : result.data
-
-    const fetchedDimensions = useMemo(
-        () =>
-            hasShownRequest && shownPages
-                ? shownPages.pages.flatMap((page) => page.dimensions)
-                : NO_DIMENSIONS,
-        [hasShownRequest, shownPages]
+    const currentList = useMemo(
+        () => ({
+            searchTerm,
+            filter,
+            fetchedDimensions:
+                result.currentData?.pages.flatMap((page) => page.dimensions) ??
+                NO_DIMENSIONS,
+        }),
+        [searchTerm, filter, result.currentData]
     )
+    const shownList = useSettledValue(currentList, isSettled)
+
     const { shownCount, loadMore: loadMoreShown } = useClientSideShownCount(
-        shownQuery.searchTerm,
-        shownQuery.filter
+        shownList.searchTerm,
+        shownList.filter
     )
     const matchingFetched = useMemo(
         () =>
             isFetchedOnce
                 ? filterDimensions(
-                      fetchedDimensions,
-                      shownQuery.searchTerm,
-                      shownQuery.filter
+                      shownList.fetchedDimensions,
+                      shownList.searchTerm,
+                      shownList.filter
                   )
-                : fetchedDimensions,
-        [isFetchedOnce, fetchedDimensions, shownQuery]
+                : shownList.fetchedDimensions,
+        [isFetchedOnce, shownList]
     )
     const dimensions = useMemo(
         () => [
             ...filterDimensions(
                 fixedDimensions,
-                shownQuery.searchTerm,
-                shownQuery.filter
+                shownList.searchTerm,
+                shownList.filter
             ),
             ...matchingFetched.slice(0, shownCount),
         ],
-        [fixedDimensions, shownQuery, matchingFetched, shownCount]
+        [fixedDimensions, shownList, matchingFetched, shownCount]
     )
 
     /* Pages stay cached when the search or filter changes, so the list can
      * hold more fetched items than it shows. */
     const hasMoreFetched = matchingFetched.length > shownCount
-    const canFetchMore = !isFetchedOnce && isReady && result.hasNextPage
+    const canFetchMore = !isFetchedOnce && isSettled && result.hasNextPage
     const hasMore = hasMoreFetched || canFetchMore
     const loadMore = useStableCallback(() => {
         if (hasMoreFetched) {
@@ -152,12 +153,12 @@ export const useDimensionList = ({
         }
     })
     const hasNoData =
-        isReady &&
-        shownRequest !== null &&
-        !shownRequest.isNarrowed &&
+        isSettled &&
+        request !== null &&
+        !request.isNarrowed &&
         !error &&
         fixedDimensions.length === 0 &&
-        fetchedDimensions.length === 0
+        shownList.fetchedDimensions.length === 0
 
     const {
         isDelayedFetchingMore,
@@ -229,24 +230,24 @@ export const useDimensionList = ({
             dimensions,
             isLoading: result.isLoading,
             isFetchingMore: isDelayedFetchingMore,
-            error: isReady ? error : undefined,
+            error: isSettled ? error : undefined,
             hasMore,
             hasNoData,
             loadMore,
             isDisabledByFilter,
-            resolvedSearchTerm: shownQuery.searchTerm,
+            resolvedSearchTerm: shownList.searchTerm,
         }),
         [
             dimensions,
             result.isLoading,
             isDelayedFetchingMore,
-            isReady,
+            isSettled,
             error,
             hasMore,
             hasNoData,
             loadMore,
             isDisabledByFilter,
-            shownQuery.searchTerm,
+            shownList.searchTerm,
         ]
     )
 }
