@@ -293,6 +293,44 @@ describe('useDimensionList', () => {
             expect(requests).toHaveLength(2)
         })
 
+        it('shows the first page of an earlier search again, and its next page on loadMore without a request', async () => {
+            const createFullPage = (page = 1) =>
+                createPage(
+                    Array.from({ length: 10 }, (_, index) =>
+                        createDimension(`p${page}-${index}`)
+                    ),
+                    page,
+                    2
+                )
+            const { store, requests } = setup({
+                respond: (query) => createFullPage(getPage(query)),
+            })
+            const { result } = renderList({ store })
+            await settle()
+            act(() => result.current.loadMore())
+            await settle()
+            expect(result.current.dimensions).toHaveLength(20)
+
+            act(() => {
+                store.dispatch(setSearchTerm('p'))
+            })
+            await settle()
+            act(() => {
+                store.dispatch(setSearchTerm(''))
+            })
+
+            expect(result.current.dimensions).toEqual(
+                createFullPage(1).dimensions
+            )
+            expect(result.current.hasMore).toBe(true)
+
+            act(() => result.current.loadMore())
+
+            expect(result.current.dimensions).toHaveLength(20)
+            expect(result.current.hasMore).toBe(false)
+            expect(requests.map(getPage)).toEqual([1, 2, 1])
+        })
+
         it('keeps the list of the previous filter until the page for the new filter arrives', async () => {
             const fixedDataElement = createDimension('fixed-de')
             const fixedCategory = createDimension('fixed-cat', 'CATEGORY')

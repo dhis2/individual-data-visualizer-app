@@ -115,7 +115,7 @@ export const useDimensionList = ({
         shownQuery.searchTerm,
         shownQuery.filter
     )
-    const matchingFetchedOnce = useMemo(
+    const matchingFetched = useMemo(
         () =>
             isFetchedOnce
                 ? filterDimensions(
@@ -123,7 +123,7 @@ export const useDimensionList = ({
                       shownQuery.searchTerm,
                       shownQuery.filter
                   )
-                : NO_DIMENSIONS,
+                : fetchedDimensions,
         [isFetchedOnce, fetchedDimensions, shownQuery]
     )
     const dimensions = useMemo(
@@ -133,28 +133,22 @@ export const useDimensionList = ({
                 shownQuery.searchTerm,
                 shownQuery.filter
             ),
-            ...(isFetchedOnce
-                ? matchingFetchedOnce.slice(0, shownCount)
-                : fetchedDimensions),
+            ...matchingFetched.slice(0, shownCount),
         ],
-        [
-            fixedDimensions,
-            shownQuery,
-            isFetchedOnce,
-            matchingFetchedOnce,
-            shownCount,
-            fetchedDimensions,
-        ]
+        [fixedDimensions, shownQuery, matchingFetched, shownCount]
     )
 
-    const hasMore = isFetchedOnce
-        ? matchingFetchedOnce.length > shownCount
-        : isReady && result.hasNextPage
+    /* Pages stay cached when the search or filter changes, so the list can
+     * hold more fetched items than it shows. */
+    const hasMoreFetched = matchingFetched.length > shownCount
+    const canFetchMore = !isFetchedOnce && isReady && result.hasNextPage
+    const hasMore = hasMoreFetched || canFetchMore
     const loadMore = useStableCallback(() => {
-        if (isFetchedOnce) {
+        if (hasMoreFetched) {
             loadMoreShown()
-        } else if (hasMore && !result.isFetching) {
+        } else if (canFetchMore && !result.isFetching) {
             result.fetchNextPage()
+            loadMoreShown()
         }
     })
     const hasNoData =
