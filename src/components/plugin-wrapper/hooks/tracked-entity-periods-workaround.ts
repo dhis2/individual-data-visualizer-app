@@ -1,3 +1,4 @@
+import { extractPlainDimensionId } from '@modules/dimension/ids'
 import type { Axis, DimensionArray, DimensionRecord, OutputType } from '@types'
 
 type AdaptedVisualization = Record<Axis, DimensionArray> & {
@@ -18,9 +19,7 @@ const hasSeveralPeriods = ({
     items = [],
 }: DimensionRecord): boolean =>
     items.length > 1 &&
-    TIME_DIMENSION_WIRE_NAMES.has(
-        dimension.slice(dimension.lastIndexOf('.') + 1)
-    )
+    TIME_DIMENSION_WIRE_NAMES.has(extractPlainDimensionId(dimension))
 
 /* The period goes into the dimension name: the analytics library merges the
  * items of dimensions that share a name. */
