@@ -274,8 +274,8 @@ importers:
         specifier: ^3.17.4
         version: 3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@dhis2/cli-app-scripts':
-        specifier: ^12.11.9
-        version: 12.11.10(@types/babel__core@7.20.5)(@types/node@26.6.11)(bare-buffer@3.7.3)(clean-css@5.3.3)(debug@4.4.3(supports-color@10.2.2))(html-minifier-terser@6.1.0)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(postcss@8.5.34)(react@18.3.1)(sass@1.108.2)(stylus@0.62.0(supports-color@10.2.2))(supports-color@10.2.2)(terser@5.51.4)(type-fest@4.41.0)(typescript@6.0.3)(uglify-js@3.19.3)
+        specifier: ^12.12.0
+        version: 12.12.0(@types/babel__core@7.20.5)(@types/node@26.6.11)(bare-buffer@3.7.3)(clean-css@5.3.3)(debug@4.4.3(supports-color@10.2.2))(html-minifier-terser@6.1.0)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(postcss@8.5.34)(react@18.3.1)(sass@1.108.2)(stylus@0.62.0(supports-color@10.2.2))(supports-color@10.2.2)(terser@5.51.4)(type-fest@4.41.0)(typescript@6.0.3)(uglify-js@3.19.3)
       '@dhis2/config-eslint':
         specifier: ^0.4.0
         version: 0.4.0(eslint@9.39.5(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
@@ -1607,8 +1607,8 @@ packages:
       react-dom: ^16.3 || ^ 18
       styled-jsx: ^4.0.1
 
-  '@dhis2/app-adapter@12.11.10':
-    resolution: {integrity: sha512-/U/Hr9m+6mE6xNvb0KDt7s2fw0c3ooldnd2SQSjJ7dNAiXLb3Pj235I7lq6IUCYS0XNDl6ithXVl/U3o0kK+GA==}
+  '@dhis2/app-adapter@12.12.0':
+    resolution: {integrity: sha512-W/RHdWBebhHjVHsKIWWkGC8+eBtFL304BPgCJmVl4mSC8Ktr+KtXhz2te7Tw0pctpXkUSINk0RprPBhtpFoktg==}
     peerDependencies:
       '@dhis2/app-runtime': ^3.11.1
       '@dhis2/d2-i18n': ^1.2.0
@@ -1666,12 +1666,12 @@ packages:
       react: ^16.8.6 || ^18
       react-dom: ^16.8.6 || ^18
 
-  '@dhis2/app-shell@12.11.10':
-    resolution: {integrity: sha512-cMYEtPCT1we3q+vRwBe1UELb0L8YFixookgCLUIMHOt1PcS/5rUBBBdGwj3mjamFDNsi01Qa98EwY1rvtHHc8w==}
+  '@dhis2/app-shell@12.12.0':
+    resolution: {integrity: sha512-HjnNgN6e2X78i5vyQX2BRGmsYff3JARfBivBvrVpEIv08EFFeNrXpdzk10dzduhD1DAPCWNI3KSGmLyhXAX9Pg==}
     engines: {node: ^18.0.0 || >=20.0.0}
 
-  '@dhis2/cli-app-scripts@12.11.10':
-    resolution: {integrity: sha512-80/bU37m570//NguFqUT2sluzie9479TutVgZEV3EoSNu1FV69PItEpOdklI+d1SB/RWgxQ2f1UlRrM3GYozhQ==}
+  '@dhis2/cli-app-scripts@12.12.0':
+    resolution: {integrity: sha512-DlCPEmoGHvoGUrRd7trVdDiNpEh/2zmuAEidTOpcxJTRdw/uvL5gZ86TZ+IxskRJmIlyZPpgI8ZE28k6MutIzQ==}
     engines: {node: ^18.0.0 || >=20.0.0}
     hasBin: true
 
@@ -1717,8 +1717,8 @@ packages:
     peerDependencies:
       prop-types: ^15
 
-  '@dhis2/pwa@12.11.10':
-    resolution: {integrity: sha512-ysdOWgbhwWc0fnq2QdsSJUG5wPnY3ngf3iOhwo61Iw8Su0lesI5vcT29y8rbI8Yjp8cLQwJl/7tciz7Kki2bMw==}
+  '@dhis2/pwa@12.12.0':
+    resolution: {integrity: sha512-0YgqIjlEFmNXmgqsJiUHoy0C3gW0BXtabpa/dkkabZg5jK6UYriVU3rEDDrGiuEhLfGWYpnHLBLmx14iAgiHSw==}
 
   '@dhis2/ui-constants@10.23.0':
     resolution: {integrity: sha512-jv+xx6nef5R1Vmbi2qacdkNkxfr9L5Y4o6b4XRT/FMbVkx+0J12q1rlkvfvZ8A3EyhoxTXyxZbMGwcjrchYhLQ==}
@@ -10565,11 +10565,11 @@ snapshots:
       - jspdf
       - svg2pdf.js
 
-  '@dhis2/app-adapter@12.11.10(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(@dhis2/ui@10.23.0(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1)))(classnames@2.5.1)(moment@2.31.0)(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1))':
+  '@dhis2/app-adapter@12.12.0(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(@dhis2/ui@10.23.0(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1)))(classnames@2.5.1)(moment@2.31.0)(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1))':
     dependencies:
       '@dhis2/app-runtime': 3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@dhis2/d2-i18n': 1.2.0
-      '@dhis2/pwa': 12.11.10
+      '@dhis2/pwa': 12.12.0
       '@dhis2/ui': 10.23.0(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1))
       classnames: 2.5.1
       moment: 2.31.0
@@ -10638,12 +10638,12 @@ snapshots:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 
-  '@dhis2/app-shell@12.11.10(@babel/core@7.29.16(supports-color@10.2.2))':
+  '@dhis2/app-shell@12.12.0(@babel/core@7.29.16(supports-color@10.2.2))':
     dependencies:
-      '@dhis2/app-adapter': 12.11.10(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(@dhis2/ui@10.23.0(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1)))(classnames@2.5.1)(moment@2.31.0)(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1))
+      '@dhis2/app-adapter': 12.12.0(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(@dhis2/ui@10.23.0(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1)))(classnames@2.5.1)(moment@2.31.0)(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1))
       '@dhis2/app-runtime': 3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@dhis2/d2-i18n': 1.2.0
-      '@dhis2/pwa': 12.11.10
+      '@dhis2/pwa': 12.12.0
       '@dhis2/ui': 10.23.0(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1))
       classnames: 2.5.1
       moment: 2.31.0
@@ -10657,7 +10657,7 @@ snapshots:
       - '@babel/core'
       - react-native
 
-  '@dhis2/cli-app-scripts@12.11.10(@types/babel__core@7.20.5)(@types/node@26.6.11)(bare-buffer@3.7.3)(clean-css@5.3.3)(debug@4.4.3(supports-color@10.2.2))(html-minifier-terser@6.1.0)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(postcss@8.5.34)(react@18.3.1)(sass@1.108.2)(stylus@0.62.0(supports-color@10.2.2))(supports-color@10.2.2)(terser@5.51.4)(type-fest@4.41.0)(typescript@6.0.3)(uglify-js@3.19.3)':
+  '@dhis2/cli-app-scripts@12.12.0(@types/babel__core@7.20.5)(@types/node@26.6.11)(bare-buffer@3.7.3)(clean-css@5.3.3)(debug@4.4.3(supports-color@10.2.2))(html-minifier-terser@6.1.0)(less@4.9.1(supports-color@10.2.2))(lightningcss@1.33.0)(postcss@8.5.34)(react@18.3.1)(sass@1.108.2)(stylus@0.62.0(supports-color@10.2.2))(supports-color@10.2.2)(terser@5.51.4)(type-fest@4.41.0)(typescript@6.0.3)(uglify-js@3.19.3)':
     dependencies:
       '@babel/core': 7.29.16(supports-color@10.2.2)
       '@babel/plugin-syntax-dynamic-import': 7.8.3(@babel/core@7.29.16(supports-color@10.2.2))
@@ -10670,7 +10670,7 @@ snapshots:
       '@babel/preset-env': 7.29.14(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2)
       '@babel/preset-react': 7.29.7(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2)
       '@babel/preset-typescript': 7.29.16(@babel/core@7.29.16(supports-color@10.2.2))(supports-color@10.2.2)
-      '@dhis2/app-shell': 12.11.10(@babel/core@7.29.16(supports-color@10.2.2))
+      '@dhis2/app-shell': 12.12.0(@babel/core@7.29.16(supports-color@10.2.2))
       '@dhis2/cli-helpers-engine': 3.2.2
       '@jest/core': 27.5.1(supports-color@10.2.2)
       '@pmmmwh/react-refresh-webpack-plugin': 0.5.17(react-refresh@0.11.0)(type-fest@4.41.0)(webpack@5.113.0(clean-css@5.3.3)(html-minifier-terser@6.1.0)(lightningcss@1.33.0)(postcss@8.5.34)(uglify-js@3.19.3))
@@ -10828,7 +10828,7 @@ snapshots:
     dependencies:
       prop-types: 15.8.1
 
-  '@dhis2/pwa@12.11.10':
+  '@dhis2/pwa@12.12.0':
     dependencies:
       idb: 6.1.5
       workbox-precaching: 7.4.1
