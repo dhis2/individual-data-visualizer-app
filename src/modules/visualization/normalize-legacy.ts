@@ -241,15 +241,29 @@ const dropLegacyDimensions = (
     return kept
 }
 
+/* Dropping a legend set can change what the Line Listing app shows for the
+ * dimension, so it marks the vis legacy. */
+const dropInvalidGroupingOfAxis = (
+    dims: DimensionRecord[],
+    vis: SavedVisualization
+): DimensionRecord[] => {
+    const kept = dropInvalidGrouping(dims)
+    if (kept.some((dim, index) => dim !== dims[index])) {
+        vis.legacy = true
+    }
+    return kept
+}
+
 const normalizeAxis = (
     dims: DimensionRecord[],
     context: LegacyDimensionContext,
     vis: SavedVisualization
 ): DimensionRecord[] =>
-    dropInvalidGrouping(
+    dropInvalidGroupingOfAxis(
         dropLegacyDimensions(dims, vis).map((dim) =>
             normalizeLegacyDimension(dim, context, vis)
-        )
+        ),
+        vis
     )
 
 const addTopLevelProgramDimension = (
@@ -348,9 +362,8 @@ const inferLegacyHideFlags = (vis: SavedVisualization): void => {
  *   its legend set, since it picks legends that no longer apply. Grouping
  *   makes analytics return legend IDs, so a raw-value filter beside it matches
  *   nothing; the filter wins because it is always an explicit user choice, while
- *   a legend set may be a seeded default. Unlike the conversions above this does
- *   not imply `legacy` — the combination was never a valid persisted shape, so
- *   there is nothing to upgrade and the vis can still be saved in place.
+ *   a legend set may be a seeded default. It implies `legacy`: the Line
+ *   Listing app may show the dimension differently without the legend set.
  * - Keep the top-level `aggregationType` and the cell `value` together: it
  *   says how the value is aggregated, so it is dropped when there is no value,
  *   and a missing one becomes `DEFAULT`, which analytics treats the same way:
@@ -364,10 +377,11 @@ const inferLegacyHideFlags = (vis: SavedVisualization): void => {
  *   `enrollmentOu`. It implies `legacy`: the Line Listing app saves the
  *   enrollment org unit as `ou` and does not know `enrollmentOu`.
  * - Turn the sort into the header name analytics sorts by, and drop it when it
- *   names no line list column. This does not imply `legacy`: the Line Listing
- *   app reads a header name too. The exception is the bare `ounamehierarchy`
- *   the Line Listing app saves for the event org unit, which becomes
- *   `stageId.ounamehierarchy` and implies `legacy`.
+ *   names no line list column. Any change to the sort implies `legacy`: the
+ *   Line Listing app saves some sorts under a name this app does not
+ *   recognise, such as `programId.stageId.dimensionId` in a tracked entity
+ *   line list, or reads the renamed sort differently, such as
+ *   `stageId.ounamehierarchy`.
  * - Drop a `legend` that has no strategy or style. Older apps save
  *   `{ showKey: false }` when no legend is used. It does not imply `legacy`:
  *   it is the same visualization without a legend.

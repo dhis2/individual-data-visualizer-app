@@ -998,12 +998,12 @@ describe('normalizeApiSavedVisualization', () => {
         expect(result.columns?.[0].filter).toBe('LE:5')
     })
 
-    it('does not mark the vis legacy when it drops a legend set', () => {
+    it('marks the vis legacy when it drops a legend set', () => {
         const result = normalizeApiSavedVisualization(
             buildGroupedVis({ filter: 'LE:5' })
         )
 
-        expect(result.legacy).toBeUndefined()
+        expect(result.legacy).toBe(true)
     })
 
     it('drops a legend set on a non-numeric dimension', () => {
@@ -1026,7 +1026,7 @@ describe('normalizeApiSavedVisualization', () => {
 
         expect(result.columns?.[0].legendSet).toBeUndefined()
         expect(result.columns?.[0].filter).toBeUndefined()
-        expect(result.legacy).toBeUndefined()
+        expect(result.legacy).toBe(true)
     })
 
     it('drops a legend that only sets showKey', () => {

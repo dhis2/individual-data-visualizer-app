@@ -91,12 +91,15 @@ const findSortedHeaderName = (
 }
 
 /* Turns a saved sort into the header name analytics sorts by, or drops it when
- * it names no column of the line list. Renaming the bare hierarchy header
- * rewrites the persisted shape, so it marks the visualization legacy. */
+ * it names no column of the line list. Any change marks the visualization
+ * legacy: the Line Listing app saves sorts this app does not recognise or
+ * names differently, and saving the change in place can lose or break the
+ * sort there. */
 export const normalizeSavedSorting = (
     visualization: SavedVisualization
 ): void => {
-    const [sorting] = visualization.sorting ?? []
+    const savedSorting = visualization.sorting ?? []
+    const [sorting] = savedSorting
     const headerName =
         sorting && findSortedHeaderName(sorting.dimension, visualization)
 
@@ -104,10 +107,11 @@ export const normalizeSavedSorting = (
         ? [{ dimension: headerName, direction: sorting.direction }]
         : undefined
 
-    if (
-        headerName &&
-        isBareEventHierarchySort(sorting.dimension, visualization)
-    ) {
+    const keepsSavedSorting =
+        savedSorting.length === 0 ||
+        (savedSorting.length === 1 && headerName === sorting.dimension)
+
+    if (!keepsSavedSorting) {
         visualization.legacy = true
     }
 }
