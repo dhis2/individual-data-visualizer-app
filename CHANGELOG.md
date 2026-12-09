@@ -1,3 +1,9 @@
+## [0.1.17](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.16...v0.1.17) (2026-12-09)
+
+### Bug Fixes
+
+* keep the org unit hierarchy sort of a Line Listing event line list (DHIS2-22683) ([#543](https://github.com/dhis2/individual-data-visualizer-app/issues/543)) ([2133f80](https://github.com/dhis2/individual-data-visualizer-app/commit/2133f80569456f835a03c78f5a12497299bd5220))
+
 ## [0.1.16](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.15...v0.1.16) (2026-12-08)
 
 ### Bug Fixes
