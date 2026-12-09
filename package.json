@@ -70,7 +70,7 @@
         "vitest-canvas-mock": "^1.2.0"
     },
     "dependencies": {
-        "@dhis2/analytics": "git+https://github.com/d2-ci/analytics.git#356fe5fe7c699d82a52bfdd5f9990ccec9a1a4b5",
+        "@dhis2/analytics": "git+https://github.com/d2-ci/analytics.git#96b2ec81931a0423a1b6a3179283d9776029eaae",
         "@dhis2/app-runtime": "^3.17.6",
         "@dhis2/ui": "^10.22.0",
         "@dnd-kit/core": "^6.3.1",
