@@ -1,3 +1,9 @@
+## [0.1.18](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.17...v0.1.18) (2026-12-09)
+
+### Bug Fixes
+
+* search the attributes of a tracked entity type data source (DHIS2-22702) ([#547](https://github.com/dhis2/individual-data-visualizer-app/issues/547)) ([19b454d](https://github.com/dhis2/individual-data-visualizer-app/commit/19b454dc8b5428ccb5ef8000a98d8f87eeb65894))
+
 ## [0.1.17](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.16...v0.1.17) (2026-12-09)
 
 ### Bug Fixes
