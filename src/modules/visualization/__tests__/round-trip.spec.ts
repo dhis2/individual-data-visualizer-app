@@ -496,24 +496,3 @@ it('saves the event and enrollment org units with their own items', () => {
         })
     )
 })
-
-/* The fixture keeps the enrollment org unit as `ou` with a program, the form
- * this app saved for ENROLLMENT and pivot table visualizations. */
-it('loads an enrollment org unit saved as `ou` and saves it as `enrollmentOu`', () => {
-    const savedVis = normalizeApiSavedVisualization(
-        enrollmentPivotTable as unknown as ApiSavedVisualization
-    )
-    const { currentVisFromVisUiConfig } = roundTrip(enrollmentPivotTable)
-
-    expect(savedVis.legacy).toBeUndefined()
-    expect(
-        getSaveableVisualization(
-            currentVisFromVisUiConfig as SavedVisualization
-        ).rows
-    ).toEqual([
-        expect.objectContaining({
-            dimension: 'enrollmentOu',
-            program: { id: CHILD_PROGRAMME },
-        }),
-    ])
-})

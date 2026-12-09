@@ -114,13 +114,20 @@ const applyProgramStageContext = (
 }
 
 /* An `ou` with a program and no stage is the enrollment org unit. Line
- * Listing and Event Reports save it as a bare `ou` with a top-level program,
- * which applyProgramStageContext turns into this shape; their top-level
- * program already marks them legacy, so the rename doesn't. */
-const upgradeEnrollmentOu = (dim: DimensionRecord): DimensionRecord =>
-    dim.dimension === 'ou' && dim.program?.id && !dim.programStage
-        ? { ...dim, dimension: 'enrollmentOu' }
-        : dim
+ * Listing saves it this way in a tracked entity line list, and as a bare `ou`
+ * with a top-level program in event and enrollment line lists, which
+ * applyProgramStageContext turns into this shape. Line Listing does not know
+ * `enrollmentOu`, so the rename marks the vis legacy. */
+const upgradeEnrollmentOu = (
+    dim: DimensionRecord,
+    vis: SavedVisualization
+): DimensionRecord => {
+    if (dim.dimension !== 'ou' || !dim.program?.id || dim.programStage) {
+        return dim
+    }
+    vis.legacy = true
+    return { ...dim, dimension: 'enrollmentOu' }
+}
 
 /* In a tracked entity line list the Line Listing app saves the items of a
  * program's period and status dimensions as `programId.itemId`
@@ -168,7 +175,7 @@ const normalizeLegacyDimension = (
         return renamed
     }
     return stripProgramPrefixFromItems(
-        upgradeEnrollmentOu(applyProgramStageContext(renamed, context)),
+        upgradeEnrollmentOu(applyProgramStageContext(renamed, context), vis),
         vis
     )
 }
@@ -332,7 +339,9 @@ const inferLegacyHideFlags = (vis: SavedVisualization): void => {
  * - Mark output as `legacy: true` whenever any of the above upgraded the
  *   persisted shape, so the vis cannot be overwritten in place — only "Save
  *   as" is allowed. Overwriting would silently persist in the canonical
- *   format, breaking older apps that still read the legacy shape.
+ *   format, breaking older apps that still read the legacy shape. A rewrite
+ *   that saves back something the Line Listing app reads the same way, and
+ *   that shows the same visualization, does not imply `legacy`.
  * - Drop a dimension's `legendSet` when it cannot apply, ie. the dimension is not
  *   numeric or is a program indicator, or it carries a filter that is not a
  *   legend `IN:` filter. A program indicator's legend `IN:` filter goes with
@@ -349,11 +358,11 @@ const inferLegacyHideFlags = (vis: SavedVisualization): void => {
  *   other, though no known client saves that. A type analytics does not
  *   support for a cell value, and `DEFAULT` on an item whose own type is
  *   unsupported (such as NONE), become the fallback type; ER let users save
- *   both. Neither implies `legacy`: only ER visualizations carry these, and
- *   they are legacy already.
+ *   both. Neither implies `legacy`: the Line Listing app has no pivot tables,
+ *   and the visualization shows the same values.
  * - Rename an `ou` with a program and no stage, the enrollment org unit, to
- *   `enrollmentOu`. It does not imply `legacy`: an older app's visualization
- *   is already marked legacy by its top-level program.
+ *   `enrollmentOu`. It implies `legacy`: the Line Listing app saves the
+ *   enrollment org unit as `ou` and does not know `enrollmentOu`.
  * - Turn the sort into the header name analytics sorts by, and drop it when it
  *   names no line list column. This does not imply `legacy`: the Line Listing
  *   app reads a header name too. The exception is the bare `ounamehierarchy`

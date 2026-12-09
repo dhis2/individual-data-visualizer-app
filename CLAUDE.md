@@ -407,8 +407,9 @@ therefore sets it only for TRACKED_ENTITY_INSTANCE.
 - **Event org unit**: `ou` with `programStage` → compound `stageId.ou`
 - **Enrollment org unit**: `enrollmentOu` → compound `programId.enrollmentOu`. It is saved as
   `enrollmentOu` with a program qualifier whatever the outputType or visType. A saved
-  visualization may carry it as `ou` with a program but no programStage;
-  `normalizeApiSavedVisualization` renames that to `enrollmentOu` on load.
+  visualization may carry it as `ou` with a program but no programStage, as Line Listing saves
+  it; `normalizeApiSavedVisualization` renames that to `enrollmentOu` on load and marks the
+  visualization legacy, since Line Listing does not know `enrollmentOu`.
 - **Registration org unit**: `ou` with `trackedEntityType` (no program/stage) → compound
   `tetId.ou`, whatever the outputType. It shares the `ou` dimension ID with the event org unit;
   the prefix (stageId vs trackedEntityTypeId) distinguishes them, and so does the absence of a
@@ -431,8 +432,8 @@ visualizations the backend keeps one item list for every `ou` dimension, so the 
 unit must not be saved as `ou`: its items would be merged with the event org unit's.
 
 The reverse (load) direction is shape-based. `normalizeApiSavedVisualization` rewrites an `ou`
-with a `program` but no `programStage` to `enrollmentOu`, without marking the visualization
-legacy. `toAppLocalDimensions` rewrites `registrationOu` to `ou`, dropping its program qualifier
+with a `program` but no `programStage` to `enrollmentOu` and marks the visualization legacy.
+`toAppLocalDimensions` rewrites `registrationOu` to `ou`, dropping its program qualifier
 so it reads like the TEI registration OU. The stage event OU (`{dimension: 'ou', programStage:
 {id}}`) and the TEI registration OU (`{dimension: 'ou'}`, no program/stage) stay `ou`.
 
@@ -554,7 +555,8 @@ for such an item in three places:
   metadata store (see [Cell value identity](#cell-value-identity)).
 - **Loading**: `normalizeApiSavedVisualization` rewrites it, through
   `replaceUnsupportedAggregationType`, which also turns an unsupported saved type into AVERAGE. ER
-  let users save both. Neither sets `legacy`: ER visualizations are legacy already.
+  let users save both. Neither sets `legacy`: Line Listing has no pivot tables, and the
+  visualization shows the same values.
 - **The analytics request** (`getCellValueAnalyticsRequestParams`): a visualization saved with
   `DEFAULT` can still meet an unsupported item when the item's type changed after saving.
 
