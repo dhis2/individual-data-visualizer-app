@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@dhis2/analytics':
-        specifier: git+https://github.com/d2-ci/analytics.git#356fe5fe7c699d82a52bfdd5f9990ccec9a1a4b5
-        version: https://codeload.github.com/d2-ci/analytics/tar.gz/356fe5fe7c699d82a52bfdd5f9990ccec9a1a4b5(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(@dhis2/ui@10.23.0(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1)))(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1))
+        specifier: git+https://github.com/d2-ci/analytics.git#96b2ec81931a0423a1b6a3179283d9776029eaae
+        version: https://codeload.github.com/d2-ci/analytics/tar.gz/96b2ec81931a0423a1b6a3179283d9776029eaae(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(@dhis2/ui@10.23.0(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1)))(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1))
       '@dhis2/app-runtime':
         specifier: ^3.17.6
         version: 3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -1590,8 +1590,8 @@ packages:
       react-dom: ^16.13 || ^18
       styled-jsx: ^4
 
-  '@dhis2/analytics@https://codeload.github.com/d2-ci/analytics/tar.gz/356fe5fe7c699d82a52bfdd5f9990ccec9a1a4b5':
-    resolution: {gitHosted: true, integrity: sha512-FFhv85UOCT+c3CpbS/gzvhZE5xRbPsCXLWXMng3FU65vzAHwB7H3lxhqFlWfl82kHr6XNnvwTCzogFVj+jeqjg==, tarball: https://codeload.github.com/d2-ci/analytics/tar.gz/356fe5fe7c699d82a52bfdd5f9990ccec9a1a4b5}
+  '@dhis2/analytics@https://codeload.github.com/d2-ci/analytics/tar.gz/96b2ec81931a0423a1b6a3179283d9776029eaae':
+    resolution: {gitHosted: true, integrity: sha512-ZxSDvdzrM6Fqs+flJmbjb5Syj0ExoyOFzjKuxIqP7L5ymNVbQFsrqbL1/hEQR/LzRtqCxTX/ovDVf36Dgoi+Jg==, tarball: https://codeload.github.com/d2-ci/analytics/tar.gz/96b2ec81931a0423a1b6a3179283d9776029eaae}
     version: 29.10.2
     peerDependencies:
       '@dhis2/app-runtime': ^3
@@ -10420,7 +10420,7 @@ snapshots:
       react-dom: 18.3.1(react@18.3.1)
       styled-jsx: 4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1)
 
-  '@dhis2/analytics@https://codeload.github.com/d2-ci/analytics/tar.gz/356fe5fe7c699d82a52bfdd5f9990ccec9a1a4b5(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(@dhis2/ui@10.23.0(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1)))(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1))':
+  '@dhis2/analytics@https://codeload.github.com/d2-ci/analytics/tar.gz/96b2ec81931a0423a1b6a3179283d9776029eaae(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(@dhis2/ui@10.23.0(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1)))(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.16(supports-color@10.2.2))(react@18.3.1))':
     dependencies:
       '@dhis2/app-runtime': 3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@dhis2/d2-i18n': 1.2.0
