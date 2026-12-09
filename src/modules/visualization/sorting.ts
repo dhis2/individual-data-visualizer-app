@@ -11,6 +11,7 @@ import type {
     CurrentVisualization,
     DimensionId,
     OutputType,
+    SavedVisualization,
     Sorting,
 } from '@types'
 
@@ -46,6 +47,17 @@ const isSameColumn = (a: SortColumn, b: SortColumn): boolean =>
 const getWireDimension = (headerName: string): string =>
     headerName.slice(headerName.lastIndexOf('.') + 1)
 
+/* The Line Listing app saves a sort on the event org unit with the hierarchy
+ * shown as the bare `ounamehierarchy`, while its header is
+ * `stageId.ounamehierarchy`. In events/query the bare name always means the
+ * event org unit. */
+const isBareEventHierarchySort = (
+    savedDimension: string,
+    visualization: CurrentVisualization
+): boolean =>
+    visualization.outputType === 'EVENT' &&
+    savedDimension === OU_NAME_HIERARCHY_HEADER
+
 /* The Line Listing app saves a sort on a column whose header has no prefix
  * under the column's dimension id (`eventDate`) instead of its header name
  * (`eventdate`), and analytics rejects the dimension id. */
@@ -61,6 +73,13 @@ const findSortedHeaderName = (
         return savedDimension
     }
 
+    if (isBareEventHierarchySort(savedDimension, visualization)) {
+        return headerNames.find(
+            (headerName) =>
+                getWireDimension(headerName) === OU_NAME_HIERARCHY_HEADER
+        )
+    }
+
     const wireDimension =
         getHeadersMap(visualization)[savedDimension as DimensionId]
 
@@ -71,18 +90,26 @@ const findSortedHeaderName = (
         : undefined
 }
 
-/* A saved sort as the header name analytics sorts by, or nothing when it
- * names no column of the line list. */
+/* Turns a saved sort into the header name analytics sorts by, or drops it when
+ * it names no column of the line list. Renaming the bare hierarchy header
+ * rewrites the persisted shape, so it marks the visualization legacy. */
 export const normalizeSavedSorting = (
-    visualization: CurrentVisualization
-): Sorting[] | undefined => {
+    visualization: SavedVisualization
+): void => {
     const [sorting] = visualization.sorting ?? []
     const headerName =
         sorting && findSortedHeaderName(sorting.dimension, visualization)
 
-    return headerName
+    visualization.sorting = headerName
         ? [{ dimension: headerName, direction: sorting.direction }]
         : undefined
+
+    if (
+        headerName &&
+        isBareEventHierarchySort(sorting.dimension, visualization)
+    ) {
+        visualization.legacy = true
+    }
 }
 
 export const getVisUiConfigSorting = (

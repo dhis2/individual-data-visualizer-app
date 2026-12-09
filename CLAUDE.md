@@ -589,7 +589,9 @@ applies only the sort, not other pending changes.
 On load, `normalizeApiSavedVisualization` turns the saved sort into a header name and drops it when
 it names no column. The Line Listing app saves a column whose header has no prefix under its
 dimension ID (`eventDate`), which analytics rejects (E7224); this app saves the header name, which
-the Line Listing app reads as well.
+the Line Listing app reads as well. The Line Listing app saves an event line list sorted by the event
+org unit with the hierarchy shown as the bare `ounamehierarchy`; on load it becomes the column's
+header name, `stageId.ounamehierarchy`, and the visualization is marked legacy.
 
 ## Grouping values by legend
 
