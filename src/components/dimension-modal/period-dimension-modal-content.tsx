@@ -15,7 +15,7 @@ import {
 } from '@hooks'
 import { getStartEndDate, isStartEndDate } from '@modules/utils/dates'
 import {
-    getVisUiConfigPlainItemIdsByDimension,
+    getVisUiConfigItemsByDimension,
     setVisUiConfigItemsByDimension,
 } from '@store/vis-ui-config-slice.js'
 import type { DimensionMetadataItem, MetadataItem } from '@types'
@@ -101,7 +101,7 @@ export const PeriodDimensionModalContent: FC<
     const addMetadata = useAddMetadata()
 
     const selectedIds = useAppSelector((state) =>
-        getVisUiConfigPlainItemIdsByDimension(state, dimension?.id)
+        getVisUiConfigItemsByDimension(state, dimension?.id)
     )
 
     const selectedIdsMetadata = useMetadataItems(selectedIds)

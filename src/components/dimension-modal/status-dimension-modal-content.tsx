@@ -4,7 +4,7 @@ import { Checkbox } from '@dhis2/ui'
 import { useAppDispatch, useAppSelector } from '@hooks'
 import { getStatusNames } from '@modules/status'
 import {
-    getVisUiConfigPlainItemIdsByDimension,
+    getVisUiConfigItemsByDimension,
     setVisUiConfigItemsByDimension,
 } from '@store/vis-ui-config-slice'
 import type { DimensionMetadataItem } from '@types'
@@ -33,7 +33,7 @@ export const StatusDimensionModalContent: FC<
     const statusNames = getStatusNames()
 
     const selectedIds = useAppSelector((state) =>
-        getVisUiConfigPlainItemIdsByDimension(state, dimension?.id)
+        getVisUiConfigItemsByDimension(state, dimension?.id)
     )
 
     const { mode, onModeChange } = useItemsFilterRadioMode(dimension)

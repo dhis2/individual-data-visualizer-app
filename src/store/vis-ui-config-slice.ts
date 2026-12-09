@@ -1,7 +1,6 @@
 import { AXES } from '@constants/axis'
 import { DEFAULT_OPTIONS } from '@constants/options'
 import { getDefaultItemsForDimension } from '@modules/dimension/default-items'
-import { extractPlainDimensionId } from '@modules/dimension/ids'
 import { getDefaultOptions } from '@modules/options'
 import { createSelector, createSlice } from '@reduxjs/toolkit'
 import type { PayloadAction, UnknownAction } from '@reduxjs/toolkit'
@@ -422,11 +421,6 @@ export const visUiConfigSlice = createSlice({
                 filters.length === 0 &&
                 rows.length === 0
         ),
-        getVisUiConfigPlainItemIdsByDimension: createSelector(
-            (state: VisUiConfigState, dimensionId: string) =>
-                state.itemsByDimension[dimensionId] || EMPTY_STRING_ARRAY,
-            (items) => items.map(extractPlainDimensionId)
-        ),
     },
 })
 
@@ -462,5 +456,4 @@ export const {
     getVisUiConfigRepetitionsByDimension,
     getVisUiConfigLayoutAllDimensionIds,
     getVisUiConfigLayoutIsEmpty,
-    getVisUiConfigPlainItemIdsByDimension,
 } = visUiConfigSlice.selectors

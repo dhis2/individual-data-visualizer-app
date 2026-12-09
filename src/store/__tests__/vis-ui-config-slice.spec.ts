@@ -5,7 +5,6 @@ import {
     visUiConfigSlice,
     initialState,
     getVisUiConfigLayoutIsEmpty,
-    getVisUiConfigPlainItemIdsByDimension,
     type VisUiConfigState,
 } from '../vis-ui-config-slice'
 
@@ -492,51 +491,6 @@ describe('getVisUiConfigLayoutIsEmpty', () => {
         expect(getVisUiConfigLayoutIsEmpty(state)).toBe(
             getVisUiConfigLayoutIsEmpty(state)
         )
-    })
-})
-
-describe('getVisUiConfigPlainItemIdsByDimension', () => {
-    it('returns an empty array for an unknown dimensionId', () => {
-        const state = createRootState({ itemsByDimension: {} })
-        expect(getVisUiConfigPlainItemIdsByDimension(state, 'unknown')).toEqual(
-            []
-        )
-    })
-
-    it('strips the stage prefix and returns plain dimensionIds', () => {
-        const state = createRootState({
-            itemsByDimension: {
-                'stage1.dim1': ['stage1.item1', 'stage1.item2'],
-            },
-        })
-        expect(
-            getVisUiConfigPlainItemIdsByDimension(state, 'stage1.dim1')
-        ).toEqual(['item1', 'item2'])
-    })
-
-    it('passes through plain ids that have no prefix', () => {
-        const state = createRootState({
-            itemsByDimension: { dim1: ['item1', 'item2'] },
-        })
-        expect(getVisUiConfigPlainItemIdsByDimension(state, 'dim1')).toEqual([
-            'item1',
-            'item2',
-        ])
-    })
-
-    it('memoizes: returns the same array reference when items are unchanged', () => {
-        const state = createRootState({
-            itemsByDimension: { 'stage1.dim1': ['stage1.item1'] },
-        })
-        const first = getVisUiConfigPlainItemIdsByDimension(
-            state,
-            'stage1.dim1'
-        )
-        const second = getVisUiConfigPlainItemIdsByDimension(
-            state,
-            'stage1.dim1'
-        )
-        expect(first).toBe(second)
     })
 })
 

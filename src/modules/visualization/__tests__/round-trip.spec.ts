@@ -5,6 +5,7 @@ import legacyEnrollmentPivotTable from '@modules/visualization/__fixtures__/roun
 import legacyEventLineList from '@modules/visualization/__fixtures__/round-trip/legacy/event-line-list.json'
 import legacyEventPivotTableAttribute from '@modules/visualization/__fixtures__/round-trip/legacy/event-pivot-table-attribute.json'
 import legacyEventPivotTableCustomValue from '@modules/visualization/__fixtures__/round-trip/legacy/event-pivot-table-custom-value.json'
+import lineListingTrackedEntityLineList from '@modules/visualization/__fixtures__/round-trip/legacy/tracked-entity-line-list-line-listing.json'
 import enrollmentLineList from '@modules/visualization/__fixtures__/round-trip/saved/enrollment-line-list.json'
 import enrollmentPivotTableEventAndEnrollmentOu from '@modules/visualization/__fixtures__/round-trip/saved/enrollment-pivot-table-event-and-enrollment-ou.json'
 import enrollmentPivotTable from '@modules/visualization/__fixtures__/round-trip/saved/enrollment-pivot-table.json'
@@ -315,6 +316,21 @@ const legacyCases: RoundTripCase[] = [
             filters: [sidebarIds.stage(CHILD_PROGRAMME, BIRTH, 'ou')],
         },
     },
+    {
+        name: 'a tracked entity line list from the Line Listing app',
+        fixture: lineListingTrackedEntityLineList,
+        expectedLayout: {
+            columns: [
+                sidebarIds.registration('ou'),
+                sidebarIds.enrollment(CHILD_PROGRAMME, 'enrollmentOu'),
+                sidebarIds.enrollment(CHILD_PROGRAMME, 'enrollmentDate'),
+                sidebarIds.enrollment(CHILD_PROGRAMME, 'programStatus'),
+                sidebarIds.dataElement(BIRTH, 'UXz7xuGCEhU'),
+            ],
+            rows: [],
+            filters: [],
+        },
+    },
 ]
 
 /* The steps the app takes to load a visualization and then press Update
@@ -419,6 +435,21 @@ it('saves a legacy data element cell value with the root stage', () => {
             currentVisFromVisUiConfig as SavedVisualization
         ).value
     ).toEqual({ id: 'UXz7xuGCEhU', programStage: { id: BIRTH } })
+})
+
+/* The Line Listing app saves these items as `IpHINAT79UW.LAST_12_MONTHS` and
+ * `IpHINAT79UW.ACTIVE`. */
+it('reads the period and status items of a Line Listing tracked entity line list without their program prefix', () => {
+    const { visUiConfigFromCurrentVis } = roundTrip(
+        lineListingTrackedEntityLineList
+    )
+
+    expect(visUiConfigFromCurrentVis.itemsByDimension).toMatchObject({
+        [sidebarIds.enrollment(CHILD_PROGRAMME, 'enrollmentDate')]: [
+            'LAST_12_MONTHS',
+        ],
+        [sidebarIds.enrollment(CHILD_PROGRAMME, 'programStatus')]: ['ACTIVE'],
+    })
 })
 
 it('keeps the fixed header options from load to save', () => {

@@ -1,24 +1,20 @@
 import { ouIdHelper } from '@dhis2/analytics'
 import i18n from '@dhis2/d2-i18n'
-import { extractPlainDimensionId } from '@modules/dimension/ids'
 import { getStartEndDateFormatter, isStartEndDate } from '@modules/utils/dates'
 import type { MetadataItem } from '@types'
 
 type ItemMetadataItems = Record<string, MetadataItem | undefined>
 
-export const getItemMetadataIds = (itemIds: string[]): string[] => {
-    const ids = new Set<string>()
-
-    for (const id of itemIds) {
-        ids.add(
-            ouIdHelper.hasLevelPrefix(id) || ouIdHelper.hasGroupPrefix(id)
-                ? ouIdHelper.removePrefix(id)
-                : extractPlainDimensionId(id)
+export const getItemMetadataIds = (itemIds: string[]): string[] =>
+    Array.from(
+        new Set(
+            itemIds.map((id) =>
+                ouIdHelper.hasLevelPrefix(id) || ouIdHelper.hasGroupPrefix(id)
+                    ? ouIdHelper.removePrefix(id)
+                    : id
+            )
         )
-    }
-
-    return Array.from(ids)
-}
+    )
 
 /* Org unit levels and groups are collapsed into one "Levels: a, b" entry each,
  * rather than listed alongside the individually selected org units. */
@@ -51,11 +47,10 @@ export const getItemDisplayNames = ({
         } else if (ouIdHelper.hasGroupPrefix(id)) {
             groupIds.push(ouIdHelper.removePrefix(id))
         } else {
-            const plainId = extractPlainDimensionId(id)
             displayNames.push(
-                isStartEndDate(plainId)
-                    ? formatStartEndDate(plainId)
-                    : (metadataItems[plainId]?.name ?? id)
+                isStartEndDate(id)
+                    ? formatStartEndDate(id)
+                    : (metadataItems[id]?.name ?? id)
             )
         }
     }
