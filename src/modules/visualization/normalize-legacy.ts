@@ -202,6 +202,108 @@ const normalizeCellValue = (
     )
 }
 
+type TopLevelFilterFields = Pick<
+    ApiSavedVisualization,
+    'orgUnitField' | 'programStatus'
+>
+
+const getTopLevelFilters = ({
+    orgUnitField,
+    programStatus,
+}: TopLevelFilterFields): DimensionRecord[] => [
+    ...(orgUnitField
+        ? [{ dimension: 'ou', items: [{ id: orgUnitField }] }]
+        : []),
+    ...(programStatus
+        ? [{ dimension: 'programStatus', items: [{ id: programStatus }] }]
+        : []),
+]
+
+/* Dropping a dimension rewrites the persisted shape, so it flips `legacy`
+ * the same way the conversions do. */
+const dropLegacyDimensions = (
+    dims: DimensionRecord[],
+    vis: SavedVisualization
+): DimensionRecord[] => {
+    const kept = dims.filter(
+        (dim) => !DROPPED_LEGACY_DIMENSIONS.has(dim.dimension)
+    )
+    if (kept.length !== dims.length) {
+        vis.legacy = true
+    }
+    return kept
+}
+
+const normalizeAxis = (
+    dims: DimensionRecord[],
+    context: LegacyDimensionContext,
+    vis: SavedVisualization
+): DimensionRecord[] =>
+    dropInvalidGrouping(
+        dropLegacyDimensions(dims, vis).map((dim) =>
+            normalizeLegacyDimension(dim, context, vis)
+        )
+    )
+
+const addTopLevelProgramDimension = (
+    vis: SavedVisualization,
+    program: ApiSavedVisualization['program']
+): void => {
+    if (!program || vis.programDimensions?.some((p) => p.id === program.id)) {
+        return
+    }
+    vis.programDimensions = [...(vis.programDimensions ?? []), program]
+}
+
+/* A `timeField` holding a known backend enum value has been materialised into
+ * a concrete time dimension; keep it only when it holds a data element or
+ * attribute UID, which the analytics request still needs. Dropping a
+ * known-enum `timeField` is an upgrade. */
+const normalizeTimeField = (
+    vis: SavedVisualization,
+    timeField: string | undefined
+): void => {
+    if (typeof timeField !== 'string') {
+        return
+    }
+    if (KNOWN_TIME_FIELD_VALUES.has(timeField)) {
+        vis.legacy = true
+    } else {
+        vis.timeField = timeField
+    }
+}
+
+type DefaultableFields = Pick<
+    ApiSavedVisualization,
+    'legend' | 'sortOrder' | 'topLimit'
+>
+
+const keepNonDefaultFields = (
+    vis: SavedVisualization,
+    { legend, sortOrder, topLimit }: DefaultableFields
+): void => {
+    if (isPopulatedLegendOption(legend)) {
+        vis.legend = legend
+    }
+    if (sortOrder !== 0) {
+        vis.sortOrder = sortOrder
+    }
+    if (topLimit !== 0) {
+        vis.topLimit = topLimit
+    }
+}
+
+/* Legacy visualizations don't set the hide flags reliably, so they are
+ * inferred from the text. The apps that produced them never generated a
+ * title, so an empty title means "no title" rather than "auto generated". */
+const inferLegacyHideFlags = (vis: SavedVisualization): void => {
+    if (!vis.legacy) {
+        return
+    }
+    vis.hideTitle = !isPopulatedString(vis.title)
+    vis.hideSubtitle = !isPopulatedString(vis.subtitle)
+}
+
 /**
  * Legacy → canonical normalisation for saved visualizations received from the
  * eventVisualizations API. Converts the legacy shapes (old line-listing
@@ -299,88 +401,20 @@ export const normalizeApiSavedVisualization = (
         normalizedVis.legacy = true
     }
 
-    const rawFilters = [
-        ...filters,
-        ...(orgUnitField
-            ? [{ dimension: 'ou', items: [{ id: orgUnitField }] }]
-            : []),
-        ...(programStatus
-            ? [{ dimension: 'programStatus', items: [{ id: programStatus }] }]
-            : []),
-    ]
-
-    /* Dropping a dimension rewrites the persisted shape, so it flips `legacy`
-     * the same way the conversions above do. */
-    const dropLegacyDimensions = (dims: DimensionRecord[]) => {
-        const kept = dims.filter(
-            (dim) => !DROPPED_LEGACY_DIMENSIONS.has(dim.dimension)
-        )
-        if (kept.length !== dims.length) {
-            normalizedVis.legacy = true
-        }
-        return kept
-    }
-
-    normalizedVis.columns = dropInvalidGrouping(
-        dropLegacyDimensions(columns).map((dim) =>
-            normalizeLegacyDimension(dim, context, normalizedVis)
-        )
-    )
-    normalizedVis.rows = dropInvalidGrouping(
-        dropLegacyDimensions(rows).map((dim) =>
-            normalizeLegacyDimension(dim, context, normalizedVis)
-        )
-    )
-    normalizedVis.filters = dropInvalidGrouping(
-        dropLegacyDimensions(rawFilters).map((dim) =>
-            normalizeLegacyDimension(dim, context, normalizedVis)
-        )
+    normalizedVis.columns = normalizeAxis(columns, context, normalizedVis)
+    normalizedVis.rows = normalizeAxis(rows, context, normalizedVis)
+    normalizedVis.filters = normalizeAxis(
+        [...filters, ...getTopLevelFilters({ orgUnitField, programStatus })],
+        context,
+        normalizedVis
     )
 
-    if (
-        program &&
-        !normalizedVis.programDimensions?.some((p) => p.id === program.id)
-    ) {
-        normalizedVis.programDimensions = [
-            ...(normalizedVis.programDimensions ?? []),
-            program,
-        ]
-    }
-
-    // `timeField` holding a known backend enum value has been materialised
-    // into a concrete time dimension above; keep it only when it holds a
-    // data-element / attribute UID (non-legacy usage that the analytics
-    // request still needs). Dropping a known-enum `timeField` is an upgrade.
-    const preserveTimeField =
-        typeof timeField === 'string' && !KNOWN_TIME_FIELD_VALUES.has(timeField)
-    if (preserveTimeField) {
-        normalizedVis.timeField = timeField
-    } else if (typeof timeField === 'string') {
-        normalizedVis.legacy = true
-    }
-
+    addTopLevelProgramDimension(normalizedVis, program)
+    normalizeTimeField(normalizedVis, timeField)
     normalizeSavedSorting(normalizedVis)
-
-    if (isPopulatedLegendOption(legend)) {
-        normalizedVis.legend = legend
-    }
-
-    if (sortOrder !== 0) {
-        normalizedVis.sortOrder = sortOrder
-    }
-    if (topLimit !== 0) {
-        normalizedVis.topLimit = topLimit
-    }
-
+    keepNonDefaultFields(normalizedVis, { legend, sortOrder, topLimit })
     normalizeCellValue(normalizedVis, context.stageRef)
-
-    /* Legacy visualizations don't set the hide flags reliably, so they are
-     * inferred from the text. The apps that produced them never generated a
-     * title, so an empty title means "no title" rather than "auto generated". */
-    if (normalizedVis.legacy) {
-        normalizedVis.hideTitle = !isPopulatedString(normalizedVis.title)
-        normalizedVis.hideSubtitle = !isPopulatedString(normalizedVis.subtitle)
-    }
+    inferLegacyHideFlags(normalizedVis)
 
     return normalizedVis
 }
