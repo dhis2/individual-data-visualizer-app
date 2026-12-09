@@ -8,7 +8,7 @@ import {
     useRootOrgUnits,
 } from '@hooks'
 import {
-    getVisUiConfigPlainItemIdsByDimension,
+    getVisUiConfigItemsByDimension,
     setVisUiConfigItemsByDimension,
 } from '@store/vis-ui-config-slice.js'
 import type {
@@ -76,7 +76,7 @@ export const OrgUnitDimensionModalContent: FC<
     )
 
     const selectedIds = useAppSelector((state) =>
-        getVisUiConfigPlainItemIdsByDimension(state, dimension?.id)
+        getVisUiConfigItemsByDimension(state, dimension?.id)
     )
 
     const selectedIdsMetadata = useMetadataItems(
