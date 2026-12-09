@@ -616,10 +616,10 @@ it names no column. The Line Listing app saves a column whose header has no pref
 dimension ID (`eventDate`), which analytics rejects (E7224); this app saves the header name, which
 the Line Listing app reads as well. The Line Listing app saves an event line list sorted by the event
 org unit with the hierarchy shown as the bare `ounamehierarchy`; on load it becomes the column's
-header name, `stageId.ounamehierarchy`. Any change to the saved sort marks the visualization
-legacy, as some of these break or lose the sort in the Line Listing app: it saves a stage item sort in
-a tracked entity line list as `programId.stageId.dimensionId`, which this app does not recognise
-and drops.
+header name, `stageId.ounamehierarchy`. In a tracked entity line list the Line Listing app saves a
+stage item sort as `programId.stageId.dimensionId`; on load it becomes the header name
+`stageId.dimensionId`. Any change to the saved sort marks the visualization legacy, as saving it in
+place can break or lose the sort in the Line Listing app.
 
 ## Grouping values by legend
 

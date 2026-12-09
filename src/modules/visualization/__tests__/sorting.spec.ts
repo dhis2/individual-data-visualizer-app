@@ -140,6 +140,46 @@ describe('loading a sorted visualization', () => {
         expect(loadSorting({ sorting: [] })).toBeUndefined()
     })
 
+    describe('on a stage item of a tracked entity line list', () => {
+        const dataElementColumn: DimensionRecord = {
+            dimension: 'de1',
+            dimensionType: 'PROGRAM_DATA_ELEMENT',
+            program: { id: PROGRAM_ID },
+            programStage: { id: STAGE_ID },
+        }
+        const loadStageItemSorted = (dimension: string) =>
+            loadSorted({
+                outputType: 'TRACKED_ENTITY_INSTANCE',
+                trackedEntityType: { id: TET_ID, name: 'Person' },
+                columns: [dataElementColumn],
+                sorting: [{ dimension, direction: 'ASC' }],
+            })
+
+        it('reads the program-prefixed sort the Line Listing app saves as the header name', () => {
+            const loaded = loadStageItemSorted(`${PROGRAM_ID}.${STAGE_ID}.de1`)
+
+            expect(loaded.sorting).toEqual([
+                { dimension: `${STAGE_ID}.de1`, direction: 'ASC' },
+            ])
+            expect(loaded.legacy).toBe(true)
+        })
+
+        it('keeps a sort saved with the header name', () => {
+            const loaded = loadStageItemSorted(`${STAGE_ID}.de1`)
+
+            expect(loaded.sorting).toEqual([
+                { dimension: `${STAGE_ID}.de1`, direction: 'ASC' },
+            ])
+            expect(loaded.legacy).toBeUndefined()
+        })
+
+        it('drops a sort prefixed with a program that is not in the layout', () => {
+            expect(
+                loadStageItemSorted(`otherProgram.${STAGE_ID}.de1`).sorting
+            ).toBeUndefined()
+        })
+    })
+
     describe('on the event org unit with the hierarchy shown', () => {
         const eventOuColumn: DimensionRecord = {
             dimension: 'ou',

@@ -377,11 +377,9 @@ const inferLegacyHideFlags = (vis: SavedVisualization): void => {
  *   `enrollmentOu`. It implies `legacy`: the Line Listing app saves the
  *   enrollment org unit as `ou` and does not know `enrollmentOu`.
  * - Turn the sort into the header name analytics sorts by, and drop it when it
- *   names no line list column. Any change to the sort implies `legacy`: the
- *   Line Listing app saves some sorts under a name this app does not
- *   recognise, such as `programId.stageId.dimensionId` in a tracked entity
- *   line list, or reads the renamed sort differently, such as
- *   `stageId.ounamehierarchy`.
+ *   names no line list column. Any change to the sort implies `legacy`:
+ *   saving it in place can break or lose the sort in the Line Listing app,
+ *   which does not read `stageId.ounamehierarchy`, for example.
  * - Drop a `legend` that has no strategy or style. Older apps save
  *   `{ showKey: false }` when no legend is used. It does not imply `legacy`:
  *   it is the same visualization without a legend.
