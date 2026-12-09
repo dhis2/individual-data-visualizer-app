@@ -725,6 +725,28 @@ describe('normalizeApiSavedVisualization', () => {
         expect(result.legacy).toBe(true)
     })
 
+    it('turns a top-level `eventStatus` into an event status filter on the stage', () => {
+        const result = normalizeApiSavedVisualization(
+            buildApiVis({
+                type: 'PIVOT_TABLE',
+                program: { id: PID },
+                programStage: { id: SID },
+                eventStatus: 'ACTIVE',
+            } as Partial<ApiSavedVisualization>)
+        )
+
+        expect(result.filters).toEqual([
+            {
+                dimension: 'eventStatus',
+                items: [{ id: 'ACTIVE' }],
+                program: { id: PID },
+                programStage: { id: SID },
+            },
+        ])
+        expect(result).not.toHaveProperty('eventStatus')
+        expect(result.legacy).toBe(true)
+    })
+
     it('honours an explicit incoming legacy flag', () => {
         const result = normalizeApiSavedVisualization(
             buildApiVis({ legacy: true } as Partial<ApiSavedVisualization>)
