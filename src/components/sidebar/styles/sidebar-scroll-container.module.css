@@ -1,0 +1,17 @@
+.container {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #c7cfd6 transparent;
+    gap: 5px;
+    padding-inline: 4px;
+    padding-block-end: 4px;
+    margin-inline-end: 2px;
+    transition: scrollbar-color 0.18s ease;
+}
+
+.container:hover {
+    scrollbar-color: #b2bdc7 transparent;
+}

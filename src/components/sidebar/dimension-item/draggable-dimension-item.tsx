@@ -28,6 +28,7 @@ interface DraggableDimensionItemProps {
     dimension: DimensionMetadataItem
     program?: Program
     programStage?: ProgramStage
+    disabled?: boolean
 }
 
 type DraggableDimensionItemBodyProps = DraggableDimensionItemProps & {
@@ -38,6 +39,7 @@ const DraggableDimensionItemBody: FC<DraggableDimensionItemBodyProps> = ({
     dimension,
     program,
     programStage,
+    disabled = false,
     layoutBlockedMessage,
 }) => {
     const dispatch = useAppDispatch()
@@ -94,7 +96,7 @@ const DraggableDimensionItemBody: FC<DraggableDimensionItemBodyProps> = ({
         useDimensionItemDnd({
             dimension,
             populateMetadata,
-            disabled: selected,
+            disabled: selected || disabled,
             layoutBlockedMessage,
         })
 
@@ -104,8 +106,10 @@ const DraggableDimensionItemBody: FC<DraggableDimensionItemBodyProps> = ({
             style={style}
             {...attributes}
             {...listeners}
+            tabIndex={disabled ? -1 : attributes.tabIndex}
             aria-roledescription="draggable item"
             selected={selected}
+            disabled={disabled}
             multiSelected={multiSelected}
             isDragging={isDragging}
         >
@@ -114,9 +118,10 @@ const DraggableDimensionItemBody: FC<DraggableDimensionItemBodyProps> = ({
                     name={dimension.name}
                     dimensionType={dimension.dimensionType}
                     selected={selected}
+                    disabled={disabled}
                     onClick={handleClick}
                 />
-                {!multiSelected && !layoutBlockedMessage && (
+                {!multiSelected && !layoutBlockedMessage && !disabled && (
                     <div className={styles.iconButtonWrapper}>
                         <IconButton
                             onClick={(e) => {

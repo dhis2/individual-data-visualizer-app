@@ -10,17 +10,19 @@ import {
 } from '@store/vis-ui-config-slice'
 import { renderWithAppWrapper } from '@test-utils/app-wrapper'
 import { act, fireEvent, screen } from '@testing-library/react'
-import type {
-    DimensionCardKey,
-    DimensionMetadataItem,
-    VisualizationType,
-} from '@types'
+import type { DimensionCardKey, DimensionMetadataItem } from '@types'
 import { useState } from 'react'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { DimensionList } from '../dimension-list'
 
 vi.mock('@components/sidebar/dimension-item', () => ({
-    DraggableDimensionItem: () => null,
+    DraggableDimensionItem: ({
+        dimension,
+        disabled,
+    }: {
+        dimension: DimensionMetadataItem
+        disabled?: boolean
+    }) => <button disabled={disabled}>{dimension.name}</button>,
 }))
 
 const match: DimensionMetadataItem = {
@@ -29,6 +31,8 @@ const match: DimensionMetadataItem = {
     name: 'Weight',
     dimensionType: 'DATA_ELEMENT',
 }
+
+const TOOLTIP_OPEN_DELAY = 200
 
 const listResult: UseDimensionListResult = {
     dimensions: [],
@@ -79,12 +83,10 @@ const renderList = ({
     cardKey,
     subsectionKey,
     search,
-    visualizationType = 'LINE_LIST',
 }: {
     cardKey: DimensionCardKey
     subsectionKey?: string
     search: Search
-    visualizationType?: VisualizationType
 }) =>
     renderWithAppWrapper(
         <TestList
@@ -115,10 +117,7 @@ const renderList = ({
                             ? { [subsectionKey]: true }
                             : {},
                     },
-                    visUiConfig: {
-                        ...visUiConfigInitialState,
-                        visualizationType,
-                    },
+                    visUiConfig: visUiConfigInitialState,
                 },
             },
         }
@@ -161,17 +160,6 @@ describe('DimensionList', () => {
         ).toEqual({ enrollment: true })
     })
 
-    it('leaves its card collapsed while its dimensions can not be used', async () => {
-        const { store } = await renderList({
-            cardKey: 'enrollment-program-indicators',
-            search: { dimensions: [match], resolvedSearchTerm: 'we' },
-            visualizationType: 'PIVOT_TABLE',
-        })
-        expect(
-            store.getState().dimensionSelection.dimensionCardCollapsedStates
-        ).toEqual({ 'enrollment-program-indicators': true })
-    })
-
     it('opens its card again on the next search with matches', async () => {
         const { store } = await renderList({
             cardKey: 'enrollment',
@@ -184,5 +172,83 @@ describe('DimensionList', () => {
         expect(
             store.getState().dimensionSelection.dimensionCardCollapsedStates
         ).toEqual({ enrollment: false })
+    })
+
+    it.each([
+        {
+            hasNoData: true,
+            isDisabledByFilter: false,
+            message: 'No data found',
+        },
+        { hasNoData: false, isDisabledByFilter: false, message: 'No results' },
+        { hasNoData: true, isDisabledByFilter: true, message: 'No results' },
+    ])(
+        'shows "$message" for an empty list with hasNoData $hasNoData and isDisabledByFilter $isDisabledByFilter',
+        async ({ hasNoData, isDisabledByFilter, message }) => {
+            await renderWithAppWrapper(
+                <DimensionList
+                    {...listResult}
+                    hasNoData={hasNoData}
+                    isDisabledByFilter={isDisabledByFilter}
+                    dimensionCardKey="enrollment"
+                />
+            )
+            expect(screen.getByText(message)).toBeInTheDocument()
+        }
+    )
+
+    it('disables its items when it has a disabled message', async () => {
+        await renderWithAppWrapper(
+            <DimensionList
+                {...listResult}
+                dimensions={[match]}
+                dimensionCardKey="enrollment"
+                disabledMessage="Cannot be used"
+            />
+        )
+        expect(screen.getByRole('button', { name: 'Weight' })).toBeDisabled()
+    })
+
+    describe('disabled message tooltip', () => {
+        afterEach(() => {
+            vi.useRealTimers()
+        })
+
+        const hoverListWith = async (dimensions: DimensionMetadataItem[]) => {
+            await renderWithAppWrapper(
+                <DimensionList
+                    {...listResult}
+                    dimensions={dimensions}
+                    dimensionCardKey="enrollment"
+                    disabledMessage="Cannot be used"
+                />
+            )
+            vi.useFakeTimers()
+            fireEvent.mouseOver(screen.getByTestId('dimension-list'))
+            act(() => {
+                vi.advanceTimersByTime(TOOLTIP_OPEN_DELAY)
+            })
+        }
+
+        it('shows when a list with items is hovered', async () => {
+            await hoverListWith([match])
+            expect(screen.getByText('Cannot be used')).toBeInTheDocument()
+        })
+
+        it('does not show when an empty list is hovered', async () => {
+            await hoverListWith([])
+            expect(screen.queryByText('Cannot be used')).not.toBeInTheDocument()
+        })
+    })
+
+    it('leaves its items enabled without a disabled message', async () => {
+        await renderWithAppWrapper(
+            <DimensionList
+                {...listResult}
+                dimensions={[match]}
+                dimensionCardKey="enrollment"
+            />
+        )
+        expect(screen.getByRole('button', { name: 'Weight' })).toBeEnabled()
     })
 })

@@ -8,7 +8,7 @@ import {
 import { getDataSourceId } from '@store/dimensions-selection-slice'
 import { getUiSidebarVisible } from '@store/ui-slice'
 import cx from 'classnames'
-import { type UIEvent, useState, type FC } from 'react'
+import { useState, type FC } from 'react'
 import { CardMetadata } from './card-metadata'
 import { CardOther } from './card-other'
 import { CardsProgramWithRegistration } from './cards-program-with-registration/cards-program-with-registration'
@@ -18,6 +18,7 @@ import { CrossTetNotice } from './cross-tet-notice'
 import { DataSourceSelect } from './data-source-select/data-source-select'
 import { FilterDropdownButton } from './filter-dropdown-button'
 import { SidebarEmptyState } from './sidebar-empty-state'
+import { SidebarScrollContainer } from './sidebar-scroll-container'
 import classes from './styles/sidebar.module.css'
 import { ToggleCollapseAllButton } from './toggle-collapse-all-button'
 import { UnifiedSearchInput } from './unified-search-input'
@@ -28,10 +29,6 @@ export const Sidebar: FC = () => {
     const dataSourceId = useAppSelector(getDataSourceId)
     const dataSourceMetadataItem = useMetadataItem(dataSourceId)
     const [isScrolled, setIsScrolled] = useState(false)
-    const handleScroll = (event: UIEvent<HTMLDivElement>) => {
-        const target = event.currentTarget
-        setIsScrolled(target.scrollTop > 0)
-    }
 
     const { isDragging, width, minWidth, maxWidth, eventHandlers } =
         useResizableSidebar()
@@ -69,11 +66,7 @@ export const Sidebar: FC = () => {
                         <FilterDropdownButton />
                         <ToggleCollapseAllButton />
                     </div>
-                    <div
-                        onScroll={handleScroll}
-                        className={classes.dimensionCardsContainer}
-                        data-dnd-auto-scroll="disabled"
-                    >
+                    <SidebarScrollContainer onScrolledChange={setIsScrolled}>
                         <CrossTetNotice />
                         {isDataSourceProgramWithRegistration(
                             dataSourceMetadataItem
@@ -101,7 +94,7 @@ export const Sidebar: FC = () => {
                         )}
                         <CardMetadata />
                         <CardOther />
-                    </div>
+                    </SidebarScrollContainer>
                 </>
             )}
         </div>

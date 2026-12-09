@@ -23,10 +23,6 @@ vi.mock('@dhis2/app-runtime', () => ({
     useAlert: vi.fn(() => ({ show: vi.fn() })),
 }))
 
-vi.mock('@components/sidebar/sidebar-disabling', () => ({
-    getDimensionBlockReason: vi.fn(() => null),
-}))
-
 const mockStoreGetState = vi.fn(() => ({}))
 
 vi.mock('@hooks', () => ({
