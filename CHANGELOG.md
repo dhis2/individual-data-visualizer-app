@@ -1,3 +1,9 @@
+## [0.1.19](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.18...v0.1.19) (2026-12-09)
+
+### Bug Fixes
+
+* read program-prefixed items from Line Listing as plain items [DHIS2-22686] ([#537](https://github.com/dhis2/individual-data-visualizer-app/issues/537)) ([e1a8233](https://github.com/dhis2/individual-data-visualizer-app/commit/e1a8233867dfaff62d56d4f721116cd3e5b84993))
+
 ## [0.1.18](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.17...v0.1.18) (2026-12-09)
 
 ### Bug Fixes
