@@ -1,3 +1,13 @@
+# [1.0.0](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.20...v1.0.0) (2026-12-10)
+
+### chore
+
+* release v1 ([#553](https://github.com/dhis2/individual-data-visualizer-app/issues/553)) ([0a762ec](https://github.com/dhis2/individual-data-visualizer-app/commit/0a762ec870d8b9361bde38f183a93f88b98f7023))
+
+### BREAKING CHANGES
+
+* first stable release of Individual Data Visualizer. It needs DHIS2 2.43.3 or later.
+
 ## [0.1.20](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.19...v0.1.20) (2026-12-10)
 
 ### Bug Fixes
