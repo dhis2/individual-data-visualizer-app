@@ -88,8 +88,11 @@ After you choose a data source, the sidebar shows its dimensions in cards:
   with one section for each program stage, and a **Program indicators** card.
 - **Tracked entity type**: a registration card with the attributes of the tracked entity type.
 
+The **Program indicators** card shows only when the program has program indicators you can see.
+
 Program indicators are available in line lists only. In a pivot table, the **Program indicators**
-card is collapsed, and you cannot add its program indicators to the layout. If you try to drag one
+card is collapsed, and you cannot add its program indicators to the layout. When you open the card,
+it shows a message that program indicators can only be used in line lists. If you try to drag one
 to the layout, the app shows **Cannot be used in a Pivot table.**
 
 Two more cards can show for every data source. **Other** shows only when the server has organisation
@@ -130,10 +133,12 @@ you can add dimensions from more than one data source:
 To start again with an empty layout, choose **New** in the toolbar.
 
 To find a dimension, enter text in **Search**, or use **Filter** to show one type of dimension only:
-**Org units**, **Periods**, **Statuses**, **Data elements**, **Program attributes**, **Program
-indicators**, **Categories** or **Category option group sets**. To clear the filter, click the cross
-next to it. To open or close all cards at the same time, click **Expand all cards** or **Collapse all cards** next
-to **Search**.
+**Org units**, **Org unit group sets**, **Periods**, **Statuses**, **Data elements**, **Program
+attributes**, **Program indicators**, **Categories**, **Category option group sets** or **Users**.
+To clear the filter, click the cross next to it. A search or a filter opens the collapsed cards that
+have results, also a card that is collapsed because you cannot use its dimensions, such as the
+**Program indicators** card in a pivot table. To open or close all cards at the same time, click
+**Expand all cards** or **Collapse all cards** next to **Search**.
 
 ![The sidebar for a tracker program](resources/images/individual_data_visualizer/program-dimensions.png)
 

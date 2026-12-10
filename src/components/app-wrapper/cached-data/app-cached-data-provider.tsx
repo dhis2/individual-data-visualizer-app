@@ -3,10 +3,8 @@ import {
     useCachedData,
     type CachedData,
 } from '@components/app-wrapper/cached-data/cached-data-provider'
-import {
-    toCurrentUser,
-    type CurrentUser,
-} from '@components/app-wrapper/cached-data/current-user'
+import { toCurrentUser } from '@components/app-wrapper/cached-data/current-user'
+import { useProgramIdsWithProgramIndicators } from '@components/app-wrapper/cached-data/use-program-ids-with-program-indicators'
 import { useRelativePeriodsNames } from '@dhis2/analytics'
 /* useDataQuery, not the RTK-query hooks: the Redux store is created from this
  * data, so it does not exist yet. */
@@ -71,12 +69,21 @@ export type AppCachedData = CachedData & {
     systemSettings: TransformedSystemSettings
     rootOrgUnits: RootOrgUnitsData
     orgUnitLevels: OrgUnitLevelsData
+    programIdsWithProgramIndicators: string[]
 }
 
 const providerDataTransformation = (
     { systemSettings, rootOrgUnits, orgUnitLevels }: AppCachedQueryData,
-    relativePeriodsNames: CachedData['relativePeriodsNames'],
-    currentUser: CurrentUser
+    {
+        relativePeriodsNames,
+        currentUser,
+        programIdsWithProgramIndicators,
+    }: Pick<
+        AppCachedData,
+        | 'relativePeriodsNames'
+        | 'currentUser'
+        | 'programIdsWithProgramIndicators'
+    >
 ): AppCachedData => {
     const transformedSystemSettings: TransformedSystemSettings = {
         dateFormat: systemSettings.keyDateFormat,
@@ -95,6 +102,7 @@ const providerDataTransformation = (
         rootOrgUnits: transformedRootOrgUnits,
         orgUnitLevels: transformedOrgUnitLevels,
         relativePeriodsNames,
+        programIdsWithProgramIndicators,
     })
 }
 
@@ -106,24 +114,32 @@ export const AppCachedDataProvider: FC<{ children: ReactNode }> = ({
     const currentUserInfo = useCurrentUserInfo()
     const queryResult = useDataQuery<AppCachedQueryData>(query)
     const relativePeriods = useRelativePeriodsNames()
+    const programIdsWithProgramIndicators = useProgramIdsWithProgramIndicators()
 
     if (!currentUserInfo) {
         throw new Error('Current user info is not available')
     }
 
     const data =
-        queryResult.data && !relativePeriods.loading
-            ? providerDataTransformation(
-                  queryResult.data,
-                  relativePeriods.relativePeriodsNames,
-                  toCurrentUser(currentUserInfo)
-              )
+        queryResult.data &&
+        !relativePeriods.loading &&
+        programIdsWithProgramIndicators.data
+            ? providerDataTransformation(queryResult.data, {
+                  relativePeriodsNames: relativePeriods.relativePeriodsNames,
+                  currentUser: toCurrentUser(currentUserInfo),
+                  programIdsWithProgramIndicators:
+                      programIdsWithProgramIndicators.data,
+              })
             : undefined
 
     return (
         <CachedDataProvider
             data={data}
-            error={queryResult.error ?? relativePeriods.error}
+            error={
+                queryResult.error ??
+                relativePeriods.error ??
+                programIdsWithProgramIndicators.error
+            }
         >
             {children}
         </CachedDataProvider>
@@ -153,4 +169,10 @@ export const useRootOrgUnits = (): AppCachedData['rootOrgUnits'] => {
 export const useOrgUnitLevels = (): AppCachedData['orgUnitLevels'] => {
     const { orgUnitLevels } = useAppCachedData()
     return orgUnitLevels
+}
+export const useIsProgramWithProgramIndicators = (
+    programId: string
+): boolean => {
+    const { programIdsWithProgramIndicators } = useAppCachedData()
+    return programIdsWithProgramIndicators.includes(programId)
 }

@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-03T13:36:57.677Z\n"
-"PO-Revision-Date: 2026-12-03T13:36:57.677Z\n"
+"POT-Creation-Date: 2026-12-10T14:04:30.393Z\n"
+"PO-Revision-Date: 2026-12-10T14:04:30.393Z\n"
 
 msgid "Network error"
 msgstr "Network error"
@@ -800,6 +800,9 @@ msgstr "Category option group sets"
 
 msgid "Users"
 msgstr "Users"
+
+msgid "Program indicators can only be used in line lists."
+msgstr "Program indicators can only be used in line lists."
 
 msgid ""
 "Choose a data source above to see its dimensions, periods, and organisation "

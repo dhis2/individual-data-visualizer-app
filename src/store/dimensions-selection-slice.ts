@@ -18,6 +18,18 @@ type DimensionListLoadingStates = Partial<
     Record<DimensionListKey, DimensionListLoadingState>
 >
 type AllListLoadErrors = Array<{ listKey: string; error: EngineError }>
+/* The search and filter a list's shown items are for, or null while the list
+ * waits for its first response. */
+export type DimensionListResults = {
+    searchTerm: string
+    filter: DataSourceFilter | null
+    hasResults: boolean
+} | null
+type DimensionListResultsByCard = Partial<
+    Record<DimensionCardKey, Record<string, DimensionListResults>>
+>
+export type DimensionCardSearchResults =
+    'noSearch' | 'pending' | 'found' | 'notFound'
 
 export interface DimensionSelectionState {
     dataSourceId: string | null
@@ -26,6 +38,7 @@ export interface DimensionSelectionState {
     dimensionCardCollapsedStates: DimensionCardCollapsedStates
     dimensionSubsectionCollapsedStates: DimensionSubsectionCollapsedStates
     dimensionListLoadingStates: DimensionListLoadingStates
+    dimensionListResults: DimensionListResultsByCard
     multiSelectedDimensionIds: Array<string>
 }
 
@@ -36,6 +49,7 @@ export const initialState: DimensionSelectionState = {
     dimensionCardCollapsedStates: {},
     dimensionSubsectionCollapsedStates: {},
     dimensionListLoadingStates: {},
+    dimensionListResults: {},
     multiSelectedDimensionIds: [],
 }
 
@@ -182,6 +196,25 @@ export const dimensionSelectionSlice = createSlice({
                 delete state.dimensionSubsectionCollapsedStates[subsectionKey]
             }
         },
+        setDimensionListResults: (
+            state,
+            action: PayloadAction<{
+                cardKey: DimensionCardKey
+                listId: string
+                results: DimensionListResults
+            }>
+        ) => {
+            const { cardKey, listId, results } = action.payload
+            state.dimensionListResults[cardKey] ??= {}
+            state.dimensionListResults[cardKey][listId] = results
+        },
+        removeDimensionListResults: (
+            state,
+            action: PayloadAction<{ cardKey: DimensionCardKey; listId: string }>
+        ) => {
+            const { cardKey, listId } = action.payload
+            delete state.dimensionListResults[cardKey]?.[listId]
+        },
         setDimensionListLoadStart: (
             state,
             action: PayloadAction<DimensionListKey>
@@ -298,6 +331,31 @@ export const dimensionSelectionSlice = createSlice({
                     []
                 )
         ),
+        /* Whether the search and filter have results in any of the card's
+         * lists, once every list shows the items for the current ones. */
+        getDimensionCardSearchResults: (
+            state,
+            cardKey: DimensionCardKey
+        ): DimensionCardSearchResults => {
+            const { searchTerm, filter } = state
+            if (searchTerm === '' && filter === null) {
+                return 'noSearch'
+            }
+            const listResults = Object.values(
+                state.dimensionListResults[cardKey] ?? {}
+            )
+            const isCurrent = listResults.every(
+                (results) =>
+                    results?.searchTerm === searchTerm &&
+                    results.filter === filter
+            )
+            if (listResults.length === 0 || !isCurrent) {
+                return 'pending'
+            }
+            return listResults.some((results) => results?.hasResults)
+                ? 'found'
+                : 'notFound'
+        },
         isDimensionCardCollapsed: (state, key: DimensionCardKey) =>
             !!state.dimensionCardCollapsedStates[key],
         isDimensionSubsectionCollapsed: (state, key: string) =>
@@ -335,6 +393,8 @@ export const {
     toggleDimensionSubsectionIsCollapsed,
     removeDimensionSubsectionCollapsedState,
     expandDimensionCardForSearchMatch,
+    setDimensionListResults,
+    removeDimensionListResults,
     setDimensionListLoadStart,
     setDimensionListLoadError,
     setDimensionListLoadSuccess,
@@ -349,6 +409,7 @@ export const {
     getSearchTerm,
     getFilter,
     areAllDimensionCardsCollapsed,
+    getDimensionCardSearchResults,
     isAnyDimensionListLoading,
     getAllDimensionListLoadErrors,
     isDimensionCardCollapsed,

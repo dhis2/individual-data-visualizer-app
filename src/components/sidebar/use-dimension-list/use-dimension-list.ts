@@ -17,6 +17,7 @@ import {
     setDimensionListLoadSuccess,
 } from '@store/dimensions-selection-slice'
 import type {
+    DataSourceFilter,
     DimensionListKey,
     DimensionMetadataItem,
     DimensionType,
@@ -47,7 +48,10 @@ export type UseDimensionListResult = {
     hasNoData: boolean
     loadMore: () => void
     isDisabledByFilter: boolean
+    /* Whether the shown items are for the current search and filter */
+    isSettled: boolean
     resolvedSearchTerm: string
+    resolvedFilter: DataSourceFilter | null
 }
 
 const DEFAULT_FIXED_DIMENSIONS: DimensionMetadataItem[] = []
@@ -235,7 +239,9 @@ export const useDimensionList = ({
             hasNoData,
             loadMore,
             isDisabledByFilter,
+            isSettled,
             resolvedSearchTerm: shownList.searchTerm,
+            resolvedFilter: shownList.filter,
         }),
         [
             dimensions,
@@ -248,6 +254,7 @@ export const useDimensionList = ({
             loadMore,
             isDisabledByFilter,
             shownList.searchTerm,
+            shownList.filter,
         ]
     )
 }

@@ -212,6 +212,7 @@ const defaultQueryData = {
     organisationUnitLevels: organisationUnitLevelsData,
     organisationUnits: organisationUnitsData,
     systemSettings: systemSettingsData,
+    'programs/gist': { pager: { page: 1 }, programs: [] },
     ...mockPeriodTypesQueryData,
 }
 

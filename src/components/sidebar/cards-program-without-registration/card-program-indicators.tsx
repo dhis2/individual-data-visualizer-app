@@ -2,6 +2,7 @@ import {
     DimensionCard,
     DimensionList,
 } from '@components/sidebar/dimension-card'
+import { ProgramIndicatorsNotice } from '@components/sidebar/program-indicators-notice'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
 import { getEventProgramIndicatorQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import {
@@ -44,10 +45,6 @@ export const CardProgramIndicators: FC<CardProgramIndicatorsProps> = ({
     )
     const selectedCount = useSelectedDimensionCount(isSelectedMatchFn)
 
-    if (listProps.dimensions.length === 0) {
-        return null
-    }
-
     return (
         <DimensionCard
             dimensionCardKey={CARD_AND_LIST_KEY}
@@ -55,6 +52,7 @@ export const CardProgramIndicators: FC<CardProgramIndicatorsProps> = ({
             isDisabledByFilter={listProps.isDisabledByFilter}
             selectedCount={selectedCount}
         >
+            <ProgramIndicatorsNotice />
             <DimensionList
                 dimensionCardKey={CARD_AND_LIST_KEY}
                 {...listProps}
