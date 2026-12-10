@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-03T13:36:57.677Z\n"
-"PO-Revision-Date: 2026-12-03T13:36:57.677Z\n"
+"POT-Creation-Date: 2026-12-10T16:28:58.614Z\n"
+"PO-Revision-Date: 2026-12-10T16:28:58.614Z\n"
 
 msgid "Network error"
 msgstr "Network error"
@@ -199,6 +199,9 @@ msgstr "CSV"
 msgid "Download data from this date"
 msgstr "Download data from this date"
 
+msgid "Downloading file"
+msgstr "Downloading file"
+
 msgid "Metadata ID scheme"
 msgstr "Metadata ID scheme"
 
@@ -210,6 +213,12 @@ msgstr "Code"
 
 msgid "Name"
 msgstr "Name"
+
+msgid "Your session has ended. Log in again to download the file."
+msgstr "Your session has ended. Log in again to download the file."
+
+msgid "The file could not be downloaded"
+msgstr "The file could not be downloaded"
 
 msgid "Resize axes panel"
 msgstr "Resize axes panel"
