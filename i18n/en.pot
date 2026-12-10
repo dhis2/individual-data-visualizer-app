@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-10T16:17:37.566Z\n"
-"PO-Revision-Date: 2026-12-10T16:17:37.566Z\n"
+"POT-Creation-Date: 2026-12-10T16:28:58.614Z\n"
+"PO-Revision-Date: 2026-12-10T16:28:58.614Z\n"
 
 msgid "Network error"
 msgstr "Network error"
@@ -198,6 +198,9 @@ msgstr "CSV"
 
 msgid "Download data from this date"
 msgstr "Download data from this date"
+
+msgid "Downloading file"
+msgstr "Downloading file"
 
 msgid "Metadata ID scheme"
 msgstr "Metadata ID scheme"
@@ -839,9 +842,6 @@ msgstr "Clear search"
 
 msgid "Your most viewed visualizations"
 msgstr "Your most viewed visualizations"
-
-msgid "Downloading…"
-msgstr "Downloading…"
 
 msgid "Download"
 msgstr "Download"

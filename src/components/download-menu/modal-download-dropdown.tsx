@@ -24,13 +24,20 @@ export const ModalDownloadDropdown: FC<ModalDownloadDropdownProps> = ({
             <DropdownButton
                 component={<DownloadMenu download={download} />}
                 disabled={isDownloadDisabled}
-                icon={isDownloading ? <CircularLoader extrasmall /> : undefined}
                 onClick={toggleOpen}
                 open={isOpen}
                 secondary
                 small
             >
-                {i18n.t('Download data from this date')}
+                <span className={classes.label}>
+                    {i18n.t('Download data from this date')}
+                    {isDownloading && (
+                        <CircularLoader
+                            extrasmall
+                            aria-label={i18n.t('Downloading file')}
+                        />
+                    )}
+                </span>
             </DropdownButton>
         </div>
     )

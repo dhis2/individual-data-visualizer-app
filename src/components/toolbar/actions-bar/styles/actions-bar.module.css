@@ -41,7 +41,7 @@
     opacity: 1;
 }
 
-.downloadingLabel {
+.downloadLabel {
     display: inline-flex;
     gap: var(--spacers-dp8);
     align-items: center;

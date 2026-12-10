@@ -22,12 +22,13 @@ const renderDownloadMenu = (isDownloading: boolean) => {
 }
 
 describe('DownloadMenu', () => {
-    it('shows a loader on a disabled button while a file downloads', () => {
+    it('shows a loader after a disabled Download button while a file downloads', () => {
         renderDownloadMenu(true)
 
-        const button = screen.getByRole('button', { name: 'Downloading…' })
-        expect(button).toBeDisabled()
-        expect(screen.getByRole('progressbar')).toBeInTheDocument()
+        expect(screen.getByRole('button', { name: 'Download' })).toBeDisabled()
+        expect(
+            screen.getByRole('progressbar', { name: 'Downloading file' })
+        ).toBeInTheDocument()
     })
 
     it('shows the Download button when no file downloads', () => {

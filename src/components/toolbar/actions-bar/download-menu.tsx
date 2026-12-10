@@ -13,14 +13,15 @@ export const DownloadMenu: FC = () => {
     return (
         <HoverMenuDropdown
             label={
-                isDownloading ? (
-                    <span className={classes.downloadingLabel}>
-                        <CircularLoader extrasmall />
-                        {i18n.t('Downloading…')}
-                    </span>
-                ) : (
-                    i18n.t('Download')
-                )
+                <span className={classes.downloadLabel}>
+                    {i18n.t('Download')}
+                    {isDownloading && (
+                        <CircularLoader
+                            extrasmall
+                            aria-label={i18n.t('Downloading file')}
+                        />
+                    )}
+                </span>
             }
             disabled={isDownloadDisabled}
             className={cx(

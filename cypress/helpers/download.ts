@@ -50,10 +50,10 @@ export const expectFileToBeSaved = (menuPath: string[], extension: string) => {
     clickDownloadMenuPath(menuPath)
 
     cy.getByDataTest('dhis2-analytics-hovermenubar')
-        .contains('Downloading…')
+        .find('[data-test="dhis2-uicore-circularloader"]')
         .should('be.visible')
     cy.wait('@savedFile').its('response.statusCode').should('equal', 200)
     cy.getByDataTest('dhis2-analytics-hovermenubar')
-        .contains('Downloading…')
+        .find('[data-test="dhis2-uicore-circularloader"]')
         .should('not.exist')
 }
