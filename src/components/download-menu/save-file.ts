@@ -1,5 +1,7 @@
 import i18n from '@dhis2/d2-i18n'
 
+const REVOKE_DELAY_MS = 1000
+
 /* The Content-Disposition header is only readable on a same-origin request:
  * DHIS2 does not expose it to CORS requests, such as the dev server's. */
 const getFileName = (response: Response): string | undefined =>
@@ -46,6 +48,10 @@ export const saveFile = async (
     const link = document.createElement('a')
     link.href = objectUrl
     link.download = getFileName(response) ?? fallbackFileName
+    document.body.append(link)
     link.click()
-    URL.revokeObjectURL(objectUrl)
+    link.remove()
+    /* The browser reads the blob after click() returns, and revoking the URL
+     * right away can leave an empty download in Safari and Firefox. */
+    setTimeout(() => URL.revokeObjectURL(objectUrl), REVOKE_DELAY_MS)
 }

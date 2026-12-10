@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { saveFile } from '../save-file'
 
 const url = new URL('https://test.tld/api/43/analytics/events/query/p1.csv')
@@ -11,6 +11,7 @@ const stubFetch = (response: Response) => {
 
 describe('saveFile', () => {
     let clickedLinks: HTMLAnchorElement[]
+    const revokeObjectURL = vi.fn()
 
     beforeEach(() => {
         clickedLinks = []
@@ -23,9 +24,13 @@ describe('saveFile', () => {
             'URL',
             class extends URL {
                 static createObjectURL = () => 'blob:file'
-                static revokeObjectURL = vi.fn()
+                static revokeObjectURL = revokeObjectURL
             }
         )
+    })
+
+    afterEach(() => {
+        vi.useRealTimers()
     })
 
     it('fetches the url with the session cookie', async () => {
@@ -58,6 +63,17 @@ describe('saveFile', () => {
         await saveFile(url, 'data.csv')
 
         expect(clickedLinks[0].download).toBe('data.csv')
+    })
+
+    it('revokes the file url once the browser has had time to read it', async () => {
+        vi.useFakeTimers()
+        stubFetch(new Response('a,b'))
+
+        await saveFile(url, 'data.csv')
+
+        expect(revokeObjectURL).not.toHaveBeenCalled()
+        vi.advanceTimersByTime(1000)
+        expect(revokeObjectURL).toHaveBeenCalledWith('blob:file')
     })
 
     it('throws when the request is redirected to the login page', async () => {
