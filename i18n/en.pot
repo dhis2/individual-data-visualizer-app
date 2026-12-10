@@ -5,8 +5,8 @@ msgstr ""
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1)\n"
-"POT-Creation-Date: 2026-12-03T13:36:57.677Z\n"
-"PO-Revision-Date: 2026-12-03T13:36:57.677Z\n"
+"POT-Creation-Date: 2026-12-10T13:49:33.545Z\n"
+"PO-Revision-Date: 2026-12-10T13:49:33.545Z\n"
 
 msgid "Network error"
 msgstr "Network error"
@@ -210,6 +210,9 @@ msgstr "Code"
 
 msgid "Name"
 msgstr "Name"
+
+msgid "The file could not be downloaded"
+msgstr "The file could not be downloaded"
 
 msgid "Resize axes panel"
 msgstr "Resize axes panel"
@@ -833,6 +836,9 @@ msgstr "Clear search"
 
 msgid "Your most viewed visualizations"
 msgstr "Your most viewed visualizations"
+
+msgid "Downloading…"
+msgstr "Downloading…"
 
 msgid "Download"
 msgstr "Download"

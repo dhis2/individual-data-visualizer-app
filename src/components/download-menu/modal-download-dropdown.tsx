@@ -1,5 +1,5 @@
 import i18n from '@dhis2/d2-i18n'
-import { DropdownButton } from '@dhis2/ui'
+import { CircularLoader, DropdownButton } from '@dhis2/ui'
 import { useState, useCallback, type FC } from 'react'
 import { DownloadMenu } from './download-menu'
 import classes from './styles/modal-download-dropdown.module.css'
@@ -12,7 +12,8 @@ type ModalDownloadDropdownProps = {
 export const ModalDownloadDropdown: FC<ModalDownloadDropdownProps> = ({
     relativePeriodDate,
 }) => {
-    const { isDownloadDisabled, download } = useDownload(relativePeriodDate)
+    const { isDownloadDisabled, isDownloading, download } =
+        useDownload(relativePeriodDate)
     const [isOpen, setIsOpen] = useState(false)
     const toggleOpen = useCallback(() => {
         setIsOpen((currentIsOpen) => !currentIsOpen)
@@ -23,6 +24,7 @@ export const ModalDownloadDropdown: FC<ModalDownloadDropdownProps> = ({
             <DropdownButton
                 component={<DownloadMenu download={download} />}
                 disabled={isDownloadDisabled}
+                icon={isDownloading ? <CircularLoader extrasmall /> : undefined}
                 onClick={toggleOpen}
                 open={isOpen}
                 secondary

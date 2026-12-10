@@ -1,0 +1,43 @@
+import i18n from '@dhis2/d2-i18n'
+
+/* The Content-Disposition header is only readable on a same-origin request:
+ * DHIS2 does not expose it to CORS requests, such as the dev server's. */
+const getFileName = (response: Response): string | undefined =>
+    response.headers
+        .get('Content-Disposition')
+        ?.match(/filename="?([^";]+)"?/)?.[1]
+
+const getErrorMessage = async (response: Response): Promise<string> => {
+    const fallbackMessage = i18n.t('The file could not be downloaded')
+    if (!response.headers.get('Content-Type')?.includes('json')) {
+        return fallbackMessage
+    }
+    try {
+        const body: unknown = await response.json()
+        const message =
+            body && typeof body === 'object' && 'message' in body
+                ? body.message
+                : undefined
+        return typeof message === 'string' ? message : fallbackMessage
+    } catch {
+        return fallbackMessage
+    }
+}
+
+export const saveFile = async (
+    url: URL,
+    fallbackFileName: string
+): Promise<void> => {
+    const response = await fetch(url, { credentials: 'include' })
+
+    if (!response.ok) {
+        throw new Error(await getErrorMessage(response))
+    }
+
+    const objectUrl = URL.createObjectURL(await response.blob())
+    const link = document.createElement('a')
+    link.href = objectUrl
+    link.download = getFileName(response) ?? fallbackFileName
+    link.click()
+    URL.revokeObjectURL(objectUrl)
+}

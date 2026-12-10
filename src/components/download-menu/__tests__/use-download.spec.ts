@@ -1,14 +1,22 @@
 import { currentVisSlice } from '@store/current-vis-slice'
 import { renderHookWithReduxStoreProvider } from '@test-utils/render-with-redux-store-provider'
 import { setupStore } from '@test-utils/setup-store'
+import { act } from '@testing-library/react'
 import type { CurrentVisualization } from '@types'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { saveFile } from '../save-file'
+import type { DownloadFn } from '../types'
 import { useDownload } from '../use-download'
 
+const showAlert = vi.hoisted(() => vi.fn())
+
 vi.mock('@dhis2/app-runtime', () => ({
+    useAlert: () => ({ show: showAlert }),
     useConfig: () => ({ baseUrl: 'https://test.tld', apiVersion: 43 }),
     useDataEngine: () => ({}),
 }))
+
+vi.mock('../save-file', () => ({ saveFile: vi.fn() }))
 
 vi.mock(
     '@components/app-wrapper/metadata-provider/metadata-provider',
@@ -58,8 +66,20 @@ const renderDownload = (currentVis: CurrentVisualization) => {
     return renderHookWithReduxStoreProvider(() => useDownload(), store)
 }
 
-const getOpenedUrl = (openSpy: ReturnType<typeof vi.spyOn>): URL =>
-    new URL(String(openSpy.mock.calls[0][0]))
+type DownloadResult = { current: { download: DownloadFn } }
+
+const startDownload = (
+    result: DownloadResult,
+    args: Parameters<DownloadFn>[0]
+) =>
+    act(async () => {
+        result.current.download(args)
+    })
+
+const getRequestedUrl = (openSpy: ReturnType<typeof vi.spyOn>): URL =>
+    new URL(
+        String((openSpy.mock.calls[0] ?? vi.mocked(saveFile).mock.calls[0])[0])
+    )
 
 describe('useDownload', () => {
     let openSpy: ReturnType<typeof vi.spyOn>
@@ -73,41 +93,43 @@ describe('useDownload', () => {
     })
 
     describe('LINE_LIST', () => {
-        it('opens an HTML+CSS table download in a new tab', () => {
+        it('opens an HTML+CSS table download in a new tab', async () => {
             const { result } = renderDownload(makeEventVis())
 
-            result.current.download({ type: 'table', format: 'html+css' })
+            await startDownload(result, { type: 'table', format: 'html+css' })
 
             expect(openSpy.mock.calls[0][1]).toBe('_blank')
         })
 
-        it('downloads a CSV table in the current tab', () => {
+        it('saves a CSV table as a file', async () => {
             const { result } = renderDownload(makeEventVis())
 
-            result.current.download({ type: 'table', format: 'csv' })
+            await startDownload(result, { type: 'table', format: 'csv' })
 
-            expect(openSpy.mock.calls[0][1]).toBe('_top')
+            expect(saveFile).toHaveBeenCalledOnce()
+            expect(openSpy).not.toHaveBeenCalled()
         })
 
         it.each(['xls', 'xlsx', 'csv'] as const)(
-            'downloads a plain %s file in the current tab',
-            (format) => {
+            'saves a plain %s download as a file',
+            async (format) => {
                 const { result } = renderDownload(makeEventVis())
 
-                result.current.download({
+                await startDownload(result, {
                     type: 'plain',
                     format,
                     idScheme: 'UID',
                 })
 
-                expect(openSpy.mock.calls[0][1]).toBe('_top')
+                expect(saveFile).toHaveBeenCalledOnce()
+                expect(openSpy).not.toHaveBeenCalled()
             }
         )
 
-        it('opens a plain JSON download in a new tab', () => {
+        it('opens a plain JSON download in a new tab', async () => {
             const { result } = renderDownload(makeEventVis())
 
-            result.current.download({
+            await startDownload(result, {
                 type: 'plain',
                 format: 'json',
                 idScheme: 'UID',
@@ -116,79 +138,79 @@ describe('useDownload', () => {
             expect(openSpy.mock.calls[0][1]).toBe('_blank')
         })
 
-        it('sends outputIdScheme=NAME and dataIdScheme=NAME for a table download', () => {
+        it('sends outputIdScheme=NAME and dataIdScheme=NAME for a table download', async () => {
             const { result } = renderDownload(makeEventVis())
 
-            result.current.download({ type: 'table', format: 'csv' })
+            await startDownload(result, { type: 'table', format: 'csv' })
 
-            const params = getOpenedUrl(openSpy).searchParams
+            const params = getRequestedUrl(openSpy).searchParams
             expect(params.get('outputIdScheme')).toBe('NAME')
             expect(params.get('dataIdScheme')).toBe('NAME')
         })
 
-        it('sends the requested idScheme as outputIdScheme for a plain download', () => {
+        it('sends the requested idScheme as outputIdScheme for a plain download', async () => {
             const { result } = renderDownload(makeEventVis())
 
-            result.current.download({
+            await startDownload(result, {
                 type: 'plain',
                 format: 'csv',
                 idScheme: 'UID',
             })
 
             expect(
-                getOpenedUrl(openSpy).searchParams.get('outputIdScheme')
+                getRequestedUrl(openSpy).searchParams.get('outputIdScheme')
             ).toBe('UID')
         })
 
-        it('sends outputIdScheme=NAME for a plain download with idScheme NAME', () => {
+        it('sends outputIdScheme=NAME for a plain download with idScheme NAME', async () => {
             const { result } = renderDownload(makeEventVis())
 
-            result.current.download({
+            await startDownload(result, {
                 type: 'plain',
                 format: 'csv',
                 idScheme: 'NAME',
             })
 
-            const params = getOpenedUrl(openSpy).searchParams
+            const params = getRequestedUrl(openSpy).searchParams
             expect(params.get('outputIdScheme')).toBe('NAME')
             expect(params.get('dataIdScheme')).toBe('NAME')
         })
 
-        it('forces both schemes on a table download for an enrollment output type', () => {
+        it('forces both schemes on a table download for an enrollment output type', async () => {
             const { result } = renderDownload(
                 makeEventVis({ outputType: 'ENROLLMENT' })
             )
 
-            result.current.download({ type: 'table', format: 'csv' })
+            await startDownload(result, { type: 'table', format: 'csv' })
 
-            const url = getOpenedUrl(openSpy)
+            const url = getRequestedUrl(openSpy)
             expect(url.pathname).toContain('/enrollments/query/')
             expect(url.searchParams.get('outputIdScheme')).toBe('NAME')
             expect(url.searchParams.get('dataIdScheme')).toBe('NAME')
         })
 
-        it('forces both schemes on a table download for a tracked entity output type', () => {
+        it('forces both schemes on a table download for a tracked entity output type', async () => {
             const { result } = renderDownload(makeTeiVis())
 
-            result.current.download({ type: 'table', format: 'csv' })
+            await startDownload(result, { type: 'table', format: 'csv' })
 
-            const url = getOpenedUrl(openSpy)
+            const url = getRequestedUrl(openSpy)
             expect(url.pathname).toContain('/trackedEntities/query/')
             expect(url.searchParams.get('outputIdScheme')).toBe('NAME')
             expect(url.searchParams.get('dataIdScheme')).toBe('NAME')
         })
 
-        it('sends the requested idScheme as outputIdScheme for a plain download of a tracked entity output type', () => {
+        it('sends the requested idScheme as outputIdScheme for a plain download of a tracked entity output type', async () => {
             const { result } = renderDownload(makeTeiVis())
 
-            result.current.download({
+            await startDownload(result, {
                 type: 'plain',
                 format: 'csv',
                 idScheme: 'UID',
             })
 
             expect(
-                getOpenedUrl(openSpy).searchParams.get('outputIdScheme')
+                getRequestedUrl(openSpy).searchParams.get('outputIdScheme')
             ).toBe('UID')
         })
     })
@@ -196,41 +218,43 @@ describe('useDownload', () => {
     describe('PIVOT_TABLE', () => {
         const makePivotVis = () => makeEventVis({ type: 'PIVOT_TABLE' })
 
-        it('opens an HTML+CSS table download in a new tab', () => {
+        it('opens an HTML+CSS table download in a new tab', async () => {
             const { result } = renderDownload(makePivotVis())
 
-            result.current.download({ type: 'table', format: 'html+css' })
+            await startDownload(result, { type: 'table', format: 'html+css' })
 
             expect(openSpy.mock.calls[0][1]).toBe('_blank')
         })
 
-        it('downloads a CSV table in the current tab', () => {
+        it('saves a CSV table as a file', async () => {
             const { result } = renderDownload(makePivotVis())
 
-            result.current.download({ type: 'table', format: 'csv' })
+            await startDownload(result, { type: 'table', format: 'csv' })
 
-            expect(openSpy.mock.calls[0][1]).toBe('_top')
+            expect(saveFile).toHaveBeenCalledOnce()
+            expect(openSpy).not.toHaveBeenCalled()
         })
 
         it.each(['xls', 'xlsx', 'csv'] as const)(
-            'downloads a plain %s file in the current tab',
-            (format) => {
+            'saves a plain %s download as a file',
+            async (format) => {
                 const { result } = renderDownload(makePivotVis())
 
-                result.current.download({
+                await startDownload(result, {
                     type: 'plain',
                     format,
                     idScheme: 'UID',
                 })
 
-                expect(openSpy.mock.calls[0][1]).toBe('_top')
+                expect(saveFile).toHaveBeenCalledOnce()
+                expect(openSpy).not.toHaveBeenCalled()
             }
         )
 
-        it('opens a plain JSON download in a new tab', () => {
+        it('opens a plain JSON download in a new tab', async () => {
             const { result } = renderDownload(makePivotVis())
 
-            result.current.download({
+            await startDownload(result, {
                 type: 'plain',
                 format: 'json',
                 idScheme: 'UID',
@@ -239,31 +263,31 @@ describe('useDownload', () => {
             expect(openSpy.mock.calls[0][1]).toBe('_blank')
         })
 
-        it('sends outputIdScheme=NAME for a table download', () => {
+        it('sends outputIdScheme=NAME for a table download', async () => {
             const { result } = renderDownload(makePivotVis())
 
-            result.current.download({ type: 'table', format: 'csv' })
+            await startDownload(result, { type: 'table', format: 'csv' })
 
-            const params = getOpenedUrl(openSpy).searchParams
+            const params = getRequestedUrl(openSpy).searchParams
             expect(params.get('outputIdScheme')).toBe('NAME')
             expect(params.get('dataIdScheme')).toBe('NAME')
         })
 
-        it('sends the requested idScheme as outputIdScheme for a plain download', () => {
+        it('sends the requested idScheme as outputIdScheme for a plain download', async () => {
             const { result } = renderDownload(makePivotVis())
 
-            result.current.download({
+            await startDownload(result, {
                 type: 'plain',
                 format: 'csv',
                 idScheme: 'UID',
             })
 
             expect(
-                getOpenedUrl(openSpy).searchParams.get('outputIdScheme')
+                getRequestedUrl(openSpy).searchParams.get('outputIdScheme')
             ).toBe('UID')
         })
 
-        it('forces both schemes on a table download for an enrollment output type', () => {
+        it('forces both schemes on a table download for an enrollment output type', async () => {
             const { result } = renderDownload(
                 makeEventVis({
                     type: 'PIVOT_TABLE',
@@ -271,12 +295,63 @@ describe('useDownload', () => {
                 })
             )
 
-            result.current.download({ type: 'table', format: 'csv' })
+            await startDownload(result, { type: 'table', format: 'csv' })
 
-            const url = getOpenedUrl(openSpy)
+            const url = getRequestedUrl(openSpy)
             expect(url.pathname).toContain('/enrollments/aggregate/')
             expect(url.searchParams.get('outputIdScheme')).toBe('NAME')
             expect(url.searchParams.get('dataIdScheme')).toBe('NAME')
+        })
+    })
+
+    describe('saving a file', () => {
+        const deferSave = () => {
+            const save = Promise.withResolvers<void>()
+            vi.mocked(saveFile).mockReturnValue(save.promise)
+            return save
+        }
+
+        it('is downloading until the file is saved', async () => {
+            const save = deferSave()
+            const { result } = renderDownload(makeEventVis())
+
+            await startDownload(result, { type: 'table', format: 'csv' })
+
+            expect(result.current.isDownloading).toBe(true)
+            expect(result.current.isDownloadDisabled).toBe(true)
+
+            await act(async () => save.resolve())
+
+            expect(result.current.isDownloading).toBe(false)
+            expect(result.current.isDownloadDisabled).toBe(false)
+        })
+
+        it('ignores another download while a file is downloading', async () => {
+            deferSave()
+            const { result } = renderDownload(makeEventVis())
+
+            await startDownload(result, { type: 'table', format: 'csv' })
+            await startDownload(result, { type: 'table', format: 'xlsx' })
+
+            expect(saveFile).toHaveBeenCalledOnce()
+        })
+
+        it('shows the error and stops downloading when the file cannot be saved', async () => {
+            vi.mocked(saveFile).mockRejectedValue(new Error('Server error'))
+            const { result } = renderDownload(makeEventVis())
+
+            await startDownload(result, { type: 'table', format: 'csv' })
+
+            expect(showAlert).toHaveBeenCalledWith('Server error')
+            expect(result.current.isDownloading).toBe(false)
+        })
+
+        it('is not downloading while a download opens in a new tab', async () => {
+            const { result } = renderDownload(makeEventVis())
+
+            await startDownload(result, { type: 'table', format: 'html+css' })
+
+            expect(result.current.isDownloading).toBe(false)
         })
     })
 })

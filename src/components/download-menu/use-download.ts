@@ -7,7 +7,8 @@ import {
 } from '@components/plugin-wrapper/hooks/query-tools-pivot-table'
 import { Analytics } from '@dhis2/analytics'
 // eslint-disable-next-line no-restricted-imports
-import { useConfig, useDataEngine } from '@dhis2/app-runtime'
+import { useAlert, useConfig, useDataEngine } from '@dhis2/app-runtime'
+import i18n from '@dhis2/d2-i18n'
 import { useAppSelector, useCurrentUser } from '@hooks'
 import {
     getAnalyticsSortOrder,
@@ -23,17 +24,25 @@ import { getSingleProgramFromVisualization } from '@modules/visualization/progra
 import { getAnalyticsSortField } from '@modules/visualization/sorting'
 import { getCurrentVis } from '@store/current-vis-slice'
 import { useCallback, useState } from 'react'
+import { saveFile } from './save-file'
 import type { DownloadFn, DownloadType, FileFormat } from './types'
 
-const getDownloadTarget = (type: DownloadType, format: FileFormat) => {
-    if (type === 'table') {
-        return format === 'html+css' ? '_blank' : '_top'
-    }
-    return ['csv', 'xls', 'xlsx'].includes(format) ? '_top' : '_blank'
+const FILE_FORMATS: FileFormat[] = ['csv', 'xls', 'xlsx']
+
+/* Formats the browser can show open in a new tab, which shows its own loading
+ * state. The other formats are fetched and saved as a file, while the app
+ * shows that the download is in progress. */
+const opensInNewTab = (type: DownloadType, format: FileFormat) =>
+    type === 'table' ? format === 'html+css' : !FILE_FORMATS.includes(format)
+
+type AnalyticsDownloadRequest = {
+    buildUrl: () => string
+    buildQuery: () => Record<string, unknown>
 }
 
 type UseDownloadResult = {
     isDownloadDisabled: boolean
+    isDownloading: boolean
     download: DownloadFn
 }
 
@@ -47,10 +56,54 @@ const useDownload: (relativePeriodDate?: string) => UseDownloadResult = (
     const currentVis = useAppSelector(getCurrentVis)
     const currentUser = useCurrentUser()
     const metadataStore = useMetadataStore()
+    const [isDownloading, setIsDownloading] = useState(false)
+    const { show: showErrorAlert } = useAlert((message: string) => message, {
+        critical: true,
+    })
+
+    const getDownloadUrl = useCallback(
+        (req: AnalyticsDownloadRequest): URL => {
+            const url = new URL(
+                `${config.baseUrl}/api/${config.apiVersion}/${req.buildUrl()}`,
+                `${globalThis.location.origin}${globalThis.location.pathname}`
+            )
+
+            Object.entries(req.buildQuery()).forEach(([key, value]) =>
+                // TODO: buildQuery return value should be typed to avoid the need of the String casting
+                url.searchParams.append(key, String(value))
+            )
+
+            return url
+        },
+        [config.baseUrl, config.apiVersion]
+    )
+
+    const downloadFromUrl = useCallback(
+        async (url: URL, type: DownloadType, format: FileFormat) => {
+            if (opensInNewTab(type, format)) {
+                window.open(url, '_blank')
+                return
+            }
+
+            setIsDownloading(true)
+            try {
+                await saveFile(url, `data.${format}`)
+            } catch (error) {
+                showErrorAlert(
+                    error instanceof Error
+                        ? error.message
+                        : i18n.t('The file could not be downloaded')
+                )
+            } finally {
+                setIsDownloading(false)
+            }
+        },
+        [showErrorAlert]
+    )
 
     const downloadForLL: DownloadFn = useCallback(
         ({ type, format, idScheme }) => {
-            if (isVisualizationEmpty(currentVis)) {
+            if (isDownloading || isVisualizationEmpty(currentVis)) {
                 return
             }
 
@@ -135,31 +188,22 @@ const useDownload: (relativePeriodDate?: string) => UseDownloadResult = (
                     break
             }
 
-            const url = new URL(
-                `${config.baseUrl}/api/${config.apiVersion}/${req.buildUrl()}`,
-                `${globalThis.location.origin}${globalThis.location.pathname}`
-            )
-
-            Object.entries(req.buildQuery()).forEach(([key, value]) =>
-                // TODO: buildQuery return value should be typed to avoid the need of the String casting
-                url.searchParams.append(key, String(value))
-            )
-
-            window.open(url, getDownloadTarget(type, format))
+            downloadFromUrl(getDownloadUrl(req), type, format)
         },
         [
             analyticsEngine,
-            config.baseUrl,
-            config.apiVersion,
             currentVis,
             currentUser.settings,
+            isDownloading,
+            downloadFromUrl,
+            getDownloadUrl,
             relativePeriodDate,
         ]
     )
 
     const downloadForPT: DownloadFn = useCallback(
         ({ type, format, idScheme }) => {
-            if (isVisualizationEmpty(currentVis)) {
+            if (isDownloading || isVisualizationEmpty(currentVis)) {
                 return
             }
 
@@ -239,25 +283,16 @@ const useDownload: (relativePeriodDate?: string) => UseDownloadResult = (
                     break
             }
 
-            const url = new URL(
-                `${config.baseUrl}/api/${config.apiVersion}/${req.buildUrl()}`,
-                `${globalThis.location.origin}${globalThis.location.pathname}`
-            )
-
-            Object.entries(req.buildQuery()).forEach(([key, value]) =>
-                // TODO: buildQuery return value should be typed to avoid the need of the String casting
-                url.searchParams.append(key, String(value))
-            )
-
-            window.open(url, getDownloadTarget(type, format))
+            downloadFromUrl(getDownloadUrl(req), type, format)
         },
         [
             analyticsEngine,
-            config.baseUrl,
-            config.apiVersion,
             currentVis,
             currentUser.settings,
+            isDownloading,
             metadataStore,
+            downloadFromUrl,
+            getDownloadUrl,
             relativePeriodDate,
         ]
     )
@@ -267,7 +302,8 @@ const useDownload: (relativePeriodDate?: string) => UseDownloadResult = (
         isCurrentVisualizationPersisted(currentVis)
 
     return {
-        isDownloadDisabled: !isDownloadEnabled,
+        isDownloadDisabled: !isDownloadEnabled || isDownloading,
+        isDownloading,
         download:
             currentVis.type === 'PIVOT_TABLE' ? downloadForPT : downloadForLL,
     }
