@@ -5,7 +5,7 @@ import {
     setVisUiConfigLayout,
 } from '@store/vis-ui-config-slice'
 import { renderWithAppWrapper } from '@test-utils/app-wrapper'
-import { act, screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect } from 'vitest'
 import { VisualizationTypeSelector } from '../visualization-type-selector'
@@ -22,6 +22,11 @@ const switchToPivotTable = async (user: ReturnType<typeof userEvent.setup>) => {
         ).getByText('Pivot table')
     )
 }
+
+const getChipTexts = (container: HTMLElement) =>
+    within(container)
+        .getAllByTestId('static-dimension-chip')
+        .map((chip) => chip.textContent)
 
 const stage = {
     id: 's1',
@@ -99,14 +104,14 @@ describe('VisualizationTypeSelector', () => {
 
         await openDropdown(user)
 
-        const modal = screen.getByTestId('visualization-type-selector-list')
-        expect(modal).toBeInTheDocument()
-        expect(within(modal).getByText('Line list')).toBeInTheDocument()
-        expect(within(modal).getByText('Pivot table')).toBeInTheDocument()
-        expect(within(modal).getByText('Column')).toBeInTheDocument()
-        expect(within(modal).getByText('Bar')).toBeInTheDocument()
-        expect(within(modal).getByText('Line')).toBeInTheDocument()
-        expect(within(modal).getByText('Area')).toBeInTheDocument()
+        const list = screen.getByTestId('visualization-type-selector-list')
+        expect(list).toBeInTheDocument()
+        expect(within(list).getByText('Line list')).toBeInTheDocument()
+        expect(within(list).getByText('Pivot table')).toBeInTheDocument()
+        expect(within(list).getByText('Column')).toBeInTheDocument()
+        expect(within(list).getByText('Bar')).toBeInTheDocument()
+        expect(within(list).getByText('Line')).toBeInTheDocument()
+        expect(within(list).getByText('Area')).toBeInTheDocument()
     })
 
     it('changes vis type directly when nothing is discarded', async () => {
@@ -137,7 +142,7 @@ describe('VisualizationTypeSelector', () => {
         )
 
         expect(
-            screen.queryByTestId('conversion-confirmation-modal')
+            screen.queryByTestId('conversion-confirmation-panel')
         ).not.toBeInTheDocument()
         expect(getVisUiConfigVisualizationType(store.getState())).toBe(
             'PIVOT_TABLE'
@@ -149,62 +154,7 @@ describe('VisualizationTypeSelector', () => {
         })
     })
 
-    it('opens the confirmation modal when dimensions would be discarded, applies on Convert', async () => {
-        const user = userEvent.setup()
-
-        const { store } = await renderWithAppWrapper(
-            <VisualizationTypeSelector />,
-            {
-                metadata: {
-                    numericDe: numericDataElement,
-                    pi: programIndicator,
-                },
-            }
-        )
-
-        act(() => {
-            store.dispatch(
-                setVisUiConfigLayout({
-                    columns: ['pi', 'numericDe'],
-                    rows: [],
-                    filters: [],
-                })
-            )
-        })
-
-        await openDropdown(user)
-        await user.click(
-            within(
-                screen.getByTestId('visualization-type-selector-list')
-            ).getByText('Pivot table')
-        )
-
-        const modal = await screen.findByTestId('conversion-confirmation-modal')
-        expect(
-            within(modal).getByText(
-                'My PI will be removed from the layout because program indicators are not supported in pivot tables.'
-            )
-        ).toBeInTheDocument()
-        expect(getVisUiConfigVisualizationType(store.getState())).toBe(
-            'LINE_LIST'
-        )
-
-        await user.click(within(modal).getByText('Convert'))
-
-        expect(
-            screen.queryByTestId('conversion-confirmation-modal')
-        ).not.toBeInTheDocument()
-        expect(getVisUiConfigVisualizationType(store.getState())).toBe(
-            'PIVOT_TABLE'
-        )
-        expect(getVisUiConfigLayout(store.getState())).toEqual({
-            columns: [],
-            rows: [],
-            filters: ['numericDe'],
-        })
-    })
-
-    it('lists text dimensions and program indicators in separate paragraphs', async () => {
+    it('lists every discarded dimension, filters first', async () => {
         const user = userEvent.setup()
 
         const { store } = await renderWithAppWrapper(
@@ -231,19 +181,19 @@ describe('VisualizationTypeSelector', () => {
 
         await switchToPivotTable(user)
 
-        const modal = await screen.findByTestId('conversion-confirmation-modal')
+        const panel = screen.getByTestId('conversion-confirmation-panel')
         expect(
-            within(modal).getByText(
-                'My PI will be removed from the layout because program indicators are not supported in pivot tables.'
+            within(panel).getByText(
+                '3 dimensions not supported in pivot tables will be removed'
             )
         ).toBeInTheDocument()
-        expect(
-            within(modal).getByText(
-                'Last updated by and Created by will be removed from the layout because they are not supported in pivot tables.'
-            )
-        ).toBeInTheDocument()
+        expect(getChipTexts(panel)).toEqual([
+            'Last updated by',
+            'Created by',
+            'My PI',
+        ])
 
-        await user.click(within(modal).getByText('Convert'))
+        await user.click(within(panel).getByText('Convert'))
 
         expect(getVisUiConfigLayout(store.getState())).toEqual({
             columns: [],
@@ -252,79 +202,198 @@ describe('VisualizationTypeSelector', () => {
         })
     })
 
-    it('uses the singular for one discarded text dimension', async () => {
-        const user = userEvent.setup()
-
-        const { store } = await renderWithAppWrapper(
-            <VisualizationTypeSelector />,
-            {
-                metadata: { numericDe: numericDataElement, createdBy },
-            }
-        )
-
-        act(() => {
-            store.dispatch(
-                setVisUiConfigLayout({
-                    columns: ['createdBy', 'numericDe'],
-                    rows: [],
-                    filters: [],
-                })
+    describe('confirming a conversion', () => {
+        const renderWithDiscardedDimension = async () => {
+            const { store } = await renderWithAppWrapper(
+                <VisualizationTypeSelector />,
+                {
+                    metadata: {
+                        numericDe: numericDataElement,
+                        pi: programIndicator,
+                    },
+                }
             )
-        })
-
-        await switchToPivotTable(user)
-
-        const modal = await screen.findByTestId('conversion-confirmation-modal')
-        expect(
-            within(modal).getByText(
-                'Created by will be removed from the layout because it is not supported in pivot tables.'
-            )
-        ).toBeInTheDocument()
-        expect(
-            within(modal).queryByText(/program indicators/)
-        ).not.toBeInTheDocument()
-    })
-
-    it('leaves state unchanged when the confirmation modal is cancelled', async () => {
-        const user = userEvent.setup()
-
-        const { store } = await renderWithAppWrapper(
-            <VisualizationTypeSelector />,
-            {
-                metadata: {
-                    numericDe: numericDataElement,
-                    pi: programIndicator,
-                },
-            }
-        )
-
-        const initialLayout = {
-            columns: ['pi', 'numericDe'],
-            rows: [],
-            filters: [],
+            act(() => {
+                store.dispatch(
+                    setVisUiConfigLayout({
+                        columns: ['pi', 'numericDe'],
+                        rows: [],
+                        filters: [],
+                    })
+                )
+            })
+            return { store }
         }
-        act(() => {
-            store.dispatch(setVisUiConfigLayout(initialLayout))
+
+        it('replaces the type list with the confirmation and applies on Convert', async () => {
+            const user = userEvent.setup()
+            const { store } = await renderWithDiscardedDimension()
+
+            await switchToPivotTable(user)
+
+            const list = screen.getByTestId('visualization-type-selector-list')
+            const panel = within(list).getByTestId(
+                'conversion-confirmation-panel'
+            )
+            expect(getChipTexts(panel)).toEqual(['My PI'])
+            await waitFor(() =>
+                expect(
+                    within(list).queryByText('Line list')
+                ).not.toBeInTheDocument()
+            )
+            expect(getVisUiConfigVisualizationType(store.getState())).toBe(
+                'LINE_LIST'
+            )
+
+            await user.click(within(panel).getByText('Convert'))
+
+            expect(
+                screen.queryByTestId('visualization-type-selector-list')
+            ).not.toBeInTheDocument()
+            expect(getVisUiConfigVisualizationType(store.getState())).toBe(
+                'PIVOT_TABLE'
+            )
+            expect(getVisUiConfigLayout(store.getState())).toEqual({
+                columns: [],
+                rows: [],
+                filters: ['numericDe'],
+            })
         })
 
-        await openDropdown(user)
-        await user.click(
-            within(
-                screen.getByTestId('visualization-type-selector-list')
-            ).getByText('Pivot table')
-        )
+        it('goes back to the type list on Cancel', async () => {
+            const user = userEvent.setup()
+            const { store } = await renderWithDiscardedDimension()
 
-        const modal = await screen.findByTestId('conversion-confirmation-modal')
-        await user.click(within(modal).getByText('Cancel'))
+            await switchToPivotTable(user)
+            await user.click(
+                within(
+                    screen.getByTestId('conversion-confirmation-panel')
+                ).getByText('Cancel')
+            )
 
-        expect(
-            screen.queryByTestId('conversion-confirmation-modal')
-        ).not.toBeInTheDocument()
-        expect(getVisUiConfigVisualizationType(store.getState())).toBe(
-            'LINE_LIST'
-        )
-        expect(getVisUiConfigLayout(store.getState())).toEqual(initialLayout)
+            const list = screen.getByTestId('visualization-type-selector-list')
+            await waitFor(() =>
+                expect(
+                    within(list).queryByTestId('conversion-confirmation-panel')
+                ).not.toBeInTheDocument()
+            )
+            expect(within(list).getByText('Pivot table')).toBeInTheDocument()
+            expect(getVisUiConfigVisualizationType(store.getState())).toBe(
+                'LINE_LIST'
+            )
+            expect(getVisUiConfigLayout(store.getState())).toEqual({
+                columns: ['pi', 'numericDe'],
+                rows: [],
+                filters: [],
+            })
+        })
+
+        it('converts the layout as it is when Convert is clicked', async () => {
+            const user = userEvent.setup()
+            const { store } = await renderWithDiscardedDimension()
+
+            await switchToPivotTable(user)
+            act(() => {
+                store.dispatch(
+                    setVisUiConfigLayout({
+                        columns: ['pi'],
+                        rows: [],
+                        filters: [],
+                    })
+                )
+            })
+            await user.click(
+                within(
+                    screen.getByTestId('conversion-confirmation-panel')
+                ).getByText('Convert')
+            )
+
+            expect(getVisUiConfigLayout(store.getState())).toEqual({
+                columns: [],
+                rows: [],
+                filters: [],
+            })
+        })
+
+        it('cancels the confirmation on Escape', async () => {
+            const user = userEvent.setup()
+            const { store } = await renderWithDiscardedDimension()
+
+            await switchToPivotTable(user)
+            await user.keyboard('{Escape}')
+
+            const list = screen.getByTestId('visualization-type-selector-list')
+            await waitFor(() =>
+                expect(
+                    within(list).queryByTestId('conversion-confirmation-panel')
+                ).not.toBeInTheDocument()
+            )
+            expect(getVisUiConfigVisualizationType(store.getState())).toBe(
+                'LINE_LIST'
+            )
+        })
+
+        it('moves focus to the confirmation, and back to the chosen type on Cancel', async () => {
+            const user = userEvent.setup()
+            await renderWithDiscardedDimension()
+
+            await switchToPivotTable(user)
+
+            const panel = screen.getByTestId('conversion-confirmation-panel')
+            expect(panel).toHaveFocus()
+
+            await user.click(within(panel).getByText('Cancel'))
+
+            expect(
+                within(
+                    screen.getByTestId('visualization-type-selector-list')
+                ).getByRole('button', { name: 'Pivot table' })
+            ).toHaveFocus()
+        })
+
+        it('moves focus to the selector button after converting', async () => {
+            const user = userEvent.setup()
+            await renderWithDiscardedDimension()
+
+            await switchToPivotTable(user)
+            await user.click(
+                within(
+                    screen.getByTestId('conversion-confirmation-panel')
+                ).getByText('Convert')
+            )
+
+            expect(
+                screen.getByTestId('visualization-type-selector-button')
+            ).toHaveFocus()
+        })
+
+        it('closes the list straight away when nothing needs confirming', async () => {
+            const user = userEvent.setup()
+            const { store } = await renderWithAppWrapper(
+                <VisualizationTypeSelector />,
+                { metadata: { numericDe: numericDataElement } }
+            )
+            act(() => {
+                store.dispatch(
+                    setVisUiConfigLayout({
+                        columns: ['numericDe'],
+                        rows: [],
+                        filters: [],
+                    })
+                )
+            })
+
+            await switchToPivotTable(user)
+
+            expect(
+                screen.queryByTestId('visualization-type-selector-list')
+            ).not.toBeInTheDocument()
+            expect(getVisUiConfigVisualizationType(store.getState())).toBe(
+                'PIVOT_TABLE'
+            )
+        })
     })
+
     describe('empty period and org unit dimensions', () => {
         const render = async (
             layout: { columns: string[]; rows?: string[] },
@@ -366,21 +435,21 @@ describe('VisualizationTypeSelector', () => {
 
             await switchToPivotTable(user)
 
-            const modal = await screen.findByTestId(
-                'conversion-confirmation-modal'
-            )
+            const panel = screen.getByTestId('conversion-confirmation-panel')
             expect(
-                within(modal).getByText(
-                    'Event org. unit and Event date have no items. In a pivot table every org unit and period dimension needs at least one item, so the default selection will be used: User organisation unit and Last 12 months.'
+                within(panel).getByText(
+                    '2 dimensions with a missing required selection will use a default'
                 )
             ).toBeInTheDocument()
+            expect(getChipTexts(panel)).toEqual([
+                'Event org. unit: User organisation unit',
+                'Event date: Last 12 months',
+            ])
             expect(
-                within(modal).queryByText(/program indicators/)
+                within(panel).queryByTestId('conversion-discarded-dimensions')
             ).not.toBeInTheDocument()
 
-            await user.click(
-                within(modal).getByText('Use defaults and convert')
-            )
+            await user.click(within(panel).getByText('Convert'))
 
             const { visUiConfig } = store.getState()
             expect(visUiConfig.visualizationType).toBe('PIVOT_TABLE')
@@ -406,25 +475,22 @@ describe('VisualizationTypeSelector', () => {
 
             await switchToPivotTable(user)
 
-            const modal = await screen.findByTestId(
-                'conversion-confirmation-modal'
-            )
+            const panel = screen.getByTestId('conversion-confirmation-panel')
             expect(
-                within(modal).getByText(
-                    'Event date has no items. In a pivot table every org unit and period dimension needs at least one item, so the default selection will be used: Last 12 months.'
+                within(panel).getByText(
+                    '1 dimension with a missing required selection will use a default'
                 )
             ).toBeInTheDocument()
+            expect(getChipTexts(panel)).toEqual(['Event date: Last 12 months'])
 
-            await user.click(
-                within(modal).getByText('Use defaults and convert')
-            )
+            await user.click(within(panel).getByText('Convert'))
 
             const { itemsByDimension } = store.getState().visUiConfig
             expect(itemsByDimension['s1.ou']).toEqual(['abc'])
             expect(itemsByDimension['s1.eventDate']).toEqual(['LAST_12_MONTHS'])
         })
 
-        it('shows both paragraphs when a program indicator is dropped and a dimension is empty', async () => {
+        it('lists the discarded dimensions before the defaulted ones', async () => {
             const user = userEvent.setup()
             const { store } = await render(
                 { columns: ['pi', 's1.eventDate'] },
@@ -433,24 +499,13 @@ describe('VisualizationTypeSelector', () => {
 
             await switchToPivotTable(user)
 
-            const modal = await screen.findByTestId(
-                'conversion-confirmation-modal'
-            )
-            const programIndicatorText = within(modal).getByText(
-                'My PI will be removed from the layout because program indicators are not supported in pivot tables.'
-            )
-            const emptyDimensionsText = within(modal).getByText(
-                'Event date has no items. In a pivot table every org unit and period dimension needs at least one item, so the default selection will be used: Last 12 months.'
-            )
-            expect(
-                programIndicatorText.compareDocumentPosition(
-                    emptyDimensionsText
-                ) & Node.DOCUMENT_POSITION_FOLLOWING
-            ).toBeTruthy()
+            const panel = screen.getByTestId('conversion-confirmation-panel')
+            expect(getChipTexts(panel)).toEqual([
+                'My PI',
+                'Event date: Last 12 months',
+            ])
 
-            await user.click(
-                within(modal).getByText('Use defaults and convert')
-            )
+            await user.click(within(panel).getByText('Convert'))
 
             const { visUiConfig } = store.getState()
             expect(visUiConfig.layout).toEqual({
@@ -469,10 +524,8 @@ describe('VisualizationTypeSelector', () => {
 
             await switchToPivotTable(user)
 
-            const modal = await screen.findByTestId(
-                'conversion-confirmation-modal'
-            )
-            await user.click(within(modal).getByText('Cancel'))
+            const panel = screen.getByTestId('conversion-confirmation-panel')
+            await user.click(within(panel).getByText('Cancel'))
 
             const { visUiConfig } = store.getState()
             expect(visUiConfig.visualizationType).toBe('LINE_LIST')

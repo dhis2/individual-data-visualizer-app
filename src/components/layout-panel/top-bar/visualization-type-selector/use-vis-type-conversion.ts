@@ -9,7 +9,7 @@ import {
     getVisUiConfigLayout,
     getVisUiConfigVisualizationType,
 } from '@store/vis-ui-config-slice'
-import type { DimensionType, Layout, VisualizationType } from '@types'
+import type { DimensionMetadataItem, Layout, VisualizationType } from '@types'
 import { useState } from 'react'
 
 type Conversion = {
@@ -18,11 +18,20 @@ type Conversion = {
     defaultItemsByDimension: Record<string, string[]>
 }
 
-type PendingConversion = Conversion & {
-    discardedProgramIndicatorNames: string[]
-    discardedUserDimensionNames: string[]
-    emptyDimensionNames: string[]
+export type DefaultedDimension = {
+    dimension: DimensionMetadataItem
     defaultItemNames: string[]
+}
+
+export type ConversionChanges = {
+    discardedDimensions: DimensionMetadataItem[]
+    defaultedDimensions: DefaultedDimension[]
+}
+
+export type ConfirmableVisType = Exclude<VisualizationType, 'LINE_LIST'>
+
+type PendingConversion = ConversionChanges & {
+    targetVisType: ConfirmableVisType
 }
 
 export const useVisTypeConversion = () => {
@@ -49,11 +58,8 @@ export const useVisTypeConversion = () => {
         }
     }
 
-    const convertTo = (targetVisType: VisualizationType) => {
+    const computeConversion = (targetVisType: VisualizationType) => {
         const state = store.getState()
-        if (targetVisType === getVisUiConfigVisualizationType(state)) {
-            return
-        }
         const { convertedLayout, invalidDimensionIds, emptyDimensionIds } =
             convertLayoutForVisType({
                 layout: getVisUiConfigLayout(state),
@@ -73,45 +79,51 @@ export const useVisTypeConversion = () => {
             convertedLayout,
             defaultItemsByDimension,
         }
-        const emptyDimensionIdsWithDefaults = Object.keys(
-            defaultItemsByDimension
-        )
-        if (
-            invalidDimensionIds.length === 0 &&
-            emptyDimensionIdsWithDefaults.length === 0
-        ) {
-            applyConversion(conversion)
-            return
-        }
-        const defaultItemIds = [
-            ...new Set(Object.values(defaultItemsByDimension).flat()),
-        ]
-        const discardedDimensions = invalidDimensionIds.map(
-            metadataStore.getDimensionMetadataItemOrThrow
-        )
-        const getDiscardedNames = (dimensionType: DimensionType) =>
-            discardedDimensions
-                .filter(
-                    (dimension) => dimension.dimensionType === dimensionType
-                )
-                .map((dimension) => dimension.name)
-        setPendingConversion({
-            ...conversion,
-            discardedProgramIndicatorNames:
-                getDiscardedNames('PROGRAM_INDICATOR'),
-            discardedUserDimensionNames: getDiscardedNames('USER'),
-            emptyDimensionNames: emptyDimensionIdsWithDefaults.map(
-                (id) => metadataStore.getDimensionMetadataItemOrThrow(id).name
-            ),
-            defaultItemNames: defaultItemIds.map(
-                (id) => metadataStore.getMetadataItemOrThrow(id).name
-            ),
-        })
+        return { conversion, invalidDimensionIds }
     }
 
+    /* Returns whether the conversion waits for the user to confirm it. */
+    const convertTo = (targetVisType: VisualizationType): boolean => {
+        if (
+            targetVisType === getVisUiConfigVisualizationType(store.getState())
+        ) {
+            return false
+        }
+        const { conversion, invalidDimensionIds } =
+            computeConversion(targetVisType)
+        const defaultedDimensions = Object.entries(
+            conversion.defaultItemsByDimension
+        ).map(([dimensionId, itemIds]) => ({
+            dimension:
+                metadataStore.getDimensionMetadataItemOrThrow(dimensionId),
+            defaultItemNames: itemIds.map(
+                (itemId) => metadataStore.getMetadataItemOrThrow(itemId).name
+            ),
+        }))
+        const hasNothingToConfirm =
+            invalidDimensionIds.length === 0 && defaultedDimensions.length === 0
+        if (targetVisType === 'LINE_LIST' || hasNothingToConfirm) {
+            applyConversion(conversion)
+            return false
+        }
+        setPendingConversion({
+            targetVisType,
+            discardedDimensions: invalidDimensionIds.map(
+                metadataStore.getDimensionMetadataItemOrThrow
+            ),
+            defaultedDimensions,
+        })
+        return true
+    }
+
+    /* The layout can change while the confirmation is open, so the conversion
+     * is computed again from the current state. */
     const confirmConversion = () => {
         if (pendingConversion) {
-            applyConversion(pendingConversion)
+            const { conversion } = computeConversion(
+                pendingConversion.targetVisType
+            )
+            applyConversion(conversion)
             setPendingConversion(null)
         }
     }

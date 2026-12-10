@@ -50,21 +50,33 @@
 }
 
 .container {
+    --tile-columns: 5;
+    --tile-inline-size: 116px;
+    --tile-gap: 4px;
+    --grid-inline-size: calc(
+        var(--tile-columns) * var(--tile-inline-size) +
+            (var(--tile-columns) - 1) * var(--tile-gap)
+    );
+
     min-inline-size: 280px;
     background-color: var(--colors-white);
     border-radius: 4px;
     border: 1px solid var(--colors-grey300);
     box-shadow: var(--elevations-e400);
+}
+
+/* The padding sits on the content, inside the swap that clips its views, so
+ * the "Coming soon" badges that hang over the last tile stay visible. */
+.sections,
+.confirmation {
     padding: var(--spacers-dp8);
     padding-inline-end: var(--spacers-dp16);
 }
 
-.section {
-    margin-block-end: var(--spacers-dp16);
-}
-
-.section:last-child {
-    margin-block-end: 0;
+.sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacers-dp16);
 }
 
 .sectionHeader {
@@ -76,8 +88,14 @@
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 4px;
+    grid-template-columns: repeat(var(--tile-columns), 1fr);
+    gap: var(--tile-gap);
+}
+
+/* As wide as the type grid it replaces, so only the height of the popover
+ * changes. */
+.confirmation {
+    inline-size: var(--grid-inline-size);
 }
 
 .gridItem {
@@ -92,8 +110,9 @@
     background: var(--colors-grey100);
     cursor: pointer;
     transition: all 0.15s ease;
-    min-inline-size: 108px;
-    inline-size: 108px;
+    box-sizing: border-box;
+    min-inline-size: var(--tile-inline-size);
+    inline-size: var(--tile-inline-size);
 }
 
 .gridItem.comingSoon {

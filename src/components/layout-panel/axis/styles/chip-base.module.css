@@ -12,7 +12,7 @@
     border: none !important;
 }
 
-.chipBase:hover {
+.chipBase:not(.static):hover {
     background: #cdeae8;
 }
 
@@ -21,7 +21,7 @@
     color: var(--colors-grey900);
 }
 
-.chipBase.empty:hover {
+.chipBase.empty:not(.static):hover {
     background-color: var(--colors-grey200);
 }
 

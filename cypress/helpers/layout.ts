@@ -7,12 +7,12 @@ export const switchVisualizationType = (
     cy.getByDataTest('visualization-type-selector-button').click()
     cy.getByDataTest('visualization-type-selector-list').contains(name).click()
     if (confirmConversion) {
-        cy.getByDataTest('conversion-confirmation-modal')
+        cy.getByDataTest('conversion-confirmation-panel')
             .find('button')
             .last()
             .click()
     }
-    cy.getByDataTest('conversion-confirmation-modal').should('not.exist')
+    cy.getByDataTest('conversion-confirmation-panel').should('not.exist')
     cy.getByDataTest(
         'visualization-type-selector-currently-selected-text'
     ).should('contain', name)
