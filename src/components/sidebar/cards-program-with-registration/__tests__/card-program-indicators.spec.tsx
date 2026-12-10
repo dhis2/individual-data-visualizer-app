@@ -17,6 +17,10 @@ vi.mock('@components/sidebar/use-dimension-list', () => ({
     useDimensionList: (...args: unknown[]) => mockUseDimensionList(...args),
 }))
 
+vi.mock('@components/sidebar/program-indicators-notice', () => ({
+    ProgramIndicatorsNotice: () => null,
+}))
+
 vi.mock('@components/sidebar/use-selected-dimension-count', () => ({
     useSelectedDimensionCount: (...args: unknown[]) =>
         mockUseSelectedDimensionCount(...args),
@@ -48,7 +52,9 @@ const defaultListResult: UseDimensionListResult = {
     hasNoData: false,
     loadMore: vi.fn(),
     isDisabledByFilter: false,
+    isSettled: true,
     resolvedSearchTerm: '',
+    resolvedFilter: null,
 }
 
 const createProgram = (): Program =>
@@ -66,17 +72,16 @@ describe('CardProgramIndicators (enrollment)', () => {
         mockUseSelectedDimensionCount.mockReturnValue(0)
     })
 
-    it('returns null when there are no dimensions', () => {
+    it('renders the card when a search leaves the list empty', () => {
         mockUseDimensionList.mockReturnValue({
             ...defaultListResult,
             dimensions: [],
+            resolvedSearchTerm: 'no match',
         })
 
-        const { container } = render(
-            <CardProgramIndicators program={createProgram()} />
-        )
+        render(<CardProgramIndicators program={createProgram()} />)
 
-        expect(container.innerHTML).toBe('')
+        expect(screen.getByTestId('dimension-card')).toBeInTheDocument()
     })
 
     it('renders the card when dimensions exist', () => {

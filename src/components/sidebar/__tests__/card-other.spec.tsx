@@ -47,8 +47,18 @@ const defaultListResult: UseDimensionListResult = {
     hasNoData: false,
     loadMore: vi.fn(),
     isDisabledByFilter: false,
+    isSettled: true,
     resolvedSearchTerm: '',
+    resolvedFilter: null,
 }
+
+const OU_GROUP_SET = {
+    id: 'ougs1',
+    dimensionId: 'ougs1',
+    name: 'OU Group Set 1',
+    dimensionType: 'ORGANISATION_UNIT_GROUP_SET',
+    valueType: 'TEXT',
+} as const
 
 describe('CardOther', () => {
     beforeEach(() => {
@@ -56,15 +66,42 @@ describe('CardOther', () => {
         mockUseSelectedDimensionCount.mockReturnValue(0)
     })
 
-    it('returns null when there are no dimensions', () => {
-        mockUseDimensionList.mockReturnValue({
-            ...defaultListResult,
-            dimensions: [],
-        })
-
+    it('renders nothing until a response tells whether the list has items', () => {
         const { container } = render(<CardOther />)
 
         expect(container.innerHTML).toBe('')
+    })
+
+    it('stays hidden and stops requesting once the list turns out to be empty', () => {
+        mockUseDimensionList.mockReturnValue({
+            ...defaultListResult,
+            hasNoData: true,
+        })
+
+        const { container, rerender } = render(<CardOther />)
+        mockUseDimensionList.mockReturnValue(defaultListResult)
+        rerender(<CardOther />)
+
+        expect(container.innerHTML).toBe('')
+        expect(mockUseDimensionList).toHaveBeenLastCalledWith(
+            expect.objectContaining({ baseQuery: undefined })
+        )
+    })
+
+    it('stays visible when a search finds nothing in a list that has items', () => {
+        mockUseDimensionList.mockReturnValue({
+            ...defaultListResult,
+            dimensions: [OU_GROUP_SET],
+        })
+
+        const { rerender } = render(<CardOther />)
+        mockUseDimensionList.mockReturnValue({
+            ...defaultListResult,
+            resolvedSearchTerm: 'no match',
+        })
+        rerender(<CardOther />)
+
+        expect(screen.getByTestId('dimension-card')).toBeInTheDocument()
     })
 
     it('renders the card when dimensions exist', () => {

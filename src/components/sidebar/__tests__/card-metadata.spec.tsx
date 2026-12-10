@@ -50,7 +50,9 @@ const defaultListResult: UseDimensionListResult = {
     hasNoData: false,
     loadMore: vi.fn(),
     isDisabledByFilter: false,
+    isSettled: true,
     resolvedSearchTerm: '',
+    resolvedFilter: null,
 }
 
 describe('CardMetadata', () => {

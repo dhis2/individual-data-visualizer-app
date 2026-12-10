@@ -56,7 +56,9 @@ const defaultListResult: UseDimensionListResult = {
     hasNoData: false,
     loadMore: vi.fn(),
     isDisabledByFilter: false,
+    isSettled: true,
     resolvedSearchTerm: '',
+    resolvedFilter: null,
 }
 
 const createTrackedEntityType = (overrides: Partial<MetadataItem> = {}) =>

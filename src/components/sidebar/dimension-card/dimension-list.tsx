@@ -1,12 +1,15 @@
 import type { EngineError } from '@api/parse-engine-error'
 import { SkeletonChip } from '@components/shared/skeleton-chip'
 import { DraggableDimensionItem } from '@components/sidebar/dimension-item'
-import { useShouldAutoCollapseCard } from '@components/sidebar/sidebar-disabling'
 import type { UseDimensionListResult } from '@components/sidebar/use-dimension-list'
 import i18n from '@dhis2/d2-i18n'
 import { CircularLoader, IconErrorFilled16 } from '@dhis2/ui'
 import { useAppDispatch } from '@hooks'
-import { expandDimensionCardForSearchMatch } from '@store/dimensions-selection-slice'
+import {
+    expandDimensionCardForSearchMatch,
+    removeDimensionListResults,
+    setDimensionListResults,
+} from '@store/dimensions-selection-slice'
 import type { DimensionCardKey, Program, ProgramStage } from '@types'
 import cx from 'classnames'
 import { useEffect, type FC } from 'react'
@@ -130,15 +133,52 @@ export const DimensionList: FC<DimensionListProps> = ({
     ...contentProps
 }) => {
     const dispatch = useAppDispatch()
-    const shouldAutoCollapse = useShouldAutoCollapseCard(dimensionCardKey)
-    const { dimensions, resolvedSearchTerm } = contentProps
-    const hasSearchMatches = resolvedSearchTerm !== '' && dimensions.length > 0
+    const { dimensions, isSettled, resolvedSearchTerm, resolvedFilter } =
+        contentProps
+    const listId = dimensionSubsectionKey ?? dimensionCardKey
+    const hasResults = dimensions.length > 0
+    const isNarrowed = resolvedSearchTerm !== '' || resolvedFilter !== null
+    const hasMatches = isSettled && isNarrowed && hasResults
 
-    /* A search opens the collapsed card (and subsection) holding its matches,
-     * but never collapses one, and leaves a card collapsed while its
-     * dimensions can't be used. */
     useEffect(() => {
-        if (hasSearchMatches && !shouldAutoCollapse) {
+        dispatch(
+            setDimensionListResults({
+                cardKey: dimensionCardKey,
+                listId,
+                results: isSettled
+                    ? {
+                          searchTerm: resolvedSearchTerm,
+                          filter: resolvedFilter,
+                          hasResults,
+                      }
+                    : null,
+            })
+        )
+    }, [
+        dispatch,
+        dimensionCardKey,
+        listId,
+        isSettled,
+        resolvedSearchTerm,
+        resolvedFilter,
+        hasResults,
+    ])
+    useEffect(
+        () => () => {
+            dispatch(
+                removeDimensionListResults({
+                    cardKey: dimensionCardKey,
+                    listId,
+                })
+            )
+        },
+        [dispatch, dimensionCardKey, listId]
+    )
+
+    /* A search or filter opens the collapsed card (and subsection) holding
+     * its matches, but never collapses one. */
+    useEffect(() => {
+        if (hasMatches) {
             dispatch(
                 expandDimensionCardForSearchMatch({
                     cardKey: dimensionCardKey,
@@ -147,9 +187,9 @@ export const DimensionList: FC<DimensionListProps> = ({
             )
         }
     }, [
-        hasSearchMatches,
+        hasMatches,
         resolvedSearchTerm,
-        shouldAutoCollapse,
+        resolvedFilter,
         dimensionCardKey,
         dimensionSubsectionKey,
         dispatch,

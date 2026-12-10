@@ -30,6 +30,9 @@ import {
     toggleDimensionSubsectionIsCollapsed,
     removeDimensionSubsectionCollapsedState,
     expandDimensionCardForSearchMatch,
+    setDimensionListResults,
+    removeDimensionListResults,
+    getDimensionCardSearchResults,
     getSearchTerm,
     getDataSourceId,
     isSelectedDataSourceId,
@@ -496,6 +499,105 @@ describe('dimensionSelectionSlice', () => {
                 expandDimensionCardForSearchMatch({ cardKey: 'enrollment' })
             )
             expect(state.dimensionCardCollapsedStates).toEqual({})
+        })
+
+        it('should set and remove the results of a list in a card', () => {
+            const results = { searchTerm: 'we', filter: null, hasResults: true }
+            const withResults = reducer(
+                initialState,
+                setDimensionListResults({
+                    cardKey: 'event-with-registration',
+                    listId: 'stage1',
+                    results,
+                })
+            )
+            expect(withResults.dimensionListResults).toEqual({
+                'event-with-registration': { stage1: results },
+            })
+
+            const withoutResults = reducer(
+                withResults,
+                removeDimensionListResults({
+                    cardKey: 'event-with-registration',
+                    listId: 'stage1',
+                })
+            )
+            expect(withoutResults.dimensionListResults).toEqual({
+                'event-with-registration': {},
+            })
+        })
+    })
+
+    describe('getDimensionCardSearchResults', () => {
+        const CARD = 'event-with-registration'
+        const resultsFor = (searchTerm: string, hasResults: boolean) => ({
+            searchTerm,
+            filter: null,
+            hasResults,
+        })
+
+        it('is noSearch without a search or filter', () => {
+            const state = createRootState({
+                dimensionListResults: { [CARD]: { stage1: null } },
+            })
+            expect(getDimensionCardSearchResults(state, CARD)).toBe('noSearch')
+        })
+
+        it('is pending while a list waits for its first response', () => {
+            const state = createRootState({
+                searchTerm: 'we',
+                dimensionListResults: {
+                    [CARD]: { stage1: resultsFor('we', true), stage2: null },
+                },
+            })
+            expect(getDimensionCardSearchResults(state, CARD)).toBe('pending')
+        })
+
+        it('is pending while a list shows the results of another search', () => {
+            const state = createRootState({
+                searchTerm: 'wei',
+                dimensionListResults: {
+                    [CARD]: {
+                        stage1: resultsFor('wei', false),
+                        stage2: resultsFor('we', true),
+                    },
+                },
+            })
+            expect(getDimensionCardSearchResults(state, CARD)).toBe('pending')
+        })
+
+        it('is pending before the card has any list', () => {
+            const state = createRootState({ searchTerm: 'we' })
+            expect(getDimensionCardSearchResults(state, CARD)).toBe('pending')
+        })
+
+        it('is found when any list has results for the current search', () => {
+            const state = createRootState({
+                searchTerm: 'we',
+                dimensionListResults: {
+                    [CARD]: {
+                        stage1: resultsFor('we', false),
+                        stage2: resultsFor('we', true),
+                    },
+                },
+            })
+            expect(getDimensionCardSearchResults(state, CARD)).toBe('found')
+        })
+
+        it('is notFound when no list has results for the current filter', () => {
+            const state = createRootState({
+                filter: 'DATA_ELEMENT',
+                dimensionListResults: {
+                    [CARD]: {
+                        stage1: {
+                            searchTerm: '',
+                            filter: 'DATA_ELEMENT',
+                            hasResults: false,
+                        },
+                    },
+                },
+            })
+            expect(getDimensionCardSearchResults(state, CARD)).toBe('notFound')
         })
     })
 

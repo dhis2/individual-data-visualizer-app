@@ -1,6 +1,7 @@
 import {
     AppCachedDataProvider,
     useAppCachedData,
+    useIsProgramWithProgramIndicators,
 } from '@components/app-wrapper/cached-data/app-cached-data-provider'
 import { CachedDataProvider } from '@components/app-wrapper/cached-data/cached-data-provider'
 import { CustomDataProvider } from '@dhis2/app-runtime'
@@ -21,10 +22,27 @@ import { expect, describe, it, vi } from 'vitest'
 
 type QueryData = ComponentProps<typeof CustomDataProvider>['data']
 
+type GistQuery = { params?: Record<string, unknown> }
+
+const firstGistPage = {
+    pager: { page: 1, nextPage: 'next-page-url' },
+    programs: [
+        { id: 'progWithPis', programIndicators: 2 },
+        { id: 'progWithoutPis', programIndicators: 0 },
+    ],
+}
+const lastGistPage = {
+    pager: { page: 2 },
+    programs: [{ id: 'progOnPage2', programIndicators: 3 }],
+}
+const programIndicatorCounts = async (_type: string, query: GistQuery) =>
+    query.params?.page === 2 ? lastGistPage : firstGistPage
+
 const serverData: QueryData = {
     organisationUnitLevels: organisationUnitLevelsData,
     organisationUnits: organisationUnitsData,
     systemSettings: systemSettingsData,
+    'programs/gist': programIndicatorCounts,
     ...mockPeriodTypesQueryData,
 }
 
@@ -44,6 +62,12 @@ const CachedDataSummary = () => {
     )
 }
 
+const ProgramIndicatorsSummary = ({ programId }: { programId: string }) => (
+    <div data-test={`has-program-indicators-${programId}`}>
+        {String(useIsProgramWithProgramIndicators(programId))}
+    </div>
+)
+
 const renderProvider = (data: QueryData, userInfo = meData) =>
     render(
         <ConfigProvider config={mockRuntimeConfig}>
@@ -51,6 +75,9 @@ const renderProvider = (data: QueryData, userInfo = meData) =>
                 <UserProvider userInfo={userInfo}>
                     <AppCachedDataProvider>
                         <CachedDataSummary />
+                        <ProgramIndicatorsSummary programId="progWithPis" />
+                        <ProgramIndicatorsSummary programId="progWithoutPis" />
+                        <ProgramIndicatorsSummary programId="progOnPage2" />
                     </AppCachedDataProvider>
                 </UserProvider>
             </CustomDataProvider>
@@ -75,6 +102,27 @@ describe('AppCachedDataProvider', () => {
         expect(await screen.findByTestId('summary')).toHaveTextContent(
             '(pt-BR)'
         )
+    })
+
+    it('tells which programs have program indicators, across all pages', async () => {
+        renderProvider(serverData)
+
+        expect(
+            await screen.findByTestId('has-program-indicators-progWithPis')
+        ).toHaveTextContent('true')
+        expect(
+            screen.getByTestId('has-program-indicators-progWithoutPis')
+        ).toHaveTextContent('false')
+        expect(
+            screen.getByTestId('has-program-indicators-progOnPage2')
+        ).toHaveTextContent('true')
+    })
+
+    it('shows an error when the program indicator counts fail to load', async () => {
+        renderProvider(withoutResource('programs/gist'))
+
+        expect(await screen.findByText('Network error')).toBeInTheDocument()
+        expect(screen.queryByTestId('summary')).not.toBeInTheDocument()
     })
 
     it('shows an error when the query fails', async () => {
