@@ -23,7 +23,7 @@ import {
 import { getSingleProgramFromVisualization } from '@modules/visualization/program'
 import { getAnalyticsSortField } from '@modules/visualization/sorting'
 import { getCurrentVis } from '@store/current-vis-slice'
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { saveFile } from './save-file'
 import type { DownloadFn, DownloadType, FileFormat } from './types'
 
@@ -57,6 +57,7 @@ const useDownload: (relativePeriodDate?: string) => UseDownloadResult = (
     const currentUser = useCurrentUser()
     const metadataStore = useMetadataStore()
     const [isDownloading, setIsDownloading] = useState(false)
+    const isDownloadingRef = useRef(false)
     const { show: showErrorAlert } = useAlert((message: string) => message, {
         critical: true,
     })
@@ -84,7 +85,11 @@ const useDownload: (relativePeriodDate?: string) => UseDownloadResult = (
                 window.open(url, '_blank')
                 return
             }
+            if (isDownloadingRef.current) {
+                return
+            }
 
+            isDownloadingRef.current = true
             setIsDownloading(true)
             try {
                 await saveFile(url, `data.${format}`)
@@ -95,6 +100,7 @@ const useDownload: (relativePeriodDate?: string) => UseDownloadResult = (
                         : i18n.t('The file could not be downloaded')
                 )
             } finally {
+                isDownloadingRef.current = false
                 setIsDownloading(false)
             }
         },
@@ -103,7 +109,7 @@ const useDownload: (relativePeriodDate?: string) => UseDownloadResult = (
 
     const downloadForLL: DownloadFn = useCallback(
         ({ type, format, idScheme }) => {
-            if (isDownloading || isVisualizationEmpty(currentVis)) {
+            if (isVisualizationEmpty(currentVis)) {
                 return
             }
 
@@ -194,7 +200,6 @@ const useDownload: (relativePeriodDate?: string) => UseDownloadResult = (
             analyticsEngine,
             currentVis,
             currentUser.settings,
-            isDownloading,
             downloadFromUrl,
             getDownloadUrl,
             relativePeriodDate,
@@ -203,7 +208,7 @@ const useDownload: (relativePeriodDate?: string) => UseDownloadResult = (
 
     const downloadForPT: DownloadFn = useCallback(
         ({ type, format, idScheme }) => {
-            if (isDownloading || isVisualizationEmpty(currentVis)) {
+            if (isVisualizationEmpty(currentVis)) {
                 return
             }
 
@@ -289,7 +294,6 @@ const useDownload: (relativePeriodDate?: string) => UseDownloadResult = (
             analyticsEngine,
             currentVis,
             currentUser.settings,
-            isDownloading,
             metadataStore,
             downloadFromUrl,
             getDownloadUrl,

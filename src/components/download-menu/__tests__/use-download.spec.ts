@@ -326,6 +326,28 @@ describe('useDownload', () => {
             expect(result.current.isDownloadDisabled).toBe(false)
         })
 
+        it('ignores a second download started in the same render', async () => {
+            deferSave()
+            const { result } = renderDownload(makeEventVis())
+
+            await act(async () => {
+                result.current.download({ type: 'table', format: 'csv' })
+                result.current.download({ type: 'table', format: 'xlsx' })
+            })
+
+            expect(saveFile).toHaveBeenCalledOnce()
+        })
+
+        it('opens a download in a new tab while a file is downloading', async () => {
+            deferSave()
+            const { result } = renderDownload(makeEventVis())
+
+            await startDownload(result, { type: 'table', format: 'csv' })
+            await startDownload(result, { type: 'table', format: 'html+css' })
+
+            expect(openSpy).toHaveBeenCalledOnce()
+        })
+
         it('ignores another download while a file is downloading', async () => {
             deferSave()
             const { result } = renderDownload(makeEventVis())
