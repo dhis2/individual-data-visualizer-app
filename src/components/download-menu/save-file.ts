@@ -1,6 +1,6 @@
 import i18n from '@dhis2/d2-i18n'
 
-const REVOKE_DELAY_MS = 1000
+const REVOKE_DELAY_MS = 40_000
 
 /* The Content-Disposition header is only readable on a same-origin request:
  * DHIS2 does not expose it to CORS requests, such as the dev server's. */

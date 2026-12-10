@@ -71,8 +71,9 @@ describe('saveFile', () => {
 
         await saveFile(url, 'data.csv')
 
+        vi.advanceTimersByTime(39_999)
         expect(revokeObjectURL).not.toHaveBeenCalled()
-        vi.advanceTimersByTime(1000)
+        vi.advanceTimersByTime(1)
         expect(revokeObjectURL).toHaveBeenCalledWith('blob:file')
     })
 
