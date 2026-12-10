@@ -1,5 +1,3 @@
-import i18n from '@dhis2/d2-i18n'
-
 const REVOKE_DELAY_MS = 40_000
 
 /* The Content-Disposition header is only readable on a same-origin request:
@@ -9,20 +7,10 @@ const getFileName = (response: Response): string | undefined =>
         .get('Content-Disposition')
         ?.match(/filename="?([^";]+)"?/)?.[1]
 
-const getErrorMessage = async (response: Response): Promise<string> => {
-    const fallbackMessage = i18n.t('The file could not be downloaded')
-    if (!response.headers.get('Content-Type')?.includes('json')) {
-        return fallbackMessage
-    }
-    try {
-        const body: unknown = await response.json()
-        const message =
-            body && typeof body === 'object' && 'message' in body
-                ? body.message
-                : undefined
-        return typeof message === 'string' ? message : fallbackMessage
-    } catch {
-        return fallbackMessage
+export class SessionEndedError extends Error {
+    constructor() {
+        super('The session has ended')
+        this.name = 'SessionEndedError'
     }
 }
 
@@ -35,13 +23,11 @@ export const saveFile = async (
     /* Without a session DHIS2 redirects to the login page, which fetch
      * follows and receives as a 200 HTML page. */
     if (response.redirected) {
-        throw new Error(
-            i18n.t('Your session has ended. Log in again to download the file.')
-        )
+        throw new SessionEndedError()
     }
 
     if (!response.ok) {
-        throw new Error(await getErrorMessage(response))
+        throw new Error(`The download failed with HTTP ${response.status}`)
     }
 
     const objectUrl = URL.createObjectURL(await response.blob())

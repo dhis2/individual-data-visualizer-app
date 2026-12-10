@@ -4,7 +4,7 @@ import { setupStore } from '@test-utils/setup-store'
 import { act } from '@testing-library/react'
 import type { CurrentVisualization } from '@types'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { saveFile } from '../save-file'
+import { SessionEndedError, saveFile } from '../save-file'
 import type { DownloadFn } from '../types'
 import { useDownload } from '../use-download'
 
@@ -16,7 +16,8 @@ vi.mock('@dhis2/app-runtime', () => ({
     useDataEngine: () => ({}),
 }))
 
-vi.mock('../save-file', () => ({
+vi.mock('../save-file', async (importOriginal) => ({
+    ...(await importOriginal<object>()),
     saveFile: vi.fn().mockResolvedValue(undefined),
 }))
 
@@ -351,14 +352,29 @@ describe('useDownload', () => {
             expect(saveFile).toHaveBeenCalledOnce()
         })
 
-        it('shows the error and stops downloading when the file cannot be saved', async () => {
-            vi.mocked(saveFile).mockRejectedValueOnce(new Error('Server error'))
+        it('stops downloading and says the file could not be downloaded when saving fails', async () => {
+            vi.mocked(saveFile).mockRejectedValueOnce(
+                new TypeError('Failed to fetch')
+            )
             const { result } = renderDownload(makeEventVis())
 
             await startDownload(result, { type: 'table', format: 'csv' })
 
-            expect(showAlert).toHaveBeenCalledWith('Server error')
+            expect(showAlert).toHaveBeenCalledWith(
+                'The file could not be downloaded'
+            )
             expect(result.current.isDownloading).toBe(false)
+        })
+
+        it('asks the user to log in again when the session has ended', async () => {
+            vi.mocked(saveFile).mockRejectedValueOnce(new SessionEndedError())
+            const { result } = renderDownload(makeEventVis())
+
+            await startDownload(result, { type: 'table', format: 'csv' })
+
+            expect(showAlert).toHaveBeenCalledWith(
+                'Your session has ended. Log in again to download the file.'
+            )
         })
 
         it('is not downloading while a download opens in a new tab', async () => {

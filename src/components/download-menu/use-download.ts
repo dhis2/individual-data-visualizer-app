@@ -14,6 +14,7 @@ import {
     getAnalyticsSortOrder,
     transformVisualizationForAnalyticsRequest,
 } from '@modules/analytics-request'
+import { logger } from '@modules/logger'
 import {
     isCurrentVisualizationNew,
     isCurrentVisualizationPersisted,
@@ -24,7 +25,7 @@ import { getSingleProgramFromVisualization } from '@modules/visualization/progra
 import { getAnalyticsSortField } from '@modules/visualization/sorting'
 import { getCurrentVis } from '@store/current-vis-slice'
 import { useCallback, useRef, useState } from 'react'
-import { saveFile } from './save-file'
+import { SessionEndedError, saveFile } from './save-file'
 import type { DownloadFn, DownloadType, FileFormat } from './types'
 
 const FILE_FORMATS: FileFormat[] = ['csv', 'xls', 'xlsx']
@@ -94,9 +95,12 @@ const useDownload: (relativePeriodDate?: string) => UseDownloadResult = (
             try {
                 await saveFile(url, `data.${format}`)
             } catch (error) {
+                logger.error(error)
                 showErrorAlert(
-                    error instanceof Error
-                        ? error.message
+                    error instanceof SessionEndedError
+                        ? i18n.t(
+                              'Your session has ended. Log in again to download the file.'
+                          )
                         : i18n.t('The file could not be downloaded')
                 )
             } finally {

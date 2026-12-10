@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { saveFile } from '../save-file'
+import { SessionEndedError, saveFile } from '../save-file'
 
 const url = new URL('https://test.tld/api/43/analytics/events/query/p1.csv')
 
@@ -84,33 +84,18 @@ describe('saveFile', () => {
         Object.defineProperty(loginPage, 'redirected', { value: true })
         stubFetch(loginPage)
 
-        await expect(saveFile(url, 'data.csv')).rejects.toThrow(
-            'Your session has ended'
+        await expect(saveFile(url, 'data.csv')).rejects.toBeInstanceOf(
+            SessionEndedError
         )
         expect(clickedLinks).toHaveLength(0)
     })
 
-    it('throws the server message when the request fails with a JSON error', async () => {
+    it('throws when the request fails', async () => {
         stubFetch(
             Response.json({ message: 'Dimension is invalid' }, { status: 409 })
         )
 
-        await expect(saveFile(url, 'data.csv')).rejects.toThrow(
-            'Dimension is invalid'
-        )
+        await expect(saveFile(url, 'data.csv')).rejects.toThrow('HTTP 409')
         expect(clickedLinks).toHaveLength(0)
-    })
-
-    it('throws a generic message when the request fails without a JSON error', async () => {
-        stubFetch(
-            new Response('<html>Internal Server Error</html>', {
-                status: 500,
-                headers: { 'Content-Type': 'text/html' },
-            })
-        )
-
-        await expect(saveFile(url, 'data.csv')).rejects.toThrow(
-            'The file could not be downloaded'
-        )
     })
 })
