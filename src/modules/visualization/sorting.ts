@@ -11,6 +11,7 @@ import type {
     CurrentVisualization,
     DimensionId,
     OutputType,
+    SavedVisualization,
     Sorting,
 } from '@types'
 
@@ -46,6 +47,38 @@ const isSameColumn = (a: SortColumn, b: SortColumn): boolean =>
 const getWireDimension = (headerName: string): string =>
     headerName.slice(headerName.lastIndexOf('.') + 1)
 
+/* The Line Listing app saves a sort on the event org unit with the hierarchy
+ * shown as the bare `ounamehierarchy`, while its header is
+ * `stageId.ounamehierarchy`. In events/query the bare name always means the
+ * event org unit. */
+const isBareEventHierarchySort = (
+    savedDimension: string,
+    visualization: CurrentVisualization
+): boolean =>
+    visualization.outputType === 'EVENT' &&
+    savedDimension === OU_NAME_HIERARCHY_HEADER
+
+/* In a tracked entity line list the Line Listing app saves a sort on a stage
+ * item as `programId.stageId.dimensionId`, while this app's header for it is
+ * `stageId.dimensionId`. Analytics sorts the same by either. */
+const withoutProgramPrefix = (
+    savedDimension: string,
+    visualization: CurrentVisualization
+): string | undefined => {
+    if (visualization.outputType !== 'TRACKED_ENTITY_INSTANCE') {
+        return undefined
+    }
+    const [programId, ...stageDimension] = savedDimension.split('.')
+    const isLayoutProgram = [
+        ...(visualization.columns ?? []),
+        ...(visualization.rows ?? []),
+    ].some((dim) => dim.program?.id === programId)
+
+    return isLayoutProgram && stageDimension.length === 2
+        ? stageDimension.join('.')
+        : undefined
+}
+
 /* The Line Listing app saves a sort on a column whose header has no prefix
  * under the column's dimension id (`eventDate`) instead of its header name
  * (`eventdate`), and analytics rejects the dimension id. */
@@ -61,6 +94,19 @@ const findSortedHeaderName = (
         return savedDimension
     }
 
+    const stageHeaderName = withoutProgramPrefix(savedDimension, visualization)
+
+    if (stageHeaderName && headerNames.includes(stageHeaderName)) {
+        return stageHeaderName
+    }
+
+    if (isBareEventHierarchySort(savedDimension, visualization)) {
+        return headerNames.find(
+            (headerName) =>
+                getWireDimension(headerName) === OU_NAME_HIERARCHY_HEADER
+        )
+    }
+
     const wireDimension =
         getHeadersMap(visualization)[savedDimension as DimensionId]
 
@@ -71,18 +117,29 @@ const findSortedHeaderName = (
         : undefined
 }
 
-/* A saved sort as the header name analytics sorts by, or nothing when it
- * names no column of the line list. */
+/* Turns a saved sort into the header name analytics sorts by, or drops it when
+ * it names no column of the line list. Any change marks the visualization
+ * legacy: saving it in place can lose or break the sort in the Line Listing
+ * app. */
 export const normalizeSavedSorting = (
-    visualization: CurrentVisualization
-): Sorting[] | undefined => {
-    const [sorting] = visualization.sorting ?? []
+    visualization: SavedVisualization
+): void => {
+    const savedSorting = visualization.sorting ?? []
+    const [sorting] = savedSorting
     const headerName =
         sorting && findSortedHeaderName(sorting.dimension, visualization)
 
-    return headerName
+    visualization.sorting = headerName
         ? [{ dimension: headerName, direction: sorting.direction }]
         : undefined
+
+    const keepsSavedSorting =
+        savedSorting.length === 0 ||
+        (savedSorting.length === 1 && headerName === sorting.dimension)
+
+    if (!keepsSavedSorting) {
+        visualization.legacy = true
+    }
 }
 
 export const getVisUiConfigSorting = (

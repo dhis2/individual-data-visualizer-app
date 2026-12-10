@@ -407,8 +407,9 @@ therefore sets it only for TRACKED_ENTITY_INSTANCE.
 - **Event org unit**: `ou` with `programStage` → compound `stageId.ou`
 - **Enrollment org unit**: `enrollmentOu` → compound `programId.enrollmentOu`. It is saved as
   `enrollmentOu` with a program qualifier whatever the outputType or visType. A saved
-  visualization may carry it as `ou` with a program but no programStage;
-  `normalizeApiSavedVisualization` renames that to `enrollmentOu` on load.
+  visualization may carry it as `ou` with a program but no programStage, as Line Listing saves
+  it; `normalizeApiSavedVisualization` renames that to `enrollmentOu` on load and marks the
+  visualization legacy, since Line Listing does not know `enrollmentOu`.
 - **Registration org unit**: `ou` with `trackedEntityType` (no program/stage) → compound
   `tetId.ou`, whatever the outputType. It shares the `ou` dimension ID with the event org unit;
   the prefix (stageId vs trackedEntityTypeId) distinguishes them, and so does the absence of a
@@ -431,12 +432,20 @@ visualizations the backend keeps one item list for every `ou` dimension, so the 
 unit must not be saved as `ou`: its items would be merged with the event org unit's.
 
 The reverse (load) direction is shape-based. `normalizeApiSavedVisualization` rewrites an `ou`
-with a `program` but no `programStage` to `enrollmentOu`, without marking the visualization
-legacy. `toAppLocalDimensions` rewrites `registrationOu` to `ou`, dropping its program qualifier
+with a `program` but no `programStage` to `enrollmentOu` and marks the visualization legacy.
+`toAppLocalDimensions` rewrites `registrationOu` to `ou`, dropping its program qualifier
 so it reads like the TEI registration OU. The stage event OU (`{dimension: 'ou', programStage:
 {id}}`) and the TEI registration OU (`{dimension: 'ou'}`, no program/stage) stay `ou`.
 
 ### Save/load translation at the visualization API boundary
+
+**Legacy on load**: a legacy visualization can only be saved as a copy. Loading marks a
+visualization legacy when saving it in place would break it in the Line Listing app or change what
+it shows there. A rewrite that saves back something the Line Listing app reads the same way does
+not, such as dropping `legend: { showKey: false }`. When in doubt, mark it: a false legacy only
+costs the user a copy, a missed one breaks the original in the Line Listing app. Only Line Listing
+tracked entity line lists can load without the flag; event and enrollment line lists carry a
+top-level program, which marks them legacy.
 
 **Loading** (API → frontend), in order:
 
@@ -451,8 +460,9 @@ so it reads like the TEI registration OU. The stage event OU (`{dimension: 'ou',
    stage, so the root stage is moved onto the value; attribute values get none. The
    `PROGRAM_DATA_ELEMENT` → `DATA_ELEMENT` mapping is not its concern — that runs per analytics
    request, in `transformDimensions` (`@modules/dimension/translation`). It also turns the sort
-   into a header name (see [Sorting a line list](#sorting-a-line-list)), and drops a `legend` with
-   no strategy or style: older apps save `{ showKey: false }` when no legend is used.
+   into a header name (see [Sorting a line list](#sorting-a-line-list)), drops a `legend` with
+   no strategy or style: older apps save `{ showKey: false }` when no legend is used, and strips
+   the program prefix from dimension items (see [Dimension items](#dimension-items)).
 2. `getVisualizationUiConfig` (`@modules/visualization/ui-config`) derives `visUiConfig` — layout
    arrays, items, conditions, sorting and options — from the normalized visualization. It applies two
    dimension translations on the way:
@@ -476,6 +486,20 @@ so it reads like the TEI registration OU. The stage event OU (`{dimension: 'ou',
 3. The backend's `mergeAnalyticalObject` hydrates the stage from the database (including its parent
    program via `loadProgramForStage`), then `getQualifiedDimension` rebuilds the persisted string as
    `programId.stageId.dimensionId`.
+
+### Dimension items
+
+A dimension's items (periods, statuses, org units) are plain IDs everywhere in the app:
+`LAST_12_MONTHS`, `2025`, `ACTIVE`. The dimension itself carries the program and stage. The app
+requests every dimension through `dimension=`, where analytics wants plain items
+(`IpHINAT79UW.ENROLLMENT_DATE:LAST_12_MONTHS`).
+
+The Line Listing app saves the period and status items of a program dimension in a tracked entity
+line list as `programId.itemId` (`IpHINAT79UW.LAST_12_MONTHS`). It sends them as request parameters
+(`enrollmentDate=IpHINAT79UW.LAST_12_MONTHS`), which need the prefix. Inside `dimension=`
+analytics rejects it (E7135), so `normalizeApiSavedVisualization` strips a prefix that is the
+dimension's own program on load. This app saves the plain item, which the Line Listing app can't
+request (E4014), so the step marks the visualization legacy.
 
 ### `programDimensions` field on eventVisualizations
 
@@ -539,7 +563,8 @@ for such an item in three places:
   metadata store (see [Cell value identity](#cell-value-identity)).
 - **Loading**: `normalizeApiSavedVisualization` rewrites it, through
   `replaceUnsupportedAggregationType`, which also turns an unsupported saved type into AVERAGE. ER
-  let users save both. Neither sets `legacy`: ER visualizations are legacy already.
+  let users save both. Neither sets `legacy`: Line Listing has no pivot tables, and the
+  visualization shows the same values.
 - **The analytics request** (`getCellValueAnalyticsRequestParams`): a visualization saved with
   `DEFAULT` can still meet an unsupported item when the item's type changed after saving.
 
@@ -589,7 +614,12 @@ applies only the sort, not other pending changes.
 On load, `normalizeApiSavedVisualization` turns the saved sort into a header name and drops it when
 it names no column. The Line Listing app saves a column whose header has no prefix under its
 dimension ID (`eventDate`), which analytics rejects (E7224); this app saves the header name, which
-the Line Listing app reads as well.
+the Line Listing app reads as well. The Line Listing app saves an event line list sorted by the event
+org unit with the hierarchy shown as the bare `ounamehierarchy`; on load it becomes the column's
+header name, `stageId.ounamehierarchy`. In a tracked entity line list the Line Listing app saves a
+stage item sort as `programId.stageId.dimensionId`; on load it becomes the header name
+`stageId.dimensionId`. Any change to the saved sort marks the visualization legacy, as saving it in
+place can break or lose the sort in the Line Listing app.
 
 ## Grouping values by legend
 
@@ -605,7 +635,7 @@ IDs, named via `metaData.items`.
 - **Not for program indicators**: analytics doesn't apply a program indicator's legend set: grouping
   returns plain numbers and a legend filter is ignored, so the app offers neither. On load,
   `normalizeApiSavedVisualization` drops a program indicator's legend set together with its legend
-  filter.
+  filter. Dropping a legend set that can't apply marks the visualization legacy.
 - **Defaults**: pivot tables default to the first legend set, line lists to no grouping (the absence
   of state). Seeded by `tSeedDefaultGrouping` (`@store/thunks`) when a dimension is added to the
   layout, or its modal is opened while it is not in the layout, keyed off presence so an explicit

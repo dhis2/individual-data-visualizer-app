@@ -4,7 +4,6 @@ import {
 } from '@components/sidebar/dimension-card'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
 import { getStageDimensionsQuery } from '@components/sidebar/use-dimension-list/query-helpers'
-import { createStageTransformer } from '@components/sidebar/use-dimension-list/stage-transformer'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,
@@ -50,16 +49,11 @@ export const CardEvent: FC<CardEventProps> = ({ program }) => {
         () => getStageDimensionsQuery(programStage.id, displayNameProperty),
         [programStage.id, displayNameProperty]
     )
-    const transformer = useMemo(
-        () => createStageTransformer(programStage.id),
-        [programStage.id]
-    )
     const listProps = useDimensionList({
         dimensionListKey: CARD_AND_LIST_KEY,
         fixedDimensions,
         baseQuery,
         dimensionTypes: STAGE_DIMENSION_TYPES,
-        transformer,
     })
     const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = useCallback(
         (dimension) =>

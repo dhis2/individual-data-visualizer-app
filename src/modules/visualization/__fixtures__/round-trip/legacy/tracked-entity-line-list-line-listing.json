@@ -1,0 +1,203 @@
+{
+    "name": "Line Listing: tracked entity line list with a program period and status",
+    "regressionType": "NONE",
+    "displayDensity": "NORMAL",
+    "fontSize": "NORMAL",
+    "rawPeriods": [],
+    "sortOrder": 0,
+    "topLimit": 0,
+    "hideEmptyRows": false,
+    "showHierarchy": false,
+    "completedOnly": false,
+    "skipRounding": false,
+    "dataDimensionItems": [],
+    "dataElementGroupSetDimensions": [],
+    "organisationUnitGroupSetDimensions": [],
+    "categoryDimensions": [],
+    "categoryOptionGroupSetDimensions": [],
+    "attributeDimensions": [],
+    "dataElementDimensions": [
+        {
+            "dataElement": {
+                "valueType": "NUMBER",
+                "aggregationType": "AVERAGE",
+                "id": "UXz7xuGCEhU",
+                "name": "MCH Weight (g)"
+            }
+        }
+    ],
+    "programIndicatorDimensions": [],
+    "digitGroupSeparator": "SPACE",
+    "hideEmptyRowItems": "NONE",
+    "hideLegend": false,
+    "noSpaceBetweenColumns": false,
+    "cumulativeValues": false,
+    "percentStackedValues": false,
+    "showData": false,
+    "colTotals": false,
+    "rowTotals": false,
+    "rowSubTotals": false,
+    "colSubTotals": false,
+    "hideTitle": false,
+    "hideSubtitle": false,
+    "showDimensionLabels": false,
+    "type": "LINE_LIST",
+    "trackedEntityType": {
+        "id": "nEenWmSyUEp",
+        "name": "Person"
+    },
+    "programDimensions": [
+        {
+            "enrollmentDateLabel": "Date of enrollment",
+            "incidentDateLabel": "Date of birth",
+            "programType": "WITH_REGISTRATION",
+            "displayIncidentDate": true,
+            "trackedEntityType": {
+                "id": "nEenWmSyUEp",
+                "name": "Person"
+            },
+            "displayEnrollmentDateLabel": "Date of enrollment",
+            "displayIncidentDateLabel": "Date of birth",
+            "id": "IpHINAT79UW",
+            "programStages": [
+                {
+                    "program": {
+                        "id": "IpHINAT79UW"
+                    },
+                    "hideDueDate": false,
+                    "displayExecutionDateLabel": "Report date",
+                    "id": "A03MvHHogjR",
+                    "repeatable": false,
+                    "name": "Birth"
+                },
+                {
+                    "program": {
+                        "id": "IpHINAT79UW"
+                    },
+                    "hideDueDate": false,
+                    "id": "ZzYYXq4fJie",
+                    "repeatable": false,
+                    "name": "Baby Postnatal"
+                }
+            ],
+            "name": "Child Programme"
+        }
+    ],
+    "simpleDimensions": [
+        {
+            "parent": "COLUMN",
+            "dimension": "ou",
+            "values": ["USER_ORGUNIT"]
+        },
+        {
+            "parent": "COLUMN",
+            "dimension": "ou",
+            "programStage": "IpHINAT79UW",
+            "values": []
+        },
+        {
+            "parent": "COLUMN",
+            "dimension": "enrollmentDate",
+            "programStage": "IpHINAT79UW",
+            "values": ["IpHINAT79UW.LAST_12_MONTHS"]
+        },
+        {
+            "parent": "COLUMN",
+            "dimension": "programStatus",
+            "programStage": "IpHINAT79UW",
+            "values": ["IpHINAT79UW.ACTIVE"]
+        }
+    ],
+    "outputType": "TRACKED_ENTITY_INSTANCE",
+    "collapseDataDimensions": false,
+    "hideNaData": false,
+    "hideEmptyColumns": false,
+    "fixColumnHeaders": false,
+    "fixRowHeaders": false,
+    "legacy": false,
+    "filters": [],
+    "parentGraphMap": {},
+    "columns": [
+        {
+            "dimensionType": "ORGANISATION_UNIT",
+            "items": [
+                {
+                    "id": "USER_ORGUNIT"
+                }
+            ],
+            "dimension": "ou"
+        },
+        {
+            "dimensionType": "ORGANISATION_UNIT",
+            "items": [],
+            "program": {
+                "id": "IpHINAT79UW"
+            },
+            "dimension": "ou"
+        },
+        {
+            "dimensionType": "PERIOD",
+            "items": [
+                {
+                    "id": "IpHINAT79UW.LAST_12_MONTHS"
+                }
+            ],
+            "program": {
+                "id": "IpHINAT79UW"
+            },
+            "dimension": "enrollmentDate"
+        },
+        {
+            "dimensionType": "DATA_X",
+            "items": [
+                {
+                    "id": "IpHINAT79UW.ACTIVE"
+                }
+            ],
+            "program": {
+                "id": "IpHINAT79UW"
+            },
+            "dimension": "programStatus"
+        },
+        {
+            "dimensionType": "PROGRAM_DATA_ELEMENT",
+            "items": [],
+            "programStage": {
+                "id": "A03MvHHogjR"
+            },
+            "program": {
+                "id": "IpHINAT79UW"
+            },
+            "dimension": "UXz7xuGCEhU",
+            "valueType": "NUMBER"
+        }
+    ],
+    "rows": [],
+    "displayName": "Line Listing: tracked entity line list with a program period and status",
+    "access": {
+        "manage": true,
+        "write": true,
+        "read": true,
+        "update": true,
+        "delete": true
+    },
+    "metaData": {
+        "UXz7xuGCEhU": {
+            "uid": "UXz7xuGCEhU",
+            "code": "DE_2005736",
+            "name": "MCH Weight (g)"
+        }
+    },
+    "displayFormName": "Line Listing: tracked entity line list with a program period and status",
+    "id": "NosPUc3wQft",
+    "legend": {
+        "showKey": false
+    },
+    "sorting": [
+        {
+            "dimension": "IpHINAT79UW.A03MvHHogjR.UXz7xuGCEhU",
+            "direction": "ASC"
+        }
+    ],
+    "repetitions": []
+}

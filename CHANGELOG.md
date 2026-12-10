@@ -1,3 +1,37 @@
+# [1.0.0](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.20...v1.0.0) (2026-12-10)
+
+### chore
+
+* release v1 ([#553](https://github.com/dhis2/individual-data-visualizer-app/issues/553)) ([0a762ec](https://github.com/dhis2/individual-data-visualizer-app/commit/0a762ec870d8b9361bde38f183a93f88b98f7023))
+
+### BREAKING CHANGES
+
+* first stable release of Individual Data Visualizer. It needs DHIS2 2.43.3 or later.
+
+## [0.1.20](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.19...v0.1.20) (2026-12-10)
+
+### Bug Fixes
+
+* keep Line Listing visualizations safe from in-place saves in IDV (DHIS2-22682) ([#554](https://github.com/dhis2/individual-data-visualizer-app/issues/554)) ([3e2f541](https://github.com/dhis2/individual-data-visualizer-app/commit/3e2f541b61a6f88964459a3d6c05097eacafb553))
+
+## [0.1.19](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.18...v0.1.19) (2026-12-09)
+
+### Bug Fixes
+
+* read program-prefixed items from Line Listing as plain items [DHIS2-22686] ([#537](https://github.com/dhis2/individual-data-visualizer-app/issues/537)) ([e1a8233](https://github.com/dhis2/individual-data-visualizer-app/commit/e1a8233867dfaff62d56d4f721116cd3e5b84993))
+
+## [0.1.18](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.17...v0.1.18) (2026-12-09)
+
+### Bug Fixes
+
+* search the attributes of a tracked entity type data source (DHIS2-22702) ([#547](https://github.com/dhis2/individual-data-visualizer-app/issues/547)) ([19b454d](https://github.com/dhis2/individual-data-visualizer-app/commit/19b454dc8b5428ccb5ef8000a98d8f87eeb65894))
+
+## [0.1.17](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.16...v0.1.17) (2026-12-09)
+
+### Bug Fixes
+
+* keep the org unit hierarchy sort of a Line Listing event line list (DHIS2-22683) ([#543](https://github.com/dhis2/individual-data-visualizer-app/issues/543)) ([2133f80](https://github.com/dhis2/individual-data-visualizer-app/commit/2133f80569456f835a03c78f5a12497299bd5220))
+
 ## [0.1.16](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.15...v0.1.16) (2026-12-08)
 
 ### Bug Fixes

@@ -1,12 +1,12 @@
-import { api } from '@api/api'
-import { parseEngineError, type EngineError } from '@api/parse-engine-error'
+import { useDimensionListInfiniteQuery } from '@api/dimension-list-api'
+import type { EngineError } from '@api/parse-engine-error'
 import {
     useAppDispatch,
     useAppSelector,
     useCurrentUser,
     useStableCallback,
 } from '@hooks'
-import { logger } from '@modules/logger'
+import { skipToken } from '@reduxjs/toolkit/query/react'
 import {
     addDimensionListLoadingState,
     getFilter,
@@ -21,28 +21,21 @@ import type {
     DimensionMetadataItem,
     DimensionType,
 } from '@types'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useIsMounted } from 'usehooks-ts'
-import { defaultTransformer, type Transformer } from './default-transformer'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { computeIsDisabledByFilter, filterDimensions } from './filter-helpers'
 import {
-    computeIsDisabledByFilter,
-    filterDimensions,
-    isFetchEnabledByFilter,
-} from './filter-helpers'
-import {
-    buildQuery,
-    getRequestedDimensionTypes,
+    getDimensionListRequest,
+    isFetchedOnceQuery,
     type DimensionListBaseQuery,
 } from './query-helpers'
+import { useClientSideShownCount } from './use-client-side-shown-count'
 import { useIsDelayedFetchingMore } from './use-delayed-is-fetching-more'
-import { useListFetchState } from './use-list-fetch-state'
 
 export type UseDimensionListOptions = {
     dimensionListKey?: DimensionListKey
     fixedDimensions?: DimensionMetadataItem[]
     baseQuery?: DimensionListBaseQuery
     dimensionTypes?: readonly DimensionType[]
-    transformer?: Transformer
 }
 
 export type UseDimensionListResult = {
@@ -58,214 +51,203 @@ export type UseDimensionListResult = {
 }
 
 const DEFAULT_FIXED_DIMENSIONS: DimensionMetadataItem[] = []
+const NO_DIMENSIONS: DimensionMetadataItem[] = []
+
+/* The value while it is settled, otherwise the last value that was: a list
+ * keeps showing what it showed until the data for a new search or filter is
+ * in. */
+const useSettledValue = <T>(value: T, isSettled: boolean): T => {
+    const [settledValue, setSettledValue] = useState(value)
+    useEffect(() => {
+        if (isSettled) {
+            setSettledValue(value)
+        }
+    }, [isSettled, value])
+    return isSettled ? value : settledValue
+}
 
 export const useDimensionList = ({
     dimensionListKey,
     fixedDimensions = DEFAULT_FIXED_DIMENSIONS,
     baseQuery,
     dimensionTypes,
-    transformer = defaultTransformer,
 }: UseDimensionListOptions): UseDimensionListResult => {
     const appDispatch = useAppDispatch()
     const { displayNameProperty } = useCurrentUser().settings
     const searchTerm = useAppSelector(getSearchTerm)
     const filter = useAppSelector(getFilter)
-    const { fetchState, onFetchStart, onFetchSuccess, onFetchError } =
-        useListFetchState()
-    const isMounted = useIsMounted()
+    const isFetchedOnce = isFetchedOnceQuery(baseQuery)
+
+    const fetchableBaseQuery = dimensionListKey ? baseQuery : undefined
+    const request = useMemo(
+        () =>
+            getDimensionListRequest({
+                baseQuery: fetchableBaseQuery,
+                dimensionTypes,
+                searchTerm,
+                filter,
+                nameProp: displayNameProperty,
+            }),
+        [
+            fetchableBaseQuery,
+            dimensionTypes,
+            searchTerm,
+            filter,
+            displayNameProperty,
+        ]
+    )
+    const result = useDimensionListInfiniteQuery(request?.query ?? skipToken)
+    const error = result.error as EngineError | undefined
+    const isSettled =
+        request === null || result.currentData !== undefined || result.isError
+    const currentList = useMemo(
+        () => ({
+            searchTerm,
+            filter,
+            fetchedDimensions:
+                result.currentData?.pages.flatMap((page) => page.dimensions) ??
+                NO_DIMENSIONS,
+        }),
+        [searchTerm, filter, result.currentData]
+    )
+    const shownList = useSettledValue(currentList, isSettled)
+
+    const { shownCount, loadMore: loadMoreShown } = useClientSideShownCount(
+        shownList.searchTerm,
+        shownList.filter
+    )
+    const matchingFetched = useMemo(
+        () =>
+            isFetchedOnce
+                ? filterDimensions(
+                      shownList.fetchedDimensions,
+                      shownList.searchTerm,
+                      shownList.filter
+                  )
+                : shownList.fetchedDimensions,
+        [isFetchedOnce, shownList]
+    )
+    const dimensions = useMemo(
+        () => [
+            ...filterDimensions(
+                fixedDimensions,
+                shownList.searchTerm,
+                shownList.filter
+            ),
+            ...matchingFetched.slice(0, shownCount),
+        ],
+        [fixedDimensions, shownList, matchingFetched, shownCount]
+    )
+
+    /* Pages stay cached when the search or filter changes, so the list can
+     * hold more fetched items than it shows. */
+    const hasMoreFetched = matchingFetched.length > shownCount
+    const canFetchMore = !isFetchedOnce && isSettled && result.hasNextPage
+    const hasMore = hasMoreFetched || canFetchMore
+    const loadMore = useStableCallback(() => {
+        if (hasMoreFetched) {
+            loadMoreShown()
+        } else if (canFetchMore && !result.isFetching) {
+            result.fetchNextPage()
+            loadMoreShown()
+        }
+    })
+    const hasNoData =
+        isSettled &&
+        request !== null &&
+        !request.isNarrowed &&
+        !error &&
+        fixedDimensions.length === 0 &&
+        shownList.fetchedDimensions.length === 0
+
     const {
         isDelayedFetchingMore,
         startDelayedFetchingMore,
         completeDelayedFetchingMore,
     } = useIsDelayedFetchingMore()
-    const isInAsyncMode = useMemo(
-        () =>
-            Boolean(
-                dimensionListKey &&
-                baseQuery &&
-                isFetchEnabledByFilter(dimensionTypes, filter)
-            ),
-        [dimensionListKey, baseQuery, dimensionTypes, filter]
-    )
-    const requestedDimensionTypes = useMemo(
-        () => getRequestedDimensionTypes(dimensionTypes, filter),
-        [dimensionTypes, filter]
-    )
-    const requestedDimensionTypesKey = requestedDimensionTypes?.join(',') ?? ''
-    const lastFirstPageRequestRef = useRef<{
-        searchTerm: string
-        dimensionTypes: string
-    } | null>(null)
-    const [resolvedSearchTerm, setResolvedSearchTerm] = useState<string>(() =>
-        isInAsyncMode ? '' : searchTerm
-    )
-    // Combine and filter dimensions
-    const dimensions = useMemo(() => {
-        const filteredInitial = filterDimensions(
-            fixedDimensions,
-            resolvedSearchTerm,
-            filter
-        )
-        // Fetched dimensions are filtered server-side but need client-side filter
-        const filteredFetched = filterDimensions(
-            fetchState.fetchedDimensions,
-            '',
-            filter
-        )
-        return [...filteredInitial, ...filteredFetched]
-    }, [
-        fixedDimensions,
-        fetchState.fetchedDimensions,
-        resolvedSearchTerm,
-        filter,
-    ])
-    const isDisabledByFilter = useMemo(() => {
-        const fixedDimensionTypes = fixedDimensions.map((d) => d.dimensionType)
-        return computeIsDisabledByFilter(filter, [
-            ...(dimensionTypes ?? []),
-            ...fixedDimensionTypes,
-        ])
-    }, [dimensionTypes, filter, fixedDimensions])
-
-    // Stable fetch function with access to latest values
-    const performFetch = useStableCallback(async (page: number) => {
-        if (!isInAsyncMode || fetchState.isFetching) {
-            /* Note that this is a theoretical safeguard. The UnifiedSearchInput
-             * delays state updates until loading completes and the card components
-             * remount when the data source changes so this cannot really be called
-             * during a fetch. And the internal logic in this hook should not allow,
-             * this function to be called when the hook is not in async mode */
-            logger.error(
-                'performFetch was called during a fetch or for a fixed dimensions list, this should not happen.'
-            )
-            return
-        }
-
-        onFetchStart(page)
-        if (page === 1) {
-            lastFirstPageRequestRef.current = {
-                searchTerm,
-                dimensionTypes: requestedDimensionTypesKey,
-            }
-        }
-        appDispatch(setDimensionListLoadStart(dimensionListKey!))
-
-        try {
-            const rawResponseData = await appDispatch(
-                api.endpoints.query.initiate(
-                    buildQuery({
-                        baseQuery: baseQuery!,
-                        dimensionTypes: requestedDimensionTypes,
-                        searchTerm,
-                        page,
-                        nameProp: displayNameProperty,
-                    })
-                )
-            ).unwrap()
-
-            // Check if still mounted
-            if (!isMounted()) {
-                return
-            }
-
-            const { dimensions, nextPage } = transformer(rawResponseData)
-            await completeDelayedFetchingMore()
-            onFetchSuccess({
-                dimensions,
-                currentPage: page,
-                nextPage,
-                searchTerm,
-            })
-            appDispatch(setDimensionListLoadSuccess(dimensionListKey!))
-            setResolvedSearchTerm(searchTerm)
-        } catch (error) {
-            if (!isMounted()) {
-                return
-            }
-            const parsedError = parseEngineError(error)
-            onFetchError(parsedError)
-            appDispatch(
-                setDimensionListLoadError({
-                    id: dimensionListKey!,
-                    error: parsedError,
-                })
-            )
-            setResolvedSearchTerm(searchTerm)
-        }
-    })
-    const syncWithRequest = useStableCallback(() => {
-        if (!isInAsyncMode) {
-            setResolvedSearchTerm(searchTerm)
-            return
-        }
-        const lastRequest = lastFirstPageRequestRef.current
-        const isLastRequest =
-            lastRequest?.searchTerm === searchTerm &&
-            lastRequest.dimensionTypes === requestedDimensionTypesKey
-        /* The filter, unlike the search term, can change during a fetch:
-         * the next fetch then waits until that one is done. */
-        if (!isLastRequest && !fetchState.isFetching) {
-            performFetch(1)
-        }
-    })
-
-    const loadMore = useCallback(() => {
-        if (fetchState.nextPage !== null && !fetchState.isFetching) {
-            performFetch(fetchState.nextPage)
+    const wasFetchingNextPageRef = useRef(false)
+    useEffect(() => {
+        if (result.isFetchingNextPage && !wasFetchingNextPageRef.current) {
             startDelayedFetchingMore()
+        } else if (
+            !result.isFetchingNextPage &&
+            wasFetchingNextPageRef.current
+        ) {
+            completeDelayedFetchingMore()
         }
+        wasFetchingNextPageRef.current = result.isFetchingNextPage
     }, [
-        fetchState.nextPage,
-        fetchState.isFetching,
-        performFetch,
+        result.isFetchingNextPage,
         startDelayedFetchingMore,
+        completeDelayedFetchingMore,
     ])
 
-    // Register loading state in Redux on mount
+    /* Searching a list fetched once does not change its request, so a
+     * failed fetch is tried again on the next search. */
+    const refetchAfterError = useStableCallback(() => {
+        if (isFetchedOnce && result.isError && !result.isFetching) {
+            result.refetch()
+        }
+    })
+    useEffect(() => {
+        refetchAfterError()
+    }, [searchTerm, refetchAfterError])
+
     useEffect(() => {
         if (dimensionListKey) {
             appDispatch(addDimensionListLoadingState(dimensionListKey))
-
             return () => {
                 appDispatch(removeDimensionListLoadingState(dimensionListKey))
             }
         }
     }, [appDispatch, dimensionListKey])
-
     useEffect(() => {
-        syncWithRequest()
-    }, [
-        searchTerm,
-        requestedDimensionTypesKey,
-        isInAsyncMode,
-        fetchState.isFetching,
-        syncWithRequest,
-    ])
+        if (!dimensionListKey) {
+            return
+        }
+        if (result.isFetching) {
+            appDispatch(setDimensionListLoadStart(dimensionListKey))
+        } else if (error) {
+            appDispatch(
+                setDimensionListLoadError({ id: dimensionListKey, error })
+            )
+        } else {
+            appDispatch(setDimensionListLoadSuccess(dimensionListKey))
+        }
+    }, [appDispatch, dimensionListKey, result.isFetching, error])
+
+    const isDisabledByFilter = useMemo(
+        () =>
+            computeIsDisabledByFilter(filter, [
+                ...(dimensionTypes ?? []),
+                ...fixedDimensions.map(({ dimensionType }) => dimensionType),
+            ]),
+        [dimensionTypes, filter, fixedDimensions]
+    )
 
     return useMemo(
         () => ({
             dimensions,
-            isLoading: fetchState.isLoading,
+            isLoading: result.isLoading,
             isFetchingMore: isDelayedFetchingMore,
-            error: fetchState.error,
-            hasMore: isInAsyncMode && fetchState.nextPage !== null,
-            hasNoData: fixedDimensions.length === 0 && fetchState.hasNoData,
+            error: isSettled ? error : undefined,
+            hasMore,
+            hasNoData,
             loadMore,
             isDisabledByFilter,
-            resolvedSearchTerm,
+            resolvedSearchTerm: shownList.searchTerm,
         }),
         [
-            isInAsyncMode,
             dimensions,
-            fetchState.isLoading,
-            fetchState.nextPage,
-            fetchState.error,
-            fetchState.hasNoData,
+            result.isLoading,
             isDelayedFetchingMore,
-            fixedDimensions.length,
+            isSettled,
+            error,
+            hasMore,
+            hasNoData,
             loadMore,
             isDisabledByFilter,
-            resolvedSearchTerm,
+            shownList.searchTerm,
         ]
     )
 }

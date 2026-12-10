@@ -33,9 +33,7 @@ const enrollmentDateColumn: DimensionRecord = {
     program: { id: PROGRAM_ID },
 }
 
-const loadSorting = (
-    overrides: Partial<ApiSavedVisualization>
-): Sorting[] | undefined =>
+const loadSorted = (overrides: Partial<ApiSavedVisualization>) =>
     normalizeApiSavedVisualization({
         type: 'LINE_LIST',
         outputType: 'EVENT',
@@ -44,16 +42,43 @@ const loadSorting = (
         filters: [],
         programDimensions: [{ id: PROGRAM_ID }],
         ...overrides,
-    } as unknown as ApiSavedVisualization).sorting
+    } as unknown as ApiSavedVisualization)
+
+const loadSorting = (
+    overrides: Partial<ApiSavedVisualization>
+): Sorting[] | undefined => loadSorted(overrides).sorting
 
 describe('loading a sorted visualization', () => {
     it('keeps a sort saved with the header name', () => {
         const sorting: Sorting[] = [
             { dimension: `${STAGE_ID}.eventdate`, direction: 'DESC' },
         ]
+        const loaded = loadSorted({ sorting })
 
-        expect(loadSorting({ sorting })).toEqual(sorting)
+        expect(loaded.sorting).toEqual(sorting)
+        expect(loaded.legacy).toBeUndefined()
     })
+
+    it('does not mark a visualization without a sort legacy', () => {
+        expect(loadSorted({ sorting: [] }).legacy).toBeUndefined()
+    })
+
+    it.each([
+        ['renames', [{ dimension: 'eventDate', direction: 'ASC' }]],
+        ['drops', [{ dimension: 'unknown', direction: 'ASC' }]],
+        [
+            'shortens',
+            [
+                { dimension: 'enrollmentdate', direction: 'ASC' },
+                { dimension: `${STAGE_ID}.eventdate`, direction: 'DESC' },
+            ],
+        ],
+    ] as const)(
+        'marks the visualization legacy when it %s the saved sort',
+        (_, sorting) => {
+            expect(loadSorted({ sorting: [...sorting] }).legacy).toBe(true)
+        }
+    )
 
     it.each([
         ['eventDate', `${STAGE_ID}.eventdate`],
@@ -113,6 +138,91 @@ describe('loading a sorted visualization', () => {
 
     it('drops an empty sort', () => {
         expect(loadSorting({ sorting: [] })).toBeUndefined()
+    })
+
+    describe('on a stage item of a tracked entity line list', () => {
+        const dataElementColumn: DimensionRecord = {
+            dimension: 'de1',
+            dimensionType: 'PROGRAM_DATA_ELEMENT',
+            program: { id: PROGRAM_ID },
+            programStage: { id: STAGE_ID },
+        }
+        const loadStageItemSorted = (dimension: string) =>
+            loadSorted({
+                outputType: 'TRACKED_ENTITY_INSTANCE',
+                trackedEntityType: { id: TET_ID, name: 'Person' },
+                columns: [dataElementColumn],
+                sorting: [{ dimension, direction: 'ASC' }],
+            })
+
+        it('reads the program-prefixed sort the Line Listing app saves as the header name', () => {
+            const loaded = loadStageItemSorted(`${PROGRAM_ID}.${STAGE_ID}.de1`)
+
+            expect(loaded.sorting).toEqual([
+                { dimension: `${STAGE_ID}.de1`, direction: 'ASC' },
+            ])
+            expect(loaded.legacy).toBe(true)
+        })
+
+        it('keeps a sort saved with the header name', () => {
+            const loaded = loadStageItemSorted(`${STAGE_ID}.de1`)
+
+            expect(loaded.sorting).toEqual([
+                { dimension: `${STAGE_ID}.de1`, direction: 'ASC' },
+            ])
+            expect(loaded.legacy).toBeUndefined()
+        })
+
+        it('drops a sort prefixed with a program that is not in the layout', () => {
+            expect(
+                loadStageItemSorted(`otherProgram.${STAGE_ID}.de1`).sorting
+            ).toBeUndefined()
+        })
+    })
+
+    describe('on the event org unit with the hierarchy shown', () => {
+        const eventOuColumn: DimensionRecord = {
+            dimension: 'ou',
+            dimensionType: 'ORGANISATION_UNIT',
+            program: { id: PROGRAM_ID },
+            programStage: { id: STAGE_ID },
+        }
+        const loadHierarchySorted = (dimension: string) =>
+            normalizeApiSavedVisualization({
+                type: 'LINE_LIST',
+                outputType: 'EVENT',
+                showHierarchy: true,
+                columns: [eventOuColumn, eventDateColumn],
+                rows: [],
+                filters: [],
+                programDimensions: [{ id: PROGRAM_ID }],
+                sorting: [{ dimension, direction: 'ASC' }],
+            } as unknown as ApiSavedVisualization)
+
+        it('turns the bare hierarchy header the Line Listing app saves into the header name', () => {
+            expect(loadHierarchySorted('ounamehierarchy').sorting).toEqual([
+                {
+                    dimension: `${STAGE_ID}.ounamehierarchy`,
+                    direction: 'ASC',
+                },
+            ])
+        })
+
+        it('marks the visualization legacy when it renames the bare hierarchy header', () => {
+            expect(loadHierarchySorted('ounamehierarchy').legacy).toBe(true)
+        })
+
+        it('keeps a sort saved with the header name', () => {
+            const loaded = loadHierarchySorted(`${STAGE_ID}.ounamehierarchy`)
+
+            expect(loaded.sorting).toEqual([
+                {
+                    dimension: `${STAGE_ID}.ounamehierarchy`,
+                    direction: 'ASC',
+                },
+            ])
+            expect(loaded.legacy).toBeUndefined()
+        })
     })
 })
 
