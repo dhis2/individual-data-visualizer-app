@@ -510,6 +510,9 @@ rows on the current page.
     - **Code**: the code of each item.
     - **Name**: the name of each item, which is the easiest to read.
 
+A large Microsoft Excel or CSV file can take a while to prepare. Until the file is saved, the
+**Download** menu shows **Downloading…** and you can't start another download.
+
 ![The Download menu, with the Metadata ID scheme for Microsoft Excel](resources/images/individual_data_visualizer/download-excel.png)
 
 ## Save and share visualizations
