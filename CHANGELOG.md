@@ -1,3 +1,9 @@
+## [1.0.1](https://github.com/dhis2/individual-data-visualizer-app/compare/v1.0.0...v1.0.1) (2026-12-10)
+
+### Bug Fixes
+
+* avoid grey background flash in dashboard ([#556](https://github.com/dhis2/individual-data-visualizer-app/issues/556)) ([814fac2](https://github.com/dhis2/individual-data-visualizer-app/commit/814fac2ded24d3f52af2c862204d9247c82c0567))
+
 # [1.0.0](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.20...v1.0.0) (2026-12-10)
 
 ### chore
