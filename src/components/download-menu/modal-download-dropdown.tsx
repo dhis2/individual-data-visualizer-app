@@ -3,6 +3,7 @@ import { CircularLoader, DropdownButton } from '@dhis2/ui'
 import { useState, useCallback, type FC } from 'react'
 import { DownloadMenu } from './download-menu'
 import classes from './styles/modal-download-dropdown.module.css'
+import type { DownloadFn } from './types'
 import { useDownload } from './use-download'
 
 type ModalDownloadDropdownProps = {
@@ -18,11 +19,18 @@ export const ModalDownloadDropdown: FC<ModalDownloadDropdownProps> = ({
     const toggleOpen = useCallback(() => {
         setIsOpen((currentIsOpen) => !currentIsOpen)
     }, [])
+    const downloadAndClose: DownloadFn = useCallback(
+        (args) => {
+            setIsOpen(false)
+            download(args)
+        },
+        [download]
+    )
 
     return (
         <div className={classes.container}>
             <DropdownButton
-                component={<DownloadMenu download={download} />}
+                component={<DownloadMenu download={downloadAndClose} />}
                 disabled={isDownloadDisabled}
                 onClick={toggleOpen}
                 open={isOpen}
