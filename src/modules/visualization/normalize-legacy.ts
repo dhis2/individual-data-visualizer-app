@@ -114,13 +114,20 @@ const applyProgramStageContext = (
 }
 
 /* An `ou` with a program and no stage is the enrollment org unit. Line
- * Listing and Event Reports save it as a bare `ou` with a top-level program,
- * which applyProgramStageContext turns into this shape; their top-level
- * program already marks them legacy, so the rename doesn't. */
-const upgradeEnrollmentOu = (dim: DimensionRecord): DimensionRecord =>
-    dim.dimension === 'ou' && dim.program?.id && !dim.programStage
-        ? { ...dim, dimension: 'enrollmentOu' }
-        : dim
+ * Listing saves it this way in a tracked entity line list, and as a bare `ou`
+ * with a top-level program in event and enrollment line lists, which
+ * applyProgramStageContext turns into this shape. Line Listing does not know
+ * `enrollmentOu`, so the rename marks the vis legacy. */
+const upgradeEnrollmentOu = (
+    dim: DimensionRecord,
+    vis: SavedVisualization
+): DimensionRecord => {
+    if (dim.dimension !== 'ou' || !dim.program?.id || dim.programStage) {
+        return dim
+    }
+    vis.legacy = true
+    return { ...dim, dimension: 'enrollmentOu' }
+}
 
 /* In a tracked entity line list the Line Listing app saves the items of a
  * program's period and status dimensions as `programId.itemId`
@@ -168,7 +175,7 @@ const normalizeLegacyDimension = (
         return renamed
     }
     return stripProgramPrefixFromItems(
-        upgradeEnrollmentOu(applyProgramStageContext(renamed, context)),
+        upgradeEnrollmentOu(applyProgramStageContext(renamed, context), vis),
         vis
     )
 }
@@ -202,6 +209,122 @@ const normalizeCellValue = (
     )
 }
 
+type TopLevelFilterFields = Pick<
+    ApiSavedVisualization,
+    'orgUnitField' | 'programStatus'
+>
+
+const getTopLevelFilters = ({
+    orgUnitField,
+    programStatus,
+}: TopLevelFilterFields): DimensionRecord[] => [
+    ...(orgUnitField
+        ? [{ dimension: 'ou', items: [{ id: orgUnitField }] }]
+        : []),
+    ...(programStatus
+        ? [{ dimension: 'programStatus', items: [{ id: programStatus }] }]
+        : []),
+]
+
+/* Dropping a dimension rewrites the persisted shape, so it flips `legacy`
+ * the same way the conversions do. */
+const dropLegacyDimensions = (
+    dims: DimensionRecord[],
+    vis: SavedVisualization
+): DimensionRecord[] => {
+    const kept = dims.filter(
+        (dim) => !DROPPED_LEGACY_DIMENSIONS.has(dim.dimension)
+    )
+    if (kept.length !== dims.length) {
+        vis.legacy = true
+    }
+    return kept
+}
+
+/* Dropping a legend set can change what the Line Listing app shows for the
+ * dimension, so it marks the vis legacy. */
+const dropInvalidGroupingOfAxis = (
+    dims: DimensionRecord[],
+    vis: SavedVisualization
+): DimensionRecord[] => {
+    const kept = dropInvalidGrouping(dims)
+    if (kept.some((dim, index) => dim !== dims[index])) {
+        vis.legacy = true
+    }
+    return kept
+}
+
+const normalizeAxis = (
+    dims: DimensionRecord[],
+    context: LegacyDimensionContext,
+    vis: SavedVisualization
+): DimensionRecord[] =>
+    dropInvalidGroupingOfAxis(
+        dropLegacyDimensions(dims, vis).map((dim) =>
+            normalizeLegacyDimension(dim, context, vis)
+        ),
+        vis
+    )
+
+const addTopLevelProgramDimension = (
+    vis: SavedVisualization,
+    program: ApiSavedVisualization['program']
+): void => {
+    if (!program || vis.programDimensions?.some((p) => p.id === program.id)) {
+        return
+    }
+    vis.programDimensions = [...(vis.programDimensions ?? []), program]
+}
+
+/* A `timeField` holding a known backend enum value has been materialised into
+ * a concrete time dimension; keep it only when it holds a data element or
+ * attribute UID, which the analytics request still needs. Dropping a
+ * known-enum `timeField` is an upgrade. */
+const normalizeTimeField = (
+    vis: SavedVisualization,
+    timeField: string | undefined
+): void => {
+    if (typeof timeField !== 'string') {
+        return
+    }
+    if (KNOWN_TIME_FIELD_VALUES.has(timeField)) {
+        vis.legacy = true
+    } else {
+        vis.timeField = timeField
+    }
+}
+
+type DefaultableFields = Pick<
+    ApiSavedVisualization,
+    'legend' | 'sortOrder' | 'topLimit'
+>
+
+const keepNonDefaultFields = (
+    vis: SavedVisualization,
+    { legend, sortOrder, topLimit }: DefaultableFields
+): void => {
+    if (isPopulatedLegendOption(legend)) {
+        vis.legend = legend
+    }
+    if (sortOrder !== 0) {
+        vis.sortOrder = sortOrder
+    }
+    if (topLimit !== 0) {
+        vis.topLimit = topLimit
+    }
+}
+
+/* Legacy visualizations don't set the hide flags reliably, so they are
+ * inferred from the text. The apps that produced them never generated a
+ * title, so an empty title means "no title" rather than "auto generated". */
+const inferLegacyHideFlags = (vis: SavedVisualization): void => {
+    if (!vis.legacy) {
+        return
+    }
+    vis.hideTitle = !isPopulatedString(vis.title)
+    vis.hideSubtitle = !isPopulatedString(vis.subtitle)
+}
+
 /**
  * Legacy → canonical normalisation for saved visualizations received from the
  * eventVisualizations API. Converts the legacy shapes (old line-listing
@@ -230,16 +353,17 @@ const normalizeCellValue = (
  * - Mark output as `legacy: true` whenever any of the above upgraded the
  *   persisted shape, so the vis cannot be overwritten in place — only "Save
  *   as" is allowed. Overwriting would silently persist in the canonical
- *   format, breaking older apps that still read the legacy shape.
+ *   format, breaking older apps that still read the legacy shape. A rewrite
+ *   that saves back something the Line Listing app reads the same way, and
+ *   that shows the same visualization, does not imply `legacy`.
  * - Drop a dimension's `legendSet` when it cannot apply, ie. the dimension is not
  *   numeric or is a program indicator, or it carries a filter that is not a
  *   legend `IN:` filter. A program indicator's legend `IN:` filter goes with
  *   its legend set, since it picks legends that no longer apply. Grouping
  *   makes analytics return legend IDs, so a raw-value filter beside it matches
  *   nothing; the filter wins because it is always an explicit user choice, while
- *   a legend set may be a seeded default. Unlike the conversions above this does
- *   not imply `legacy` — the combination was never a valid persisted shape, so
- *   there is nothing to upgrade and the vis can still be saved in place.
+ *   a legend set may be a seeded default. It implies `legacy`: the Line
+ *   Listing app may show the dimension differently without the legend set.
  * - Keep the top-level `aggregationType` and the cell `value` together: it
  *   says how the value is aggregated, so it is dropped when there is no value,
  *   and a missing one becomes `DEFAULT`, which analytics treats the same way:
@@ -247,16 +371,15 @@ const normalizeCellValue = (
  *   other, though no known client saves that. A type analytics does not
  *   support for a cell value, and `DEFAULT` on an item whose own type is
  *   unsupported (such as NONE), become the fallback type; ER let users save
- *   both. Neither implies `legacy`: only ER visualizations carry these, and
- *   they are legacy already.
+ *   both. Neither implies `legacy`: the Line Listing app has no pivot tables,
+ *   and the visualization shows the same values.
  * - Rename an `ou` with a program and no stage, the enrollment org unit, to
- *   `enrollmentOu`. It does not imply `legacy`: an older app's visualization
- *   is already marked legacy by its top-level program.
+ *   `enrollmentOu`. It implies `legacy`: the Line Listing app saves the
+ *   enrollment org unit as `ou` and does not know `enrollmentOu`.
  * - Turn the sort into the header name analytics sorts by, and drop it when it
- *   names no line list column. This does not imply `legacy`: the Line Listing
- *   app reads a header name too. The exception is the bare `ounamehierarchy`
- *   the Line Listing app saves for the event org unit, which becomes
- *   `stageId.ounamehierarchy` and implies `legacy`.
+ *   names no line list column. Any change to the sort implies `legacy`:
+ *   saving it in place can break or lose the sort in the Line Listing app,
+ *   which does not read `stageId.ounamehierarchy`, for example.
  * - Drop a `legend` that has no strategy or style. Older apps save
  *   `{ showKey: false }` when no legend is used. It does not imply `legacy`:
  *   it is the same visualization without a legend.
@@ -299,88 +422,20 @@ export const normalizeApiSavedVisualization = (
         normalizedVis.legacy = true
     }
 
-    const rawFilters = [
-        ...filters,
-        ...(orgUnitField
-            ? [{ dimension: 'ou', items: [{ id: orgUnitField }] }]
-            : []),
-        ...(programStatus
-            ? [{ dimension: 'programStatus', items: [{ id: programStatus }] }]
-            : []),
-    ]
-
-    /* Dropping a dimension rewrites the persisted shape, so it flips `legacy`
-     * the same way the conversions above do. */
-    const dropLegacyDimensions = (dims: DimensionRecord[]) => {
-        const kept = dims.filter(
-            (dim) => !DROPPED_LEGACY_DIMENSIONS.has(dim.dimension)
-        )
-        if (kept.length !== dims.length) {
-            normalizedVis.legacy = true
-        }
-        return kept
-    }
-
-    normalizedVis.columns = dropInvalidGrouping(
-        dropLegacyDimensions(columns).map((dim) =>
-            normalizeLegacyDimension(dim, context, normalizedVis)
-        )
-    )
-    normalizedVis.rows = dropInvalidGrouping(
-        dropLegacyDimensions(rows).map((dim) =>
-            normalizeLegacyDimension(dim, context, normalizedVis)
-        )
-    )
-    normalizedVis.filters = dropInvalidGrouping(
-        dropLegacyDimensions(rawFilters).map((dim) =>
-            normalizeLegacyDimension(dim, context, normalizedVis)
-        )
+    normalizedVis.columns = normalizeAxis(columns, context, normalizedVis)
+    normalizedVis.rows = normalizeAxis(rows, context, normalizedVis)
+    normalizedVis.filters = normalizeAxis(
+        [...filters, ...getTopLevelFilters({ orgUnitField, programStatus })],
+        context,
+        normalizedVis
     )
 
-    if (
-        program &&
-        !normalizedVis.programDimensions?.some((p) => p.id === program.id)
-    ) {
-        normalizedVis.programDimensions = [
-            ...(normalizedVis.programDimensions ?? []),
-            program,
-        ]
-    }
-
-    // `timeField` holding a known backend enum value has been materialised
-    // into a concrete time dimension above; keep it only when it holds a
-    // data-element / attribute UID (non-legacy usage that the analytics
-    // request still needs). Dropping a known-enum `timeField` is an upgrade.
-    const preserveTimeField =
-        typeof timeField === 'string' && !KNOWN_TIME_FIELD_VALUES.has(timeField)
-    if (preserveTimeField) {
-        normalizedVis.timeField = timeField
-    } else if (typeof timeField === 'string') {
-        normalizedVis.legacy = true
-    }
-
+    addTopLevelProgramDimension(normalizedVis, program)
+    normalizeTimeField(normalizedVis, timeField)
     normalizeSavedSorting(normalizedVis)
-
-    if (isPopulatedLegendOption(legend)) {
-        normalizedVis.legend = legend
-    }
-
-    if (sortOrder !== 0) {
-        normalizedVis.sortOrder = sortOrder
-    }
-    if (topLimit !== 0) {
-        normalizedVis.topLimit = topLimit
-    }
-
+    keepNonDefaultFields(normalizedVis, { legend, sortOrder, topLimit })
     normalizeCellValue(normalizedVis, context.stageRef)
-
-    /* Legacy visualizations don't set the hide flags reliably, so they are
-     * inferred from the text. The apps that produced them never generated a
-     * title, so an empty title means "no title" rather than "auto generated". */
-    if (normalizedVis.legacy) {
-        normalizedVis.hideTitle = !isPopulatedString(normalizedVis.title)
-        normalizedVis.hideSubtitle = !isPopulatedString(normalizedVis.subtitle)
-    }
+    inferLegacyHideFlags(normalizedVis)
 
     return normalizedVis
 }
