@@ -18,7 +18,7 @@ import {
     useMetadataItems,
 } from '@hooks'
 import {
-    getVisUiConfigPlainItemIdsByDimension,
+    getVisUiConfigItemsByDimension,
     setVisUiConfigItemsByDimension,
 } from '@store/vis-ui-config-slice.js'
 import type { DimensionMetadataItem } from '@types'
@@ -38,7 +38,7 @@ export const DynamicDimensionModalContent: FC<
     const dataTest = `dynamic-dimension-${dimension.id}`
     const { mode, onModeChange } = useItemsFilterRadioMode(dimension)
     const selectedIds = useAppSelector((state) =>
-        getVisUiConfigPlainItemIdsByDimension(state, dimension?.id)
+        getVisUiConfigItemsByDimension(state, dimension?.id)
     )
     const selectedIdsMetadata = useMetadataItems(selectedIds)
     const selectedOptionsLookup = useMemo(

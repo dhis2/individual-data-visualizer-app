@@ -733,33 +733,45 @@ describe('normalizeApiSavedVisualization', () => {
         expect(result.legacy).toBe(true)
     })
 
-    it.each([
-        ['EVENT', 'LINE_LIST'],
-        ['ENROLLMENT', 'LINE_LIST'],
-        ['TRACKED_ENTITY_INSTANCE', 'LINE_LIST'],
-        ['EVENT', 'PIVOT_TABLE'],
-        ['ENROLLMENT', 'PIVOT_TABLE'],
-    ] as const)(
-        'reads an %s %s enrollment `ou` as `enrollmentOu`, without marking it legacy',
-        (outputType, type) => {
-            const result = normalizeApiSavedVisualization(
-                buildApiVis({
-                    type,
-                    outputType,
-                    columns: [
-                        {
-                            dimension: 'ou',
-                            dimensionType: 'ORGANISATION_UNIT',
-                            program: { id: PID },
-                        },
-                    ] as ApiSavedVisualization['columns'],
-                })
-            )
+    it('reads the enrollment `ou` of a tracked entity line list as a legacy `enrollmentOu`', () => {
+        const result = normalizeApiSavedVisualization(
+            buildApiVis({
+                type: 'LINE_LIST',
+                outputType: 'TRACKED_ENTITY_INSTANCE',
+                columns: [
+                    { dimension: 'ou', dimensionType: 'ORGANISATION_UNIT' },
+                    {
+                        dimension: 'ou',
+                        dimensionType: 'ORGANISATION_UNIT',
+                        program: { id: PID },
+                    },
+                ] as ApiSavedVisualization['columns'],
+            })
+        )
 
-            expect(dimensionsOf(result)).toEqual(['enrollmentOu'])
-            expect(result.legacy).toBeUndefined()
-        }
-    )
+        expect(dimensionsOf(result)).toEqual(['ou', 'enrollmentOu'])
+        expect(result.legacy).toBe(true)
+    })
+
+    it('does not mark a vis legacy when it has an `enrollmentOu`', () => {
+        const result = normalizeApiSavedVisualization(
+            buildApiVis({
+                type: 'LINE_LIST',
+                outputType: 'TRACKED_ENTITY_INSTANCE',
+                columns: [
+                    { dimension: 'ou', dimensionType: 'ORGANISATION_UNIT' },
+                    {
+                        dimension: 'enrollmentOu',
+                        dimensionType: 'ORGANISATION_UNIT',
+                        program: { id: PID },
+                    },
+                ] as ApiSavedVisualization['columns'],
+            })
+        )
+
+        expect(dimensionsOf(result)).toEqual(['ou', 'enrollmentOu'])
+        expect(result.legacy).toBeUndefined()
+    })
 
     it('reads a bare `ou` in an enrollment line list with a top-level program as a legacy `enrollmentOu`', () => {
         const result = normalizeApiSavedVisualization(
@@ -870,6 +882,80 @@ describe('normalizeApiSavedVisualization', () => {
         expect(dimensionsOf(result)).toEqual(['ou'])
     })
 
+    const buildTrackedEntityLineList = (dim: Record<string, unknown>) =>
+        buildApiVis({
+            outputType: 'TRACKED_ENTITY_INSTANCE',
+            columns: [dim] as ApiSavedVisualization['columns'],
+        })
+
+    it.each([
+        { dimension: 'enrollmentDate', itemId: 'LAST_12_MONTHS' },
+        { dimension: 'incidentDate', itemId: '2025' },
+        { dimension: 'enrollmentDate', itemId: '2025-01-01_2025-12-31' },
+        { dimension: 'programStatus', itemId: 'ACTIVE' },
+    ])(
+        'strips the program prefix from the $dimension item $itemId and marks the vis legacy',
+        ({ dimension, itemId }) => {
+            const result = normalizeApiSavedVisualization(
+                buildTrackedEntityLineList({
+                    dimension,
+                    program: { id: PID },
+                    items: [{ id: `${PID}.${itemId}` }],
+                })
+            )
+
+            expect(result.columns?.[0].items).toEqual([{ id: itemId }])
+            expect(result.columns?.[0].program).toEqual({ id: PID })
+            expect(result.legacy).toBe(true)
+        }
+    )
+
+    it('strips the program prefix from every item of a dimension', () => {
+        const result = normalizeApiSavedVisualization(
+            buildTrackedEntityLineList({
+                dimension: 'enrollmentDate',
+                dimensionType: 'PERIOD',
+                program: { id: PID },
+                items: [{ id: `${PID}.2025` }, { id: `${PID}.2026` }],
+            })
+        )
+
+        expect(result.columns?.[0].items).toEqual([
+            { id: '2025' },
+            { id: '2026' },
+        ])
+    })
+
+    it('leaves plain items untouched and does not mark the vis legacy', () => {
+        const result = normalizeApiSavedVisualization(
+            buildTrackedEntityLineList({
+                dimension: 'enrollmentDate',
+                dimensionType: 'PERIOD',
+                program: { id: PID },
+                items: [{ id: 'LAST_12_MONTHS' }],
+            })
+        )
+
+        expect(result.columns?.[0].items).toEqual([{ id: 'LAST_12_MONTHS' }])
+        expect(result.legacy).toBeUndefined()
+    })
+
+    it("leaves an item whose prefix is not the dimension's program", () => {
+        const result = normalizeApiSavedVisualization(
+            buildTrackedEntityLineList({
+                dimension: 'enrollmentDate',
+                dimensionType: 'PERIOD',
+                program: { id: PID },
+                items: [{ id: 'otherPid.LAST_12_MONTHS' }],
+            })
+        )
+
+        expect(result.columns?.[0].items).toEqual([
+            { id: 'otherPid.LAST_12_MONTHS' },
+        ])
+        expect(result.legacy).toBeUndefined()
+    })
+
     const LSID = 'OrkEzxZEH4X'
 
     const buildGroupedVis = (dim: Record<string, unknown>) =>
@@ -912,12 +998,12 @@ describe('normalizeApiSavedVisualization', () => {
         expect(result.columns?.[0].filter).toBe('LE:5')
     })
 
-    it('does not mark the vis legacy when it drops a legend set', () => {
+    it('marks the vis legacy when it drops a legend set', () => {
         const result = normalizeApiSavedVisualization(
             buildGroupedVis({ filter: 'LE:5' })
         )
 
-        expect(result.legacy).toBeUndefined()
+        expect(result.legacy).toBe(true)
     })
 
     it('drops a legend set on a non-numeric dimension', () => {
@@ -940,7 +1026,7 @@ describe('normalizeApiSavedVisualization', () => {
 
         expect(result.columns?.[0].legendSet).toBeUndefined()
         expect(result.columns?.[0].filter).toBeUndefined()
-        expect(result.legacy).toBeUndefined()
+        expect(result.legacy).toBe(true)
     })
 
     it('drops a legend that only sets showKey', () => {
