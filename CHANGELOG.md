@@ -1,3 +1,9 @@
+## [0.1.20](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.19...v0.1.20) (2026-12-10)
+
+### Bug Fixes
+
+* keep Line Listing visualizations safe from in-place saves in IDV (DHIS2-22682) ([#554](https://github.com/dhis2/individual-data-visualizer-app/issues/554)) ([3e2f541](https://github.com/dhis2/individual-data-visualizer-app/commit/3e2f541b61a6f88964459a3d6c05097eacafb553))
+
 ## [0.1.19](https://github.com/dhis2/individual-data-visualizer-app/compare/v0.1.18...v0.1.19) (2026-12-09)
 
 ### Bug Fixes
