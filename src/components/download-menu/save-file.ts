@@ -51,7 +51,9 @@ export const saveFile = async (
     document.body.append(link)
     link.click()
     link.remove()
-    /* The browser reads the blob after click() returns, and revoking the URL
-     * right away can leave an empty download in Safari and Firefox. */
+    /* Revoking the URL frees the memory the file takes up, which otherwise
+     * stays in use until the page is closed. Revoking it before the browser
+     * has saved the file could break the download, and nothing tells us when
+     * saving is done, so we wait well past that point. */
     setTimeout(() => URL.revokeObjectURL(objectUrl), REVOKE_DELAY_MS)
 }
