@@ -28,7 +28,7 @@ export const CachedDataProvider: FC<{
 
     if (!data) {
         return (
-            <Layer translucent>
+            <Layer translucent={false}>
                 <Center>
                     <CircularLoader />
                 </Center>
