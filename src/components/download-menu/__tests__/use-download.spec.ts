@@ -16,7 +16,9 @@ vi.mock('@dhis2/app-runtime', () => ({
     useDataEngine: () => ({}),
 }))
 
-vi.mock('../save-file', () => ({ saveFile: vi.fn() }))
+vi.mock('../save-file', () => ({
+    saveFile: vi.fn().mockResolvedValue(undefined),
+}))
 
 vi.mock(
     '@components/app-wrapper/metadata-provider/metadata-provider',
@@ -76,10 +78,7 @@ const startDownload = (
         result.current.download(args)
     })
 
-const getRequestedUrl = (openSpy: ReturnType<typeof vi.spyOn>): URL =>
-    new URL(
-        String((openSpy.mock.calls[0] ?? vi.mocked(saveFile).mock.calls[0])[0])
-    )
+const getSavedUrl = (): URL => vi.mocked(saveFile).mock.calls[0][0]
 
 describe('useDownload', () => {
     let openSpy: ReturnType<typeof vi.spyOn>
@@ -143,7 +142,7 @@ describe('useDownload', () => {
 
             await startDownload(result, { type: 'table', format: 'csv' })
 
-            const params = getRequestedUrl(openSpy).searchParams
+            const params = getSavedUrl().searchParams
             expect(params.get('outputIdScheme')).toBe('NAME')
             expect(params.get('dataIdScheme')).toBe('NAME')
         })
@@ -157,9 +156,7 @@ describe('useDownload', () => {
                 idScheme: 'UID',
             })
 
-            expect(
-                getRequestedUrl(openSpy).searchParams.get('outputIdScheme')
-            ).toBe('UID')
+            expect(getSavedUrl().searchParams.get('outputIdScheme')).toBe('UID')
         })
 
         it('sends outputIdScheme=NAME for a plain download with idScheme NAME', async () => {
@@ -171,7 +168,7 @@ describe('useDownload', () => {
                 idScheme: 'NAME',
             })
 
-            const params = getRequestedUrl(openSpy).searchParams
+            const params = getSavedUrl().searchParams
             expect(params.get('outputIdScheme')).toBe('NAME')
             expect(params.get('dataIdScheme')).toBe('NAME')
         })
@@ -183,7 +180,7 @@ describe('useDownload', () => {
 
             await startDownload(result, { type: 'table', format: 'csv' })
 
-            const url = getRequestedUrl(openSpy)
+            const url = getSavedUrl()
             expect(url.pathname).toContain('/enrollments/query/')
             expect(url.searchParams.get('outputIdScheme')).toBe('NAME')
             expect(url.searchParams.get('dataIdScheme')).toBe('NAME')
@@ -194,7 +191,7 @@ describe('useDownload', () => {
 
             await startDownload(result, { type: 'table', format: 'csv' })
 
-            const url = getRequestedUrl(openSpy)
+            const url = getSavedUrl()
             expect(url.pathname).toContain('/trackedEntities/query/')
             expect(url.searchParams.get('outputIdScheme')).toBe('NAME')
             expect(url.searchParams.get('dataIdScheme')).toBe('NAME')
@@ -209,9 +206,7 @@ describe('useDownload', () => {
                 idScheme: 'UID',
             })
 
-            expect(
-                getRequestedUrl(openSpy).searchParams.get('outputIdScheme')
-            ).toBe('UID')
+            expect(getSavedUrl().searchParams.get('outputIdScheme')).toBe('UID')
         })
     })
 
@@ -268,7 +263,7 @@ describe('useDownload', () => {
 
             await startDownload(result, { type: 'table', format: 'csv' })
 
-            const params = getRequestedUrl(openSpy).searchParams
+            const params = getSavedUrl().searchParams
             expect(params.get('outputIdScheme')).toBe('NAME')
             expect(params.get('dataIdScheme')).toBe('NAME')
         })
@@ -282,9 +277,7 @@ describe('useDownload', () => {
                 idScheme: 'UID',
             })
 
-            expect(
-                getRequestedUrl(openSpy).searchParams.get('outputIdScheme')
-            ).toBe('UID')
+            expect(getSavedUrl().searchParams.get('outputIdScheme')).toBe('UID')
         })
 
         it('forces both schemes on a table download for an enrollment output type', async () => {
@@ -297,7 +290,7 @@ describe('useDownload', () => {
 
             await startDownload(result, { type: 'table', format: 'csv' })
 
-            const url = getRequestedUrl(openSpy)
+            const url = getSavedUrl()
             expect(url.pathname).toContain('/enrollments/aggregate/')
             expect(url.searchParams.get('outputIdScheme')).toBe('NAME')
             expect(url.searchParams.get('dataIdScheme')).toBe('NAME')
@@ -307,7 +300,7 @@ describe('useDownload', () => {
     describe('saving a file', () => {
         const deferSave = () => {
             const save = Promise.withResolvers<void>()
-            vi.mocked(saveFile).mockReturnValue(save.promise)
+            vi.mocked(saveFile).mockReturnValueOnce(save.promise)
             return save
         }
 
@@ -359,7 +352,7 @@ describe('useDownload', () => {
         })
 
         it('shows the error and stops downloading when the file cannot be saved', async () => {
-            vi.mocked(saveFile).mockRejectedValue(new Error('Server error'))
+            vi.mocked(saveFile).mockRejectedValueOnce(new Error('Server error'))
             const { result } = renderDownload(makeEventVis())
 
             await startDownload(result, { type: 'table', format: 'csv' })
