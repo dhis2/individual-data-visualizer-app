@@ -30,6 +30,14 @@ export const saveFile = async (
 ): Promise<void> => {
     const response = await fetch(url, { credentials: 'include' })
 
+    /* Without a session DHIS2 redirects to the login page, which fetch
+     * follows and receives as a 200 HTML page. */
+    if (response.redirected) {
+        throw new Error(
+            i18n.t('Your session has ended. Log in again to download the file.')
+        )
+    }
+
     if (!response.ok) {
         throw new Error(await getErrorMessage(response))
     }

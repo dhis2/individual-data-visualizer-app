@@ -60,6 +60,19 @@ describe('saveFile', () => {
         expect(clickedLinks[0].download).toBe('data.csv')
     })
 
+    it('throws when the request is redirected to the login page', async () => {
+        const loginPage = new Response('<html>Login</html>', {
+            headers: { 'Content-Type': 'text/html' },
+        })
+        Object.defineProperty(loginPage, 'redirected', { value: true })
+        stubFetch(loginPage)
+
+        await expect(saveFile(url, 'data.csv')).rejects.toThrow(
+            'Your session has ended'
+        )
+        expect(clickedLinks).toHaveLength(0)
+    })
+
     it('throws the server message when the request fails with a JSON error', async () => {
         stubFetch(
             Response.json({ message: 'Dimension is invalid' }, { status: 409 })
