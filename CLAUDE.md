@@ -6,10 +6,20 @@ This is the DHIS2 Individual Data Visualizer (IDV) application built with React,
 
 ### Project Stage
 
-This is an unreleased app under active development. Some defaults that suit stable codebases are loosened:
+The app is released and used in production, both as a standalone app and as a dashboard plugin.
+Avoiding regressions comes first:
 
-- **Refactor freely when it improves clarity or reduces tech debt**, even outside the strict scope of the current task. Scope creep is fine here.
-- **Keep README and other documentation in sync with code changes**: when you change behavior, structure, or setup steps, update the relevant docs in the same change rather than waiting for an explicit ask.
+- **Stay in the scope of the task.** Don't refactor code the task doesn't need. If you spot tech
+  debt or a refactor worth doing, mention it instead of doing it.
+- **Keep changes small and safe.** Prefer the least invasive fix. A change to shared code (the
+  metadata store, the save/load translation, the analytics request, the plugin path) affects
+  every visualization: check its callers and cover the behaviour that must not change with tests.
+- **Visualizations saved by IDV exist in production.** Changes to how a visualization is loaded,
+  normalized or saved must keep them working, not only the legacy Event Reports and Line Listing
+  ones. Don't change the saved shape unless the task asks for it.
+- **Keep README and other documentation in sync with code changes**: when you change behavior,
+  structure, or setup steps, update the relevant docs in the same change rather than waiting for
+  an explicit ask.
 
 ## DHIS2 App Shell Structure
 

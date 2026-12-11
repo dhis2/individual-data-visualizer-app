@@ -14,18 +14,30 @@ Use the instances listed under "DHIS2 instances" in CLAUDE.md, with the credenti
 
 ### Tier 1: OpenAPI spec (endpoint structure, parameters, types)
 
-Fetch the scoped OpenAPI spec for the endpoint you need. The DHIS2 API supports path-filtered
-specs so you get only the relevant section:
+Fetch the OpenAPI spec scoped to the endpoint you need, so you get only the relevant section:
 
 ```bash
-curl -u <user>:<pass> "<server>/api/openapi.yaml?path=/<resource>"
+curl -H 'Accept: application/x-yaml' -u <user>:<pass> \
+  "<server>/api/openapi.yaml?scope=path:/api/<resource>"
 ```
 
-Examples:
+- **The `Accept` header is required**: without it the YAML endpoint answers 406. `openapi.json`
+  works without it.
+- **`scope=path:` matches a controller's base path exactly**, not as a prefix. An empty
+  `paths: {}` means no controller is mounted there, not that the endpoint is missing: try the
+  controller's path. For example `scope=path:/api/analytics/events` covers
+  `/api/analytics/events/query/{program}`, while `scope=path:/api/analytics` and
+  `scope=path:/api/analytics/events/query` both come back empty.
+- **Without `scope`** the spec is the whole API (several MB). Don't read it in full: to find which
+  base path to scope to, list the paths from the JSON spec:
 
-- `/api/openapi.yaml?path=/analytics` — analytics endpoints
-- `/api/openapi.yaml?path=/trackedEntities` — tracker endpoints
-- `/api/openapi.yaml?path=/organisationUnits` — org unit endpoints
+    ```bash
+    curl -s -u <user>:<pass> "<server>/api/openapi.json" \
+      | node -e 'let d="";process.stdin.on("data",c=>d+=c).on("end",()=>console.log(Object.keys(JSON.parse(d).paths).filter(p=>p.includes(process.argv[1])).join("\n")))' <text>
+    ```
+
+A scoped spec can still be a few hundred KB, so search it with `grep` rather than reading it
+whole.
 
 This gives you endpoint paths, HTTP methods, query parameters, and request/response schemas —
 accurate for the exact server version. Use this as the first step when working with any DHIS2
