@@ -130,6 +130,10 @@ you can add dimensions from more than one data source:
 - You cannot combine dimensions of two tracked entity types. The sidebar shows a message, and you
   cannot add the dimensions of the second tracked entity type.
 
+Choosing another data source changes only the sidebar. The visualization shows the data of the
+dimensions in the layout, so when you click **Update** without changing the layout, you see the same
+data as before. To see which program a dimension in the layout belongs to, hover over it.
+
 To start again with an empty layout, choose **New** in the toolbar.
 
 To find a dimension, enter text in **Search**, or use **Filter** to show one type of dimension only:
