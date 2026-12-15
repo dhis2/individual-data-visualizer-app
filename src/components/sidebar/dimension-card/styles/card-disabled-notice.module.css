@@ -1,0 +1,28 @@
+.notice {
+    display: flex;
+    align-items: flex-start;
+    gap: 4px;
+    /* Lines up with the list items below it: the list is inset 16px left, 4px right. */
+    margin-block: 2px 6px;
+    margin-inline: 16px 4px;
+    padding-block: 6px;
+    padding-inline: 8px;
+    background-color: var(--colors-grey100);
+    border: 1px solid var(--colors-grey300);
+    border-radius: 3px;
+}
+
+.icon {
+    flex-shrink: 0;
+    display: inline-flex;
+}
+
+.icon svg {
+    color: var(--colors-grey600);
+}
+
+.message {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--colors-grey700);
+}
