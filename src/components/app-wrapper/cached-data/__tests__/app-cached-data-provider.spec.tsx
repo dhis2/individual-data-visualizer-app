@@ -118,22 +118,15 @@ describe('AppCachedDataProvider', () => {
         ).toHaveTextContent('true')
     })
 
-    it('shows an error when the program indicator counts fail to load', async () => {
-        renderProvider(withoutResource('programs/gist'))
-
-        expect(await screen.findByText('Network error')).toBeInTheDocument()
-        expect(screen.queryByTestId('summary')).not.toBeInTheDocument()
-    })
-
-    it('shows an error when the query fails', async () => {
-        renderProvider(withoutResource('organisationUnits'))
-
-        expect(await screen.findByText('Network error')).toBeInTheDocument()
-        expect(screen.queryByTestId('summary')).not.toBeInTheDocument()
-    })
-
-    it('shows an error when the relative period names fail to load', async () => {
-        renderProvider(withoutResource('configuration/dataOutputPeriodTypes'))
+    it.each([
+        { data: 'the org units', resource: 'organisationUnits' },
+        {
+            data: 'the relative period names',
+            resource: 'configuration/dataOutputPeriodTypes',
+        },
+        { data: 'the program indicator counts', resource: 'programs/gist' },
+    ])('shows an error when loading $data fails', async ({ resource }) => {
+        renderProvider(withoutResource(resource))
 
         expect(await screen.findByText('Network error')).toBeInTheDocument()
         expect(screen.queryByTestId('summary')).not.toBeInTheDocument()
