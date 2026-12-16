@@ -1,8 +1,9 @@
-import { CardDisabledNotice } from '@components/sidebar/dimension-card/card-disabled-notice'
 import i18n from '@dhis2/d2-i18n'
+import { IconInfo16 } from '@dhis2/ui'
 import { useAppSelector } from '@hooks'
 import { getVisUiConfigVisualizationType } from '@store/vis-ui-config-slice'
 import type { FC } from 'react'
+import classes from './styles/program-indicators-notice.module.css'
 
 export const ProgramIndicatorsNotice: FC = () => {
     const visualizationType = useAppSelector(getVisUiConfigVisualizationType)
@@ -10,10 +11,13 @@ export const ProgramIndicatorsNotice: FC = () => {
         return null
     }
     return (
-        <CardDisabledNotice
-            message={i18n.t(
-                'Program indicators can only be used in line lists.'
-            )}
-        />
+        <div className={classes.notice} data-test="program-indicators-notice">
+            <span className={classes.icon}>
+                <IconInfo16 />
+            </span>
+            <span className={classes.message}>
+                {i18n.t('Program indicators can only be used in line lists.')}
+            </span>
+        </div>
     )
 }
