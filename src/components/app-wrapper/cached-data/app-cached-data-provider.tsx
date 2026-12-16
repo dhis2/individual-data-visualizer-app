@@ -72,8 +72,7 @@ export type AppCachedData = CachedData & {
     systemSettings: TransformedSystemSettings
     rootOrgUnits: RootOrgUnitsData
     orgUnitLevels: OrgUnitLevelsData
-    /* Null when the counts failed to load: the sidebar can do without them. */
-    programIndicatorCountPerProgram: ProgramIndicatorCountPerProgram | null
+    programIndicatorCountPerProgram: ProgramIndicatorCountPerProgram
 }
 
 const providerDataTransformation = (
@@ -118,7 +117,7 @@ export const AppCachedDataProvider: FC<{ children: ReactNode }> = ({
     const currentUserInfo = useCurrentUserInfo()
     const queryResult = useDataQuery<AppCachedQueryData>(query)
     const relativePeriods = useRelativePeriodsNames()
-    const programIndicatorCountPerProgram = useProgramIndicatorCountPerProgram()
+    const programIndicatorCounts = useProgramIndicatorCountPerProgram()
 
     if (!currentUserInfo) {
         throw new Error('Current user info is not available')
@@ -127,11 +126,12 @@ export const AppCachedDataProvider: FC<{ children: ReactNode }> = ({
     const data =
         queryResult.data &&
         !relativePeriods.loading &&
-        programIndicatorCountPerProgram !== undefined
+        !programIndicatorCounts.loading
             ? providerDataTransformation(queryResult.data, {
                   relativePeriodsNames: relativePeriods.relativePeriodsNames,
                   currentUser: toCurrentUser(currentUserInfo),
-                  programIndicatorCountPerProgram,
+                  programIndicatorCountPerProgram:
+                      programIndicatorCounts.programIndicatorCountPerProgram,
               })
             : undefined
 
@@ -173,7 +173,7 @@ export const useIsProgramWithProgramIndicators = (
     programId: string
 ): boolean => {
     const { programIndicatorCountPerProgram } = useAppCachedData()
-    const count = programIndicatorCountPerProgram?.[programId]
+    const count = programIndicatorCountPerProgram[programId]
 
     /* Without a count (the request failed, or the program was created after
      * the app loaded) we assume the program has program indicators: showing

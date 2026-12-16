@@ -50,34 +50,42 @@ const fetchProgramIndicatorCountPerProgram = async (
     return countPerProgram
 }
 
-/* Undefined while loading and null when the request failed. Gist counts only
- * the program indicators the user can read, so a program whose program
- * indicators are all hidden from the user counts as having none. */
-export const useProgramIndicatorCountPerProgram = ():
-    ProgramIndicatorCountPerProgram | null | undefined => {
-    const engine = useDataEngine()
-    const [countPerProgram, setCountPerProgram] = useState<
-        ProgramIndicatorCountPerProgram | null | undefined
-    >(undefined)
+type ProgramIndicatorCountPerProgramResult = {
+    programIndicatorCountPerProgram: ProgramIndicatorCountPerProgram
+    loading: boolean
+}
 
-    useEffect(() => {
-        let isCancelled = false
-        fetchProgramIndicatorCountPerProgram(engine).then(
-            (data) => {
+/* Empty when the request failed: the sidebar can do without the counts. Gist
+ * counts only the program indicators the user can read, so a program whose
+ * program indicators are all hidden from the user counts as having none. */
+export const useProgramIndicatorCountPerProgram =
+    (): ProgramIndicatorCountPerProgramResult => {
+        const engine = useDataEngine()
+        const [result, setResult] =
+            useState<ProgramIndicatorCountPerProgramResult>({
+                programIndicatorCountPerProgram: {},
+                loading: true,
+            })
+
+        useEffect(() => {
+            let isCancelled = false
+            const settle = (
+                programIndicatorCountPerProgram: ProgramIndicatorCountPerProgram
+            ) => {
                 if (!isCancelled) {
-                    setCountPerProgram(data)
-                }
-            },
-            () => {
-                if (!isCancelled) {
-                    setCountPerProgram(null)
+                    setResult({
+                        programIndicatorCountPerProgram,
+                        loading: false,
+                    })
                 }
             }
-        )
-        return () => {
-            isCancelled = true
-        }
-    }, [engine])
+            fetchProgramIndicatorCountPerProgram(engine).then(settle, () =>
+                settle({})
+            )
+            return () => {
+                isCancelled = true
+            }
+        }, [engine])
 
-    return countPerProgram
-}
+        return result
+    }
