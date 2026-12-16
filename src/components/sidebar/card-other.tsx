@@ -64,7 +64,7 @@ export const CardOther: FC = () => {
         setKnownHasItems(hasItems)
     }
 
-    if (!hasItems) {
+    if (hasItems !== true) {
         return null
     }
 
