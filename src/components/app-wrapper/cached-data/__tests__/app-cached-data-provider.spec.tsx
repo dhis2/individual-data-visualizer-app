@@ -24,19 +24,25 @@ type QueryData = ComponentProps<typeof CustomDataProvider>['data']
 
 type GistQuery = { params?: Record<string, unknown> }
 
-const firstGistPage = {
-    pager: { page: 1, nextPage: 'next-page-url' },
-    programs: [
-        { id: 'progWithPis', programIndicators: 2 },
-        { id: 'progWithoutPis', programIndicators: 0 },
-    ],
-}
-const lastGistPage = {
-    pager: { page: 2 },
-    programs: [{ id: 'progOnPage2', programIndicators: 3 }],
-}
+/* Like Gist, every page that has items links a next page. */
+const gistPage = (
+    page: number,
+    programs: Array<{ id: string; programIndicators: number }>
+) => ({
+    pager: { page, pageSize: 1000, nextPage: `page-${page + 1}-url` },
+    programs,
+})
+const fullFirstGistPage = gistPage(1, [
+    { id: 'progWithPis', programIndicators: 2 },
+    { id: 'progWithoutPis', programIndicators: 0 },
+    ...Array.from({ length: 998 }, (_, index) => ({
+        id: `filler${index}`,
+        programIndicators: 0,
+    })),
+])
+const lastGistPage = gistPage(2, [{ id: 'progOnPage2', programIndicators: 3 }])
 const programIndicatorCounts = async (_type: string, query: GistQuery) =>
-    query.params?.page === 2 ? lastGistPage : firstGistPage
+    query.params?.page === 2 ? lastGistPage : fullFirstGistPage
 
 const serverData: QueryData = {
     organisationUnitLevels: organisationUnitLevelsData,
@@ -116,6 +122,19 @@ describe('AppCachedDataProvider', () => {
         expect(
             screen.getByTestId('has-program-indicators-progOnPage2')
         ).toHaveTextContent('true')
+    })
+
+    it('stops at the first page that is not full', async () => {
+        const shortPage = gistPage(1, [
+            { id: 'progWithPis', programIndicators: 2 },
+        ])
+        const countsFromOnePage = vi.fn(async () => shortPage)
+        renderProvider({ ...serverData, 'programs/gist': countsFromOnePage })
+
+        expect(
+            await screen.findByTestId('has-program-indicators-progWithPis')
+        ).toHaveTextContent('true')
+        expect(countsFromOnePage).toHaveBeenCalledTimes(1)
     })
 
     it.each([

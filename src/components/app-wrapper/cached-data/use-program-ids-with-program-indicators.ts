@@ -6,11 +6,12 @@ import { useEffect, useState } from 'react'
 
 type DataEngine = ReturnType<typeof useDataEngine>
 type ProgramIndicatorCountsPage = {
-    pager: { nextPage?: string }
     programs: Array<{ id: string; programIndicators: number }>
 }
 
-/* The Gist API has no unpaged lists and caps a page at 1000 items. */
+/* The Gist API has no unpaged lists and caps a page at 1000 items. Its pager
+ * links a next page from every page that has items, so only a full page
+ * means there may be more. */
 const PAGE_SIZE = 1000
 
 const fetchProgramIndicatorCountsPage = async (
@@ -37,16 +38,13 @@ const fetchProgramIdsWithProgramIndicators = async (
     let page = 1
     let hasNextPage = true
     while (hasNextPage) {
-        const { pager, programs } = await fetchProgramIndicatorCountsPage(
-            engine,
-            page
-        )
+        const { programs } = await fetchProgramIndicatorCountsPage(engine, page)
         for (const program of programs) {
             if (program.programIndicators > 0) {
                 programIds.push(program.id)
             }
         }
-        hasNextPage = !!pager.nextPage
+        hasNextPage = programs.length === PAGE_SIZE
         page++
     }
     return programIds
