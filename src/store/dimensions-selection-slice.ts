@@ -79,6 +79,11 @@ export const dimensionSelectionSlice = createSlice({
             state.dataSourceId = null
         },
         setDataSourceId: (state, action: PayloadAction<string>) => {
+            /* The cards of every program share their keys, so the previous
+             * program's results would decide the new cards' first render. */
+            if (state.dataSourceId !== action.payload) {
+                state.dimensionListResults = initialState.dimensionListResults
+            }
             state.dataSourceId = action.payload
         },
         clearSearchTerm: (state) => {

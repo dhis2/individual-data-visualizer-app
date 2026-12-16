@@ -85,6 +85,46 @@ describe('dimensionSelectionSlice', () => {
             expect(state.dataSourceId).toEqual('test')
         })
 
+        it('forgets the list results of the previous data source', () => {
+            const prevState: DimensionSelectionState = {
+                ...initialState,
+                dataSourceId: 'programA',
+                dimensionListResults: {
+                    'enrollment-program-indicators': {
+                        'enrollment-program-indicators': {
+                            searchTerm: 'wei',
+                            filter: null,
+                            hasResults: true,
+                        },
+                    },
+                },
+            }
+
+            const state = reducer(prevState, setDataSourceId('programB'))
+            expect(state.dimensionListResults).toEqual({})
+        })
+
+        it('keeps the list results when the same data source is set again', () => {
+            const prevState: DimensionSelectionState = {
+                ...initialState,
+                dataSourceId: 'programA',
+                dimensionListResults: {
+                    'enrollment-program-indicators': {
+                        'enrollment-program-indicators': {
+                            searchTerm: 'wei',
+                            filter: null,
+                            hasResults: true,
+                        },
+                    },
+                },
+            }
+
+            const state = reducer(prevState, setDataSourceId('programA'))
+            expect(state.dimensionListResults).toEqual(
+                prevState.dimensionListResults
+            )
+        })
+
         it('should clear search term', () => {
             const prevstate: DimensionSelectionState = {
                 ...initialState,
