@@ -1,4 +1,4 @@
-import { includeIgnoreFile } from '@eslint/compat'
+import { fixupConfigRules, includeIgnoreFile } from '@eslint/compat'
 import dhis2ReactConfig from '@dhis2/config-eslint/react'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import { fileURLToPath } from 'node:url'
@@ -71,7 +71,9 @@ const restrictedImports = {
 export default defineConfig([
     includeIgnoreFile(gitignorePath),
 
-    { extends: [dhis2ReactConfig] },
+    /* eslint-plugin-react calls rule context methods that ESLint 10 removed,
+     * such as context.getFilename(). fixupConfigRules adds them back. */
+    { extends: fixupConfigRules(dhis2ReactConfig) },
 
     globalIgnores(['.vite/**/*', 'scripts/**/*', '.claude/**']),
 
