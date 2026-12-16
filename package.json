@@ -25,7 +25,7 @@
         "@commitlint/cli": "^21.3.0",
         "@commitlint/config-conventional": "^21.3.0",
         "@cypress/grep": "^7.0.0",
-        "@cypress/vite-dev-server": "^7.3.4",
+        "@cypress/vite-dev-server": "^8.0.0",
         "@dhis2/app-service-config": "^3.17.6",
         "@dhis2/app-service-data": "^3.17.4",
         "@dhis2/app-service-user": "^3.17.4",
