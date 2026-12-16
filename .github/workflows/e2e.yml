@@ -1,0 +1,75 @@
+name: 'e2e'
+
+# The e2e suite, called by `verify pr` (on every push) and `e2e record` (when
+# the `e2e record` label is added). It has no gate job on purpose: the
+# required `e2e-success` check lives in verify-pr.yml, so a run started from
+# any other workflow can never produce, or skip, a check with that name.
+on:
+    workflow_call:
+        inputs:
+            record:
+                description: 'Record the run in Cypress Cloud'
+                type: boolean
+                default: false
+
+env:
+    CI: true
+    E2E_URL: 'https://e2e.im.dhis2.org/idv-playground'
+    API_VERSION: '44'
+
+defaults:
+    run:
+        shell: bash
+
+jobs:
+    setup-matrix:
+        runs-on: ubuntu-latest
+        outputs:
+            matrix: ${{ steps.set-matrix.outputs.specs }}
+        steps:
+            - uses: actions/checkout@v7
+            - name: Generate Test matrix
+              id: set-matrix
+              run: echo "specs=$(node scripts/generate-test-matrix.cjs)" >> "$GITHUB_OUTPUT"
+
+    e2e:
+        needs: setup-matrix
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                spec-group: ${{ fromJson(needs.setup-matrix.outputs.matrix) }}
+        steps:
+            - uses: actions/checkout@v7
+            - uses: pnpm/action-setup@v6
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: lts/*
+                  cache: pnpm
+            - name: Install
+              run: pnpm install --frozen-lockfile
+
+            - name: Generate translations
+              run: pnpm d2-app-scripts i18n generate
+
+            - name: Run e2e tests
+              uses: cypress-io/github-action@v7
+              with:
+                  start: pnpm d2-app-scripts start
+                  wait-on: 'http://localhost:3000'
+                  wait-on-timeout: 300
+                  record: ${{ inputs.record }}
+                  parallel: ${{ inputs.record }}
+                  browser: chrome
+                  spec: ${{ join(matrix.spec-group.tests, ',') }}
+                  group: ${{ inputs.record && format('e2e-chrome-parallel-{0}', matrix.spec-group.id) || '' }}
+                  ci-build-id: ${{ inputs.record && github.run_id || '' }}
+              env:
+                  CI: true
+                  BROWSER: none
+                  CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
+                  CYPRESS_dhis2BaseUrl: ${{ env.E2E_URL }}
+                  CYPRESS_dhis2InstanceVersion: ${{ env.API_VERSION }}
+                  CYPRESS_dhis2Username: ${{ secrets.CYPRESS_DHIS2_USERNAME }}
+                  CYPRESS_dhis2Password: ${{ secrets.CYPRESS_DHIS2_PASSWORD }}
+                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
