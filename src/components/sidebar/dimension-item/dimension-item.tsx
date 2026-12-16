@@ -8,6 +8,7 @@ interface DimensionItemProps {
     name: string
     dimensionType: DimensionType
     selected?: boolean
+    blocked?: boolean
     onClick?: (event: React.MouseEvent) => void
 }
 
@@ -15,12 +16,14 @@ export const DimensionItem: FC<DimensionItemProps> = ({
     name,
     dimensionType,
     selected,
+    blocked,
     onClick,
 }) => (
     <button
         type="button"
         className={cx(styles.dimensionItem, {
             [styles.selected]: selected,
+            [styles.blocked]: blocked,
         })}
         onClick={onClick}
         data-test="dimension-item"

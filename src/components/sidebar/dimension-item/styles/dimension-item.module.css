@@ -17,6 +17,10 @@
     fill: var(--colors-teal800);
 }
 
+.blocked {
+    opacity: 0.5;
+}
+
 .icon {
     align-self: flex-start;
     block-size: 16px;

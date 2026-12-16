@@ -171,6 +171,8 @@ You can add a dimension to the layout in three ways:
 - Click the dimension to open its dialog. Click **Add to Columns**, or click the arrow next to it and
   choose another area.
 
+A dimension that you cannot add to the layout is greyed out in the sidebar and has no plus icon.
+
 To add several dimensions at the same time, hold **Shift** and click each dimension in the sidebar.
 Then drag one of them to an area of the layout. All the selected dimensions go to that area. If the
 layout cannot use some of them, the app adds the others and shows which ones it did not add.
