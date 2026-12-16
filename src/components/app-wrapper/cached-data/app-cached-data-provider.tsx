@@ -173,8 +173,14 @@ export const useIsProgramWithProgramIndicators = (
     programId: string
 ): boolean => {
     const { programIndicatorCountPerProgram } = useAppCachedData()
-    return (
-        programIndicatorCountPerProgram === null ||
-        (programIndicatorCountPerProgram[programId] ?? 0) > 0
-    )
+    const count = programIndicatorCountPerProgram?.[programId]
+
+    /* Without a count (the request failed, or the program was created after
+     * the app loaded) we assume the program has program indicators: showing
+     * the card is better than hiding program indicators that exist. */
+    if (typeof count !== 'number') {
+        return true
+    }
+
+    return count > 0
 }

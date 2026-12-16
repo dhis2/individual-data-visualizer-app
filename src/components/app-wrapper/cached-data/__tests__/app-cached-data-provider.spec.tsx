@@ -84,6 +84,7 @@ const renderProvider = (data: QueryData, userInfo = meData) =>
                         <ProgramIndicatorsSummary programId="progWithPis" />
                         <ProgramIndicatorsSummary programId="progWithoutPis" />
                         <ProgramIndicatorsSummary programId="progOnPage2" />
+                        <ProgramIndicatorsSummary programId="progNotCounted" />
                     </AppCachedDataProvider>
                 </UserProvider>
             </CustomDataProvider>
@@ -121,6 +122,14 @@ describe('AppCachedDataProvider', () => {
         ).toHaveTextContent('false')
         expect(
             screen.getByTestId('has-program-indicators-progOnPage2')
+        ).toHaveTextContent('true')
+    })
+
+    it('treats a program without a count as having program indicators', async () => {
+        renderProvider(serverData)
+
+        expect(
+            await screen.findByTestId('has-program-indicators-progNotCounted')
         ).toHaveTextContent('true')
     })
 
