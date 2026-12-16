@@ -528,6 +528,30 @@ describe('useToolbarActions', () => {
         })
     })
 
+    describe('onDelete', () => {
+        it('names the deleted visualization by its translated name', () => {
+            const show = vi.fn()
+            vi.mocked(useAlert).mockReturnValue({ show, hide: vi.fn() })
+            const savedVis = makeSavedVis({
+                name: 'Test vis',
+                displayName: 'Testvisualisering',
+            })
+            const { result } = renderToolbarActions({
+                currentVis: toCurrentVis(savedVis),
+                savedVis,
+            })
+
+            act(() => {
+                result.current.onDelete()
+            })
+
+            expect(show).toHaveBeenCalledWith({
+                message: '"Testvisualisering" successfully deleted.',
+                options: { success: true, duration: 2000 },
+            })
+        })
+    })
+
     describe('onError', () => {
         const showErrorAlert = (error: Partial<EngineError>) => {
             const show = vi.fn()

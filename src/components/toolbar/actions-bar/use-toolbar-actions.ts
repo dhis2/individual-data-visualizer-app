@@ -88,14 +88,14 @@ export const useToolbarActions = () => {
 
         showAlert({
             message: i18n.t('"{{- deletedObject}}" successfully deleted.', {
-                deletedObject: savedVis.name,
+                deletedObject: savedVis.displayName,
             }),
             options: {
                 success: true,
                 duration: 2000,
             },
         })
-    }, [dispatch, savedVis.name, showAlert])
+    }, [dispatch, savedVis.displayName, showAlert])
 
     const onError = useCallback(
         (error: EngineError) => {
