@@ -1,13 +1,12 @@
 name: 'verify pr'
 
 on:
-    # Of the labels, only `e2e record` changes the run (see SHOULD_RECORD). Any
-    # other label, such as the `released` label semantic-release puts on every
-    # merged PR it releases, starts a run that skips all jobs: the `if` on the
-    # jobs that start the run, and on e2e-success, which would otherwise fail
-    # on the skipped e2e job.
+    # No `labeled`: a run for a label would skip its jobs, and a skipped job
+    # passes a required check, also after a real failure. The `e2e record`
+    # label starts e2e-record.yml instead, and runs from the next push on
+    # record (see SHOULD_RECORD).
     pull_request:
-        types: ['opened', 'labeled', 'reopened', 'synchronize']
+        types: ['opened', 'reopened', 'synchronize']
 
 env:
     GIT_AUTHOR_NAME: '@dhis2-bot'
@@ -16,14 +15,10 @@ env:
     GIT_COMMITTER_EMAIL: 'apps@dhis2.org'
     GH_TOKEN: ${{secrets.DHIS2_BOT_GITHUB_TOKEN}}
     CI: true
-    E2E_URL: 'https://e2e.im.dhis2.org/idv-playground'
-    API_VERSION: '44'
     SHOULD_RECORD: ${{ contains(github.event.pull_request.labels.*.name, 'e2e record') }}
 
-# A run for an ignored label gets a group of its own, so it doesn't cancel a
-# run that is verifying the PR
 concurrency:
-    group: ${{ github.workflow}}-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'e2e record' && format('-{0}', github.run_id) || '' }}
+    group: ${{ github.workflow}}-${{ github.ref }}
     cancel-in-progress: true
 
 defaults:
@@ -32,7 +27,6 @@ defaults:
 
 jobs:
     verify-and-build:
-        if: ${{ github.event.action != 'labeled' || github.event.label.name == 'e2e record' }}
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v7
@@ -77,64 +71,18 @@ jobs:
                       !**/node_modules
                   retention-days: 1
 
-    setup-matrix:
-        # if: ${{ contains(github.event.pull_request.labels.*.name, 'e2e') }}
-        if: ${{ github.event.action != 'labeled' || github.event.label.name == 'e2e record' }}
-        runs-on: ubuntu-latest
-        outputs:
-            matrix: ${{ steps.set-matrix.outputs.specs }}
-        steps:
-            - uses: actions/checkout@v7
-            - name: Generate Test matrix
-              id: set-matrix
-              run: echo "specs=$(node scripts/generate-test-matrix.cjs)" >> "$GITHUB_OUTPUT"
-
     e2e:
-        needs: setup-matrix
-        # if: ${{ contains(github.event.pull_request.labels.*.name, 'e2e') }}
-        runs-on: ubuntu-latest
-        strategy:
-            fail-fast: false
-            matrix:
-                spec-group: ${{ fromJson(needs.setup-matrix.outputs.matrix) }}
-        steps:
-            - uses: actions/checkout@v7
-            - uses: pnpm/action-setup@v6
-            - uses: actions/setup-node@v7
-              with:
-                  node-version: lts/*
-                  cache: pnpm
-            - name: Install
-              run: pnpm install --frozen-lockfile
-
-            - name: Generate translations
-              run: pnpm d2-app-scripts i18n generate
-
-            - name: Run e2e tests
-              uses: cypress-io/github-action@v7
-              with:
-                  start: pnpm d2-app-scripts start
-                  wait-on: 'http://localhost:3000'
-                  wait-on-timeout: 300
-                  record: ${{ env.SHOULD_RECORD  == 'true' }}
-                  parallel: ${{ env.SHOULD_RECORD == 'true' }}
-                  browser: chrome
-                  spec: ${{ join(matrix.spec-group.tests, ',') }}
-                  group: ${{ env.SHOULD_RECORD == 'true' && format('e2e-chrome-parallel-{0}', matrix.spec-group.id) || '' }}
-                  ci-build-id: ${{ env.SHOULD_RECORD == 'true' && github.run_id || '' }}
-              env:
-                  CI: true
-                  BROWSER: none
-                  CYPRESS_RECORD_KEY: ${{ secrets.CYPRESS_RECORD_KEY }}
-                  CYPRESS_dhis2BaseUrl: ${{ env.E2E_URL }}
-                  CYPRESS_dhis2InstanceVersion: ${{ env.API_VERSION }}
-                  CYPRESS_dhis2Username: ${{ secrets.CYPRESS_DHIS2_USERNAME }}
-                  CYPRESS_dhis2Password: ${{ secrets.CYPRESS_DHIS2_PASSWORD }}
-                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: ./.github/workflows/e2e.yml
+        with:
+            # `env` isn't available here
+            record: ${{ contains(github.event.pull_request.labels.*.name, 'e2e record') }}
+        secrets: inherit
 
     e2e-success:
         needs: e2e
-        if: ${{ (success() || failure()) && (github.event.action != 'labeled' || github.event.label.name == 'e2e record') }}
+        # The required check for e2e. It lives here and not in e2e.yml, so that
+        # only this workflow can report it.
+        if: ${{ success() || failure() }}
         runs-on: ubuntu-latest
         steps:
             - run: if [ "$result" != 'success' ]; then exit 1; fi;
