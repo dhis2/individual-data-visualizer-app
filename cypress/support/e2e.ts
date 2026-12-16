@@ -111,4 +111,14 @@ beforeEach(() => {
         expect(cookie).to.haveOwnProperty('name', 'JSESSIONID')
         expect(localStorage.getItem(LOCAL_STORAGE_KEY)).to.equal(baseUrl)
     })
+
+    /* Cypress keeps service workers between tests. A page that loads under the
+     * previous test's worker installs a new one, and the app shell reloads the
+     * page when that one takes control, which drops what the test has typed. */
+    cy.wrap(null, { log: false }).then(async () => {
+        const registrations = await navigator.serviceWorker.getRegistrations()
+        await Promise.all(
+            registrations.map((registration) => registration.unregister())
+        )
+    })
 })
