@@ -1,7 +1,9 @@
 /* Line lists list every header, in order. Pivot tables list a few column and
  * row headers that don't depend on the data: period headers move with the
- * yearly date shift, and items without data drop out. A wide pivot table only
- * renders the columns in view, so the column headers are the leftmost ones. */
+ * yearly date shift, and items without data drop out. A pivot table only
+ * renders the columns and rows in view, so the column headers are the leftmost
+ * ones and the row headers the topmost ones: the dashboard plugin has less room
+ * than the app. */
 export type ExpectedRendering =
     | { type: 'LINE_LIST'; headers: string[] }
     | { type: 'PIVOT_TABLE'; columnHeaders: string[]; rowHeaders: string[] }

@@ -7,7 +7,7 @@ describeSavedVisualizations('event pivot tables', [
         name: 'E2E: Event pivot table, event program',
         type: 'PIVOT_TABLE',
         columnHeaders: ['Male', '0 - 10', '10 - 20'],
-        rowHeaders: ['Bo', 'Western Area', 'Total'],
+        rowHeaders: ['Bo', 'Bombali'],
     },
     {
         covers: 'Event pivot table, data element value',
