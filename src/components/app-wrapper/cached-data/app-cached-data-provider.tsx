@@ -4,7 +4,10 @@ import {
     type CachedData,
 } from '@components/app-wrapper/cached-data/cached-data-provider'
 import { toCurrentUser } from '@components/app-wrapper/cached-data/current-user'
-import { useProgramIdsWithProgramIndicators } from '@components/app-wrapper/cached-data/use-program-ids-with-program-indicators'
+import {
+    useProgramIndicatorCountPerProgram,
+    type ProgramIndicatorCountPerProgram,
+} from '@components/app-wrapper/cached-data/use-program-indicator-count-per-program'
 import { useRelativePeriodsNames } from '@dhis2/analytics'
 /* useDataQuery, not the RTK-query hooks: the Redux store is created from this
  * data, so it does not exist yet. */
@@ -70,7 +73,7 @@ export type AppCachedData = CachedData & {
     rootOrgUnits: RootOrgUnitsData
     orgUnitLevels: OrgUnitLevelsData
     /* Null when the counts failed to load: the sidebar can do without them. */
-    programIdsWithProgramIndicators: string[] | null
+    programIndicatorCountPerProgram: ProgramIndicatorCountPerProgram | null
 }
 
 const providerDataTransformation = (
@@ -78,12 +81,12 @@ const providerDataTransformation = (
     {
         relativePeriodsNames,
         currentUser,
-        programIdsWithProgramIndicators,
+        programIndicatorCountPerProgram,
     }: Pick<
         AppCachedData,
         | 'relativePeriodsNames'
         | 'currentUser'
-        | 'programIdsWithProgramIndicators'
+        | 'programIndicatorCountPerProgram'
     >
 ): AppCachedData => {
     const transformedSystemSettings: TransformedSystemSettings = {
@@ -103,7 +106,7 @@ const providerDataTransformation = (
         rootOrgUnits: transformedRootOrgUnits,
         orgUnitLevels: transformedOrgUnitLevels,
         relativePeriodsNames,
-        programIdsWithProgramIndicators,
+        programIndicatorCountPerProgram,
     })
 }
 
@@ -115,24 +118,20 @@ export const AppCachedDataProvider: FC<{ children: ReactNode }> = ({
     const currentUserInfo = useCurrentUserInfo()
     const queryResult = useDataQuery<AppCachedQueryData>(query)
     const relativePeriods = useRelativePeriodsNames()
-    const programIdsWithProgramIndicators = useProgramIdsWithProgramIndicators()
+    const programIndicatorCountPerProgram = useProgramIndicatorCountPerProgram()
 
     if (!currentUserInfo) {
         throw new Error('Current user info is not available')
     }
 
-    const areProgramIndicatorCountsSettled =
-        !!programIdsWithProgramIndicators.data ||
-        !!programIdsWithProgramIndicators.error
     const data =
         queryResult.data &&
         !relativePeriods.loading &&
-        areProgramIndicatorCountsSettled
+        programIndicatorCountPerProgram !== undefined
             ? providerDataTransformation(queryResult.data, {
                   relativePeriodsNames: relativePeriods.relativePeriodsNames,
                   currentUser: toCurrentUser(currentUserInfo),
-                  programIdsWithProgramIndicators:
-                      programIdsWithProgramIndicators.data ?? null,
+                  programIndicatorCountPerProgram,
               })
             : undefined
 
@@ -173,9 +172,9 @@ export const useOrgUnitLevels = (): AppCachedData['orgUnitLevels'] => {
 export const useIsProgramWithProgramIndicators = (
     programId: string
 ): boolean => {
-    const { programIdsWithProgramIndicators } = useAppCachedData()
+    const { programIndicatorCountPerProgram } = useAppCachedData()
     return (
-        programIdsWithProgramIndicators === null ||
-        programIdsWithProgramIndicators.includes(programId)
+        programIndicatorCountPerProgram === null ||
+        (programIndicatorCountPerProgram[programId] ?? 0) > 0
     )
 }

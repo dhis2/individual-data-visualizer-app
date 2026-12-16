@@ -31,57 +31,53 @@ const fetchProgramIndicatorCountsPage = async (
     return counts as ProgramIndicatorCountsPage
 }
 
-const fetchProgramIdsWithProgramIndicators = async (
+export type ProgramIndicatorCountPerProgram = Record<string, number>
+
+const fetchProgramIndicatorCountPerProgram = async (
     engine: DataEngine
-): Promise<string[]> => {
-    const programIds: string[] = []
+): Promise<ProgramIndicatorCountPerProgram> => {
+    const countPerProgram: ProgramIndicatorCountPerProgram = {}
     let page = 1
     let hasNextPage = true
     while (hasNextPage) {
         const { programs } = await fetchProgramIndicatorCountsPage(engine, page)
         for (const program of programs) {
-            if (program.programIndicators > 0) {
-                programIds.push(program.id)
-            }
+            countPerProgram[program.id] = program.programIndicators
         }
         hasNextPage = programs.length === PAGE_SIZE
         page++
     }
-    return programIds
+    return countPerProgram
 }
 
-type ProgramIdsWithProgramIndicatorsResult = {
-    data?: string[]
-    error?: Error
-}
+/* Undefined while loading and null when the request failed. Gist counts only
+ * the program indicators the user can read, so a program whose program
+ * indicators are all hidden from the user counts as having none. */
+export const useProgramIndicatorCountPerProgram = ():
+    ProgramIndicatorCountPerProgram | null | undefined => {
+    const engine = useDataEngine()
+    const [countPerProgram, setCountPerProgram] = useState<
+        ProgramIndicatorCountPerProgram | null | undefined
+    >(undefined)
 
-/* Gist counts only the program indicators the user can read, so a program
- * whose program indicators are all hidden from the user counts as having
- * none. */
-export const useProgramIdsWithProgramIndicators =
-    (): ProgramIdsWithProgramIndicatorsResult => {
-        const engine = useDataEngine()
-        const [result, setResult] =
-            useState<ProgramIdsWithProgramIndicatorsResult>({})
-
-        useEffect(() => {
-            let isCancelled = false
-            fetchProgramIdsWithProgramIndicators(engine).then(
-                (data) => {
-                    if (!isCancelled) {
-                        setResult({ data })
-                    }
-                },
-                (error: Error) => {
-                    if (!isCancelled) {
-                        setResult({ error })
-                    }
+    useEffect(() => {
+        let isCancelled = false
+        fetchProgramIndicatorCountPerProgram(engine).then(
+            (data) => {
+                if (!isCancelled) {
+                    setCountPerProgram(data)
                 }
-            )
-            return () => {
-                isCancelled = true
+            },
+            () => {
+                if (!isCancelled) {
+                    setCountPerProgram(null)
+                }
             }
-        }, [engine])
+        )
+        return () => {
+            isCancelled = true
+        }
+    }, [engine])
 
-        return result
-    }
+    return countPerProgram
+}
