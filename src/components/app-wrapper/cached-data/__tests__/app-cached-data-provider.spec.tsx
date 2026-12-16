@@ -143,12 +143,20 @@ describe('AppCachedDataProvider', () => {
             data: 'the relative period names',
             resource: 'configuration/dataOutputPeriodTypes',
         },
-        { data: 'the program indicator counts', resource: 'programs/gist' },
     ])('shows an error when loading $data fails', async ({ resource }) => {
         renderProvider(withoutResource(resource))
 
         expect(await screen.findByText('Network error')).toBeInTheDocument()
         expect(screen.queryByTestId('summary')).not.toBeInTheDocument()
+    })
+
+    it('treats every program as having program indicators when the counts fail to load', async () => {
+        renderProvider(withoutResource('programs/gist'))
+
+        expect(await screen.findByTestId('summary')).toBeInTheDocument()
+        expect(
+            screen.getByTestId('has-program-indicators-progWithoutPis')
+        ).toHaveTextContent('true')
     })
 })
 

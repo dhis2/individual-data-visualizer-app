@@ -69,7 +69,8 @@ export type AppCachedData = CachedData & {
     systemSettings: TransformedSystemSettings
     rootOrgUnits: RootOrgUnitsData
     orgUnitLevels: OrgUnitLevelsData
-    programIdsWithProgramIndicators: string[]
+    /* Null when the counts failed to load: the sidebar can do without them. */
+    programIdsWithProgramIndicators: string[] | null
 }
 
 const providerDataTransformation = (
@@ -120,26 +121,25 @@ export const AppCachedDataProvider: FC<{ children: ReactNode }> = ({
         throw new Error('Current user info is not available')
     }
 
+    const areProgramIndicatorCountsSettled =
+        !!programIdsWithProgramIndicators.data ||
+        !!programIdsWithProgramIndicators.error
     const data =
         queryResult.data &&
         !relativePeriods.loading &&
-        programIdsWithProgramIndicators.data
+        areProgramIndicatorCountsSettled
             ? providerDataTransformation(queryResult.data, {
                   relativePeriodsNames: relativePeriods.relativePeriodsNames,
                   currentUser: toCurrentUser(currentUserInfo),
                   programIdsWithProgramIndicators:
-                      programIdsWithProgramIndicators.data,
+                      programIdsWithProgramIndicators.data ?? null,
               })
             : undefined
 
     return (
         <CachedDataProvider
             data={data}
-            error={
-                queryResult.error ??
-                relativePeriods.error ??
-                programIdsWithProgramIndicators.error
-            }
+            error={queryResult.error ?? relativePeriods.error}
         >
             {children}
         </CachedDataProvider>
@@ -174,5 +174,8 @@ export const useIsProgramWithProgramIndicators = (
     programId: string
 ): boolean => {
     const { programIdsWithProgramIndicators } = useAppCachedData()
-    return programIdsWithProgramIndicators.includes(programId)
+    return (
+        programIdsWithProgramIndicators === null ||
+        programIdsWithProgramIndicators.includes(programId)
+    )
 }
