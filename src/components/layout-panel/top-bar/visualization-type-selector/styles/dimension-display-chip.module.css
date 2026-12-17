@@ -1,0 +1,36 @@
+.chip {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacers-dp4);
+    max-inline-size: 100%;
+    min-block-size: 22px;
+    padding: 1px 4px;
+    border: 1px solid var(--colors-teal200);
+    border-radius: 2px;
+    background-color: var(--colors-teal100);
+    color: var(--colors-teal900);
+    font-size: 13px;
+    line-height: 15px;
+}
+
+.muted {
+    border-color: var(--colors-grey400);
+    background-color: var(--colors-grey100);
+    color: var(--colors-grey900);
+}
+
+.icon {
+    flex-shrink: 0;
+    line-height: 0;
+}
+
+.icon:empty {
+    display: none;
+}
+
+.label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
