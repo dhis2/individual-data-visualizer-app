@@ -1,3 +1,9 @@
+## [1.0.4](https://github.com/dhis2/individual-data-visualizer-app/compare/v1.0.3...v1.0.4) (2026-12-17)
+
+### Bug Fixes
+
+* upgrade analytics to wrap pivot table column header labels (DHIS2-21259) ([#567](https://github.com/dhis2/individual-data-visualizer-app/issues/567)) ([2cd3ea5](https://github.com/dhis2/individual-data-visualizer-app/commit/2cd3ea5e7d33d00059bc8d8f0396f80f2862165c))
+
 ## [1.0.3](https://github.com/dhis2/individual-data-visualizer-app/compare/v1.0.2...v1.0.3) (2026-12-17)
 
 ### Bug Fixes

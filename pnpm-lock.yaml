@@ -186,8 +186,8 @@ importers:
   .:
     dependencies:
       '@dhis2/analytics':
-        specifier: ^29.10.3
-        version: 29.10.3(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(@dhis2/ui@10.23.0(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.19(supports-color@10.2.2))(react@18.3.1)))(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.19(supports-color@10.2.2))(react@18.3.1))
+        specifier: ^29.10.4
+        version: 29.10.4(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(@dhis2/ui@10.23.0(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.19(supports-color@10.2.2))(react@18.3.1)))(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.19(supports-color@10.2.2))(react@18.3.1))
       '@dhis2/app-runtime':
         specifier: ^3.17.6
         version: 3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
@@ -1603,8 +1603,8 @@ packages:
       react-dom: ^16.13 || ^18
       styled-jsx: ^4
 
-  '@dhis2/analytics@29.10.3':
-    resolution: {integrity: sha512-MieRw3ZkOekovHCo6wO3EL9yZ3YNARrAsSHOy8rusgvFGhg9WXVem0rhjoQer9Bxc8UgZQ/ojzyfNoDP9hRU9A==}
+  '@dhis2/analytics@29.10.4':
+    resolution: {integrity: sha512-DqmQ6xkSPjWc8opdzUumJC1p5VWgSo1Ufk1BC+oV/vTPQXP73bhbhLfN5dpWsrVEtFuAQm+PHs6W99yCR0ML0Q==}
     peerDependencies:
       '@dhis2/app-runtime': ^3
       '@dhis2/d2-i18n': ^1.1
@@ -10464,7 +10464,7 @@ snapshots:
       react-dom: 18.3.1(react@18.3.1)
       styled-jsx: 4.0.1(@babel/core@7.29.19(supports-color@10.2.2))(react@18.3.1)
 
-  '@dhis2/analytics@29.10.3(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(@dhis2/ui@10.23.0(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.19(supports-color@10.2.2))(react@18.3.1)))(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.19(supports-color@10.2.2))(react@18.3.1))':
+  '@dhis2/analytics@29.10.4(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(@dhis2/ui@10.23.0(@dhis2/app-runtime@3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1))(@dhis2/d2-i18n@1.2.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.19(supports-color@10.2.2))(react@18.3.1)))(prop-types@15.8.1)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)(styled-jsx@4.0.1(@babel/core@7.29.19(supports-color@10.2.2))(react@18.3.1))':
     dependencies:
       '@dhis2/app-runtime': 3.18.0(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       '@dhis2/d2-i18n': 1.2.0
