@@ -1,3 +1,9 @@
+## [1.0.3](https://github.com/dhis2/individual-data-visualizer-app/compare/v1.0.2...v1.0.3) (2026-12-17)
+
+### Bug Fixes
+
+* convert legacy eventStatus to stage prefixed filter (DHIS2-22640) ([#565](https://github.com/dhis2/individual-data-visualizer-app/issues/565)) ([17be99f](https://github.com/dhis2/individual-data-visualizer-app/commit/17be99f7003eb7e2fb81aef07ba4febef3f943ea))
+
 ## [1.0.2](https://github.com/dhis2/individual-data-visualizer-app/compare/v1.0.1...v1.0.2) (2026-12-16)
 
 ### Bug Fixes
