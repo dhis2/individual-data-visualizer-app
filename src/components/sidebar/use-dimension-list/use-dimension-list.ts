@@ -17,6 +17,7 @@ import {
     setDimensionListLoadSuccess,
 } from '@store/dimensions-selection-slice'
 import type {
+    DataSourceFilter,
     DimensionListKey,
     DimensionMetadataItem,
     DimensionType,
@@ -28,6 +29,7 @@ import {
     isFetchedOnceQuery,
     type DimensionListBaseQuery,
 } from './query-helpers'
+import type { SearchResults } from './search-results'
 import { useClientSideShownCount } from './use-client-side-shown-count'
 import { useIsDelayedFetchingMore } from './use-delayed-is-fetching-more'
 
@@ -47,7 +49,11 @@ export type UseDimensionListResult = {
     hasNoData: boolean
     loadMore: () => void
     isDisabledByFilter: boolean
+    /* Whether the shown items are for the current search and filter */
+    isSettled: boolean
     resolvedSearchTerm: string
+    resolvedFilter: DataSourceFilter | null
+    searchResults: SearchResults
 }
 
 const DEFAULT_FIXED_DIMENSIONS: DimensionMetadataItem[] = []
@@ -77,8 +83,12 @@ export const useDimensionList = ({
     const searchTerm = useAppSelector(getSearchTerm)
     const filter = useAppSelector(getFilter)
     const isFetchedOnce = isFetchedOnceQuery(baseQuery)
+    /* A list's base query does not change while it is mounted, so a list
+     * without data stays without data and is not fetched again. */
+    const [isKnownToHaveNoData, setIsKnownToHaveNoData] = useState(false)
 
-    const fetchableBaseQuery = dimensionListKey ? baseQuery : undefined
+    const fetchableBaseQuery =
+        dimensionListKey && !isKnownToHaveNoData ? baseQuery : undefined
     const request = useMemo(
         () =>
             getDimensionListRequest({
@@ -111,6 +121,17 @@ export const useDimensionList = ({
         [searchTerm, filter, result.currentData]
     )
     const shownList = useSettledValue(currentList, isSettled)
+    const hasNoData =
+        isKnownToHaveNoData ||
+        (isSettled &&
+            request !== null &&
+            !request.isNarrowed &&
+            !error &&
+            fixedDimensions.length === 0 &&
+            shownList.fetchedDimensions.length === 0)
+    if (hasNoData && !isKnownToHaveNoData) {
+        setIsKnownToHaveNoData(true)
+    }
 
     const { shownCount, loadMore: loadMoreShown } = useClientSideShownCount(
         shownList.searchTerm,
@@ -138,6 +159,13 @@ export const useDimensionList = ({
         ],
         [fixedDimensions, shownList, matchingFetched, shownCount]
     )
+    const getSearchResults = (): SearchResults => {
+        if (!isSettled) {
+            return 'pending'
+        }
+        return dimensions.length > 0 ? 'found' : 'notFound'
+    }
+    const searchResults = getSearchResults()
 
     /* Pages stay cached when the search or filter changes, so the list can
      * hold more fetched items than it shows. */
@@ -152,13 +180,6 @@ export const useDimensionList = ({
             loadMoreShown()
         }
     })
-    const hasNoData =
-        isSettled &&
-        request !== null &&
-        !request.isNarrowed &&
-        !error &&
-        fixedDimensions.length === 0 &&
-        shownList.fetchedDimensions.length === 0
 
     const {
         isDelayedFetchingMore,
@@ -235,7 +256,10 @@ export const useDimensionList = ({
             hasNoData,
             loadMore,
             isDisabledByFilter,
+            isSettled,
             resolvedSearchTerm: shownList.searchTerm,
+            resolvedFilter: shownList.filter,
+            searchResults,
         }),
         [
             dimensions,
@@ -248,6 +272,8 @@ export const useDimensionList = ({
             loadMore,
             isDisabledByFilter,
             shownList.searchTerm,
+            shownList.filter,
+            searchResults,
         ]
     )
 }

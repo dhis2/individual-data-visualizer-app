@@ -3,10 +3,11 @@ import {
     useCachedData,
     type CachedData,
 } from '@components/app-wrapper/cached-data/cached-data-provider'
+import { toCurrentUser } from '@components/app-wrapper/cached-data/current-user'
 import {
-    toCurrentUser,
-    type CurrentUser,
-} from '@components/app-wrapper/cached-data/current-user'
+    useProgramIndicatorCountPerProgram,
+    type ProgramIndicatorCountPerProgram,
+} from '@components/app-wrapper/cached-data/use-program-indicator-count-per-program'
 import { useRelativePeriodsNames } from '@dhis2/analytics'
 /* useDataQuery, not the RTK-query hooks: the Redux store is created from this
  * data, so it does not exist yet. */
@@ -71,12 +72,21 @@ export type AppCachedData = CachedData & {
     systemSettings: TransformedSystemSettings
     rootOrgUnits: RootOrgUnitsData
     orgUnitLevels: OrgUnitLevelsData
+    programIndicatorCountPerProgram: ProgramIndicatorCountPerProgram
 }
 
 const providerDataTransformation = (
     { systemSettings, rootOrgUnits, orgUnitLevels }: AppCachedQueryData,
-    relativePeriodsNames: CachedData['relativePeriodsNames'],
-    currentUser: CurrentUser
+    {
+        relativePeriodsNames,
+        currentUser,
+        programIndicatorCountPerProgram,
+    }: Pick<
+        AppCachedData,
+        | 'relativePeriodsNames'
+        | 'currentUser'
+        | 'programIndicatorCountPerProgram'
+    >
 ): AppCachedData => {
     const transformedSystemSettings: TransformedSystemSettings = {
         dateFormat: systemSettings.keyDateFormat,
@@ -95,6 +105,7 @@ const providerDataTransformation = (
         rootOrgUnits: transformedRootOrgUnits,
         orgUnitLevels: transformedOrgUnitLevels,
         relativePeriodsNames,
+        programIndicatorCountPerProgram,
     })
 }
 
@@ -106,18 +117,22 @@ export const AppCachedDataProvider: FC<{ children: ReactNode }> = ({
     const currentUserInfo = useCurrentUserInfo()
     const queryResult = useDataQuery<AppCachedQueryData>(query)
     const relativePeriods = useRelativePeriodsNames()
+    const programIndicatorCounts = useProgramIndicatorCountPerProgram()
 
     if (!currentUserInfo) {
         throw new Error('Current user info is not available')
     }
 
     const data =
-        queryResult.data && !relativePeriods.loading
-            ? providerDataTransformation(
-                  queryResult.data,
-                  relativePeriods.relativePeriodsNames,
-                  toCurrentUser(currentUserInfo)
-              )
+        queryResult.data &&
+        !relativePeriods.loading &&
+        !programIndicatorCounts.loading
+            ? providerDataTransformation(queryResult.data, {
+                  relativePeriodsNames: relativePeriods.relativePeriodsNames,
+                  currentUser: toCurrentUser(currentUserInfo),
+                  programIndicatorCountPerProgram:
+                      programIndicatorCounts.programIndicatorCountPerProgram,
+              })
             : undefined
 
     return (
@@ -153,4 +168,19 @@ export const useRootOrgUnits = (): AppCachedData['rootOrgUnits'] => {
 export const useOrgUnitLevels = (): AppCachedData['orgUnitLevels'] => {
     const { orgUnitLevels } = useAppCachedData()
     return orgUnitLevels
+}
+export const useIsProgramWithProgramIndicators = (
+    programId: string
+): boolean => {
+    const { programIndicatorCountPerProgram } = useAppCachedData()
+    const count = programIndicatorCountPerProgram[programId]
+
+    /* Without a count (the request failed, or the program was created after
+     * the app loaded) we assume the program has program indicators: showing
+     * the card is better than hiding program indicators that exist. */
+    if (typeof count !== 'number') {
+        return true
+    }
+
+    return count > 0
 }

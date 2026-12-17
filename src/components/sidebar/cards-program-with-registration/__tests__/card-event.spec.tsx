@@ -1,8 +1,10 @@
+import type { SearchResults } from '@components/sidebar/use-dimension-list/search-results'
 import { render, screen } from '@testing-library/react'
 import type {
     DataSourceProgramWithRegistration,
     DimensionMetadataItem,
 } from '@types'
+import { useEffect } from 'react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { CardEvent } from '../card-event'
 
@@ -10,6 +12,7 @@ const mockUseAppSelector = vi.fn()
 const mockUseDimensionList = vi.fn()
 const mockUseSelectedDimensionCount = vi.fn()
 const mockComputeIsDisabledByFilter = vi.fn()
+let mockStageSearchResults: Record<string, SearchResults> = {}
 
 vi.mock('@hooks', () => ({
     useAppSelector: (...args: unknown[]) => mockUseAppSelector(...args),
@@ -41,6 +44,7 @@ vi.mock('@components/sidebar/dimension-card', () => ({
         withSubSections,
         isDisabledByFilter,
         selectedCount,
+        searchResults,
     }: {
         title: string
         children: React.ReactNode
@@ -48,6 +52,7 @@ vi.mock('@components/sidebar/dimension-card', () => ({
         withSubSections: boolean
         isDisabledByFilter: boolean
         selectedCount: number
+        searchResults: SearchResults
     }) => (
         <div
             data-test="dimension-card"
@@ -55,6 +60,7 @@ vi.mock('@components/sidebar/dimension-card', () => ({
             data-with-subsections={String(withSubSections)}
             data-disabled={String(isDisabledByFilter)}
             data-count={selectedCount}
+            data-search-results={searchResults}
         >
             <span data-test="card-title">{title}</span>
             {children}
@@ -65,13 +71,23 @@ vi.mock('@components/sidebar/dimension-card', () => ({
 vi.mock('../program-stage-subsection', () => ({
     ProgramStageSubsection: ({
         programStage,
+        onSearchResults,
     }: {
         programStage: { id: string; name: string }
-    }) => (
-        <div data-test={`stage-subsection-${programStage.id}`}>
-            {programStage.name}
-        </div>
-    ),
+        onSearchResults: (stageId: string, results: SearchResults) => void
+    }) => {
+        const results = mockStageSearchResults[programStage.id]
+        useEffect(() => {
+            if (results) {
+                onSearchResults(programStage.id, results)
+            }
+        }, [onSearchResults, programStage.id, results])
+        return (
+            <div data-test={`stage-subsection-${programStage.id}`}>
+                {programStage.name}
+            </div>
+        )
+    },
 }))
 
 const createProgram = (
@@ -94,7 +110,31 @@ describe('CardEvent (with registration)', () => {
         mockUseAppSelector.mockReturnValue(null)
         mockComputeIsDisabledByFilter.mockReturnValue(false)
         mockUseSelectedDimensionCount.mockReturnValue(0)
+        mockStageSearchResults = {}
     })
+
+    it.each<{
+        stageA: SearchResults
+        stageB?: SearchResults
+        expected: SearchResults
+    }>([
+        { stageA: 'found', expected: 'pending' },
+        { stageA: 'found', stageB: 'pending', expected: 'pending' },
+        { stageA: 'notFound', stageB: 'found', expected: 'found' },
+        { stageA: 'notFound', stageB: 'notFound', expected: 'notFound' },
+    ])(
+        'passes $expected search results when stage A has $stageA and stage B $stageB',
+        ({ stageA, stageB, expected }) => {
+            mockStageSearchResults = stageB ? { stageA, stageB } : { stageA }
+
+            render(<CardEvent program={createProgram()} />)
+
+            expect(screen.getByTestId('dimension-card')).toHaveAttribute(
+                'data-search-results',
+                expected
+            )
+        }
+    )
 
     it('renders with default title when displayEventLabel is not set', () => {
         render(<CardEvent program={createProgram()} />)

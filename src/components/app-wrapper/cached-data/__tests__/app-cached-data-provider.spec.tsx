@@ -1,6 +1,7 @@
 import {
     AppCachedDataProvider,
     useAppCachedData,
+    useIsProgramWithProgramIndicators,
 } from '@components/app-wrapper/cached-data/app-cached-data-provider'
 import { CachedDataProvider } from '@components/app-wrapper/cached-data/cached-data-provider'
 import { CustomDataProvider } from '@dhis2/app-runtime'
@@ -21,10 +22,33 @@ import { expect, describe, it, vi } from 'vitest'
 
 type QueryData = ComponentProps<typeof CustomDataProvider>['data']
 
+type GistQuery = { params?: Record<string, unknown> }
+
+/* Like Gist, every page that has items links a next page. */
+const gistPage = (
+    page: number,
+    programs: Array<{ id: string; programIndicators: number }>
+) => ({
+    pager: { page, pageSize: 1000, nextPage: `page-${page + 1}-url` },
+    programs,
+})
+const fullFirstGistPage = gistPage(1, [
+    { id: 'progWithPis', programIndicators: 2 },
+    { id: 'progWithoutPis', programIndicators: 0 },
+    ...Array.from({ length: 998 }, (_, index) => ({
+        id: `filler${index}`,
+        programIndicators: 0,
+    })),
+])
+const lastGistPage = gistPage(2, [{ id: 'progOnPage2', programIndicators: 3 }])
+const programIndicatorCounts = async (_type: string, query: GistQuery) =>
+    query.params?.page === 2 ? lastGistPage : fullFirstGistPage
+
 const serverData: QueryData = {
     organisationUnitLevels: organisationUnitLevelsData,
     organisationUnits: organisationUnitsData,
     systemSettings: systemSettingsData,
+    'programs/gist': programIndicatorCounts,
     ...mockPeriodTypesQueryData,
 }
 
@@ -44,6 +68,12 @@ const CachedDataSummary = () => {
     )
 }
 
+const ProgramIndicatorsSummary = ({ programId }: { programId: string }) => (
+    <div data-test={`has-program-indicators-${programId}`}>
+        {String(useIsProgramWithProgramIndicators(programId))}
+    </div>
+)
+
 const renderProvider = (data: QueryData, userInfo = meData) =>
     render(
         <ConfigProvider config={mockRuntimeConfig}>
@@ -51,6 +81,10 @@ const renderProvider = (data: QueryData, userInfo = meData) =>
                 <UserProvider userInfo={userInfo}>
                     <AppCachedDataProvider>
                         <CachedDataSummary />
+                        <ProgramIndicatorsSummary programId="progWithPis" />
+                        <ProgramIndicatorsSummary programId="progWithoutPis" />
+                        <ProgramIndicatorsSummary programId="progOnPage2" />
+                        <ProgramIndicatorsSummary programId="progNotCounted" />
                     </AppCachedDataProvider>
                 </UserProvider>
             </CustomDataProvider>
@@ -77,18 +111,61 @@ describe('AppCachedDataProvider', () => {
         )
     })
 
-    it('shows an error when the query fails', async () => {
-        renderProvider(withoutResource('organisationUnits'))
+    it('tells which programs have program indicators, across all pages', async () => {
+        renderProvider(serverData)
+
+        expect(
+            await screen.findByTestId('has-program-indicators-progWithPis')
+        ).toHaveTextContent('true')
+        expect(
+            screen.getByTestId('has-program-indicators-progWithoutPis')
+        ).toHaveTextContent('false')
+        expect(
+            screen.getByTestId('has-program-indicators-progOnPage2')
+        ).toHaveTextContent('true')
+    })
+
+    it('treats a program without a count as having program indicators', async () => {
+        renderProvider(serverData)
+
+        expect(
+            await screen.findByTestId('has-program-indicators-progNotCounted')
+        ).toHaveTextContent('true')
+    })
+
+    it('stops at the first page that is not full', async () => {
+        const shortPage = gistPage(1, [
+            { id: 'progWithPis', programIndicators: 2 },
+        ])
+        const countsFromOnePage = vi.fn(async () => shortPage)
+        renderProvider({ ...serverData, 'programs/gist': countsFromOnePage })
+
+        expect(
+            await screen.findByTestId('has-program-indicators-progWithPis')
+        ).toHaveTextContent('true')
+        expect(countsFromOnePage).toHaveBeenCalledTimes(1)
+    })
+
+    it.each([
+        { data: 'the org units', resource: 'organisationUnits' },
+        {
+            data: 'the relative period names',
+            resource: 'configuration/dataOutputPeriodTypes',
+        },
+    ])('shows an error when loading $data fails', async ({ resource }) => {
+        renderProvider(withoutResource(resource))
 
         expect(await screen.findByText('Network error')).toBeInTheDocument()
         expect(screen.queryByTestId('summary')).not.toBeInTheDocument()
     })
 
-    it('shows an error when the relative period names fail to load', async () => {
-        renderProvider(withoutResource('configuration/dataOutputPeriodTypes'))
+    it('treats every program as having program indicators when the counts fail to load', async () => {
+        renderProvider(withoutResource('programs/gist'))
 
-        expect(await screen.findByText('Network error')).toBeInTheDocument()
-        expect(screen.queryByTestId('summary')).not.toBeInTheDocument()
+        expect(await screen.findByTestId('summary')).toBeInTheDocument()
+        expect(
+            screen.getByTestId('has-program-indicators-progWithoutPis')
+        ).toHaveTextContent('true')
     })
 })
 

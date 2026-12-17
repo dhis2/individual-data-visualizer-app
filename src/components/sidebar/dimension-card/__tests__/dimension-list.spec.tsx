@@ -38,10 +38,19 @@ const listResult: UseDimensionListResult = {
     hasNoData: false,
     loadMore: vi.fn(),
     isDisabledByFilter: false,
+    isSettled: true,
     resolvedSearchTerm: '',
+    resolvedFilter: null,
+    searchResults: 'pending',
 }
 
-type Search = Pick<UseDimensionListResult, 'dimensions' | 'resolvedSearchTerm'>
+type Search = Pick<UseDimensionListResult, 'dimensions'> &
+    Partial<
+        Pick<
+            UseDimensionListResult,
+            'resolvedSearchTerm' | 'resolvedFilter' | 'isSettled'
+        >
+    >
 
 const TestList = ({
     cardKey,
@@ -161,15 +170,28 @@ describe('DimensionList', () => {
         ).toEqual({ enrollment: true })
     })
 
-    it('leaves its card collapsed while its dimensions can not be used', async () => {
+    it('opens its collapsed card when a filter has matches', async () => {
         const { store } = await renderList({
-            cardKey: 'enrollment-program-indicators',
-            search: { dimensions: [match], resolvedSearchTerm: 'we' },
-            visualizationType: 'PIVOT_TABLE',
+            cardKey: 'enrollment',
+            search: { dimensions: [match], resolvedFilter: 'DATA_ELEMENT' },
         })
         expect(
             store.getState().dimensionSelection.dimensionCardCollapsedStates
-        ).toEqual({ 'enrollment-program-indicators': true })
+        ).toEqual({ enrollment: false })
+    })
+
+    it('leaves its card collapsed while it waits for the results of a search', async () => {
+        const { store } = await renderList({
+            cardKey: 'enrollment',
+            search: {
+                dimensions: [match],
+                resolvedSearchTerm: 'we',
+                isSettled: false,
+            },
+        })
+        expect(
+            store.getState().dimensionSelection.dimensionCardCollapsedStates
+        ).toEqual({ enrollment: true })
     })
 
     it('opens its card again on the next search with matches', async () => {

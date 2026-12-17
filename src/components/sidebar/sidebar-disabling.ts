@@ -1,3 +1,4 @@
+import type { SearchResults } from '@components/sidebar/use-dimension-list/search-results'
 import {
     useAppDispatch,
     useAppSelector,
@@ -10,17 +11,21 @@ import {
 } from '@modules/data-source'
 import {
     getDataSourceId,
+    getFilter,
+    getSearchTerm,
     setDimensionCardCollapsed,
 } from '@store/dimensions-selection-slice'
 import { getVisUiConfigVisualizationType } from '@store/vis-ui-config-slice'
 import type { DimensionCardKey, MetadataItem } from '@types'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 /* Auto-collapse of sidebar cards whose dimensions can't currently be used:
  * a cross-TET conflict (the data source's TET differs from the layout's)
  * collapses the affected program/TET cards, and program-indicator cards
  * collapse outside line list. The dimensions are also blocked at the item
- * level (see getDimensionLayoutBlockedMessage in modules/dimension). */
+ * level (see getDimensionLayoutBlockedMessage in modules/dimension). A card
+ * that has results for the search or filter stays open, so they can be
+ * found. */
 
 const EMPTY_CROSS_TET_CARDS: ReadonlySet<DimensionCardKey> = Object.freeze(
     new Set<DimensionCardKey>()
@@ -72,22 +77,49 @@ const useIsCardCollapsedByVisType = (cardId: DimensionCardKey): boolean => {
     )
 }
 
+/* Undefined while the card waits for the results of the search or filter:
+ * the card then keeps its state, so it doesn't collapse and open again. */
 export const useShouldAutoCollapseCard = (
-    cardId: DimensionCardKey
-): boolean => {
+    cardId: DimensionCardKey,
+    searchResults: SearchResults | undefined
+): boolean | undefined => {
     const isCrossTetBlocked = useIsCardCrossTetBlocked(cardId)
     const isCollapsedByVisType = useIsCardCollapsedByVisType(cardId)
-    return isCrossTetBlocked || isCollapsedByVisType
+    const isSearchOrFilterActive = useAppSelector(
+        (state) => getSearchTerm(state) !== '' || getFilter(state) !== null
+    )
+    if (!isCrossTetBlocked && !isCollapsedByVisType) {
+        return false
+    }
+    if (!isSearchOrFilterActive) {
+        return true
+    }
+    if (searchResults === undefined || searchResults === 'pending') {
+        return undefined
+    }
+    return searchResults === 'notFound'
 }
 
 /* Syncs a card's collapsed state to whether it is auto-collapsible: collapses
  * when a reason (cross-TET conflict, or program indicators outside line list)
- * becomes active, and re-expands when all reasons clear. The effect only runs
- * on those transitions, so a manual toggle in between is left untouched. */
-export const useSyncAutoCollapse = (cardId: DimensionCardKey): void => {
+ * becomes active, and re-expands when all reasons clear. It only dispatches
+ * when that outcome changes, so a manual toggle in between is left
+ * untouched. */
+export const useSyncAutoCollapse = (
+    cardId: DimensionCardKey,
+    searchResults: SearchResults | undefined
+): void => {
     const dispatch = useAppDispatch()
-    const shouldAutoCollapse = useShouldAutoCollapseCard(cardId)
+    const shouldAutoCollapse = useShouldAutoCollapseCard(cardId, searchResults)
+    const lastAutoCollapsedStateRef = useRef<boolean>(undefined)
     useEffect(() => {
+        if (
+            shouldAutoCollapse === undefined ||
+            shouldAutoCollapse === lastAutoCollapsedStateRef.current
+        ) {
+            return
+        }
+        lastAutoCollapsedStateRef.current = shouldAutoCollapse
         dispatch(
             setDimensionCardCollapsed({
                 cardKey: cardId,

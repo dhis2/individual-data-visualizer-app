@@ -1,3 +1,4 @@
+import { useIsProgramWithProgramIndicators } from '@hooks'
 import type { DataSourceProgramWithoutRegistration } from '@types'
 import type { FC } from 'react'
 import { CardEvent } from './card-event'
@@ -9,9 +10,16 @@ type CardsProgramWithoutRegistrationProps = {
 
 export const CardsProgramWithoutRegistration: FC<
     CardsProgramWithoutRegistrationProps
-> = ({ program }) => (
-    <>
-        <CardEvent program={program} />
-        <CardProgramIndicators program={program} />
-    </>
-)
+> = ({ program }) => {
+    const isProgramWithProgramIndicators = useIsProgramWithProgramIndicators(
+        program.id
+    )
+    return (
+        <>
+            <CardEvent program={program} />
+            {isProgramWithProgramIndicators && (
+                <CardProgramIndicators program={program} />
+            )}
+        </>
+    )
+}

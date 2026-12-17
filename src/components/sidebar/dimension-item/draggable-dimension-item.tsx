@@ -114,6 +114,7 @@ const DraggableDimensionItemBody: FC<DraggableDimensionItemBodyProps> = ({
                     name={dimension.name}
                     dimensionType={dimension.dimensionType}
                     selected={selected}
+                    blocked={layoutBlockedMessage !== null}
                     onClick={handleClick}
                 />
                 {!multiSelected && !layoutBlockedMessage && (

@@ -13,6 +13,7 @@ export {
     useSystemSettings,
     useRootOrgUnits,
     useOrgUnitLevels,
+    useIsProgramWithProgramIndicators,
 } from '@components/app-wrapper/cached-data/app-cached-data-provider'
 export {
     useMetadataItem,

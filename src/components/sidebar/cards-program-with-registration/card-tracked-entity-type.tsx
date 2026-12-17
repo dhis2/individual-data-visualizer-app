@@ -71,6 +71,7 @@ export const CardTrackedEntityType: FC<CardTrackedEntityTypeProps> = ({
             dimensionCardKey={CARD_AND_LIST_KEY}
             title={title}
             isDisabledByFilter={listProps.isDisabledByFilter}
+            searchResults={listProps.searchResults}
             selectedCount={selectedCount}
         >
             <DimensionList

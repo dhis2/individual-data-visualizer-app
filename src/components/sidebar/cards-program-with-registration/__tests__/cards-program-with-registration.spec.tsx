@@ -3,6 +3,15 @@ import type { DataSourceProgramWithRegistration } from '@types'
 import { describe, it, expect, vi } from 'vitest'
 import { CardsProgramWithRegistration } from '../cards-program-with-registration'
 
+const mockUseIsProgramWithProgramIndicators = vi.fn<
+    (programId: string) => boolean
+>(() => true)
+
+vi.mock('@hooks', () => ({
+    useIsProgramWithProgramIndicators: (programId: string) =>
+        mockUseIsProgramWithProgramIndicators(programId),
+}))
+
 vi.mock('../card-tracked-entity-type', () => ({
     CardTrackedEntityType: () => (
         <div data-test="card">Tracked entity registration</div>
@@ -37,5 +46,16 @@ describe('CardsProgramWithRegistration', () => {
             'Event data',
             'Program indicators',
         ])
+    })
+
+    it('leaves out the program indicators card when the program has none', () => {
+        mockUseIsProgramWithProgramIndicators.mockReturnValueOnce(false)
+
+        render(<CardsProgramWithRegistration program={program} />)
+
+        expect(mockUseIsProgramWithProgramIndicators).toHaveBeenCalledWith(
+            'prog1'
+        )
+        expect(screen.queryByText('Program indicators')).not.toBeInTheDocument()
     })
 })

@@ -1,4 +1,5 @@
 import { useSyncAutoCollapse } from '@components/sidebar/sidebar-disabling'
+import type { SearchResults } from '@components/sidebar/use-dimension-list/search-results'
 import { useAppDispatch, useAppSelector } from '@hooks'
 import {
     addDimensionCardCollapsedState,
@@ -19,6 +20,9 @@ type DimensionCardProps = {
     children: ReactNode
     withSubSections?: boolean
     isDisabledByFilter?: boolean
+    /* For a card that can be auto-collapsed: whether its lists have results
+     * for the current search and filter */
+    searchResults?: SearchResults
 }
 
 export const DimensionCard: FC<DimensionCardProps> = ({
@@ -28,6 +32,7 @@ export const DimensionCard: FC<DimensionCardProps> = ({
     children,
     withSubSections = false,
     isDisabledByFilter = false,
+    searchResults,
 }) => {
     const dispatch = useAppDispatch()
     const isCollapsed = useAppSelector((state) =>
@@ -47,7 +52,7 @@ export const DimensionCard: FC<DimensionCardProps> = ({
 
     /* Declared after the register effect above so that, on mount, the card is
      * registered before this syncs its auto-collapsed state. */
-    useSyncAutoCollapse(dimensionCardKey)
+    useSyncAutoCollapse(dimensionCardKey, searchResults)
 
     return (
         <div
