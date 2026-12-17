@@ -7,10 +7,9 @@ import {
     initialState as dimensionSelectionInitialState,
     dimensionSelectionSlice,
     isDimensionCardCollapsed,
-    setDimensionListResults,
+    setFilter,
     setSearchTerm,
     toggleDimensionCardIsCollapsed,
-    type DimensionListResults,
 } from '@store/dimensions-selection-slice'
 import {
     initialState as visUiConfigInitialState,
@@ -379,10 +378,7 @@ describe('useSyncAutoCollapse', () => {
     describe('a program-indicators card in a pivot table during a search', () => {
         const PI_CARD = 'enrollment-program-indicators'
 
-        const renderPiCardInPivotTable = (
-            searchTerm: string,
-            listResults: DimensionListResults
-        ) =>
+        const renderPiCardInPivotTable = (searchTerm: string) =>
             renderSync(
                 PI_CARD,
                 buildOptions({
@@ -393,9 +389,6 @@ describe('useSyncAutoCollapse', () => {
                             dataSourceId: 'progA',
                             searchTerm,
                             dimensionCardCollapsedStates: { [PI_CARD]: false },
-                            dimensionListResults: {
-                                [PI_CARD]: { [PI_CARD]: listResults },
-                            },
                         },
                         visUiConfig: {
                             ...visUiConfigInitialState,
@@ -405,70 +398,37 @@ describe('useSyncAutoCollapse', () => {
                 })
             )
 
-        it('stays open while the search has results in it', async () => {
-            const { result } = await renderPiCardInPivotTable('wei', {
-                searchTerm: 'wei',
-                filter: null,
-                hasResults: true,
-            })
+        it('is left as it is', async () => {
+            const { result } = await renderPiCardInPivotTable('wei')
             expect(result.current).toBe(false)
         })
 
-        it('collapses when the search has no results in it', async () => {
-            const { result } = await renderPiCardInPivotTable('wei', {
-                searchTerm: 'wei',
-                filter: null,
-                hasResults: false,
-            })
-            expect(result.current).toBe(true)
-        })
-
-        it('keeps its state while it waits for the results', async () => {
-            const { result } = await renderPiCardInPivotTable('wei', null)
-            expect(result.current).toBe(false)
-        })
-
-        it('ignores results that are for another search', async () => {
-            const { result } = await renderPiCardInPivotTable('weight', {
-                searchTerm: 'wei',
-                filter: null,
-                hasResults: true,
-            })
-            expect(result.current).toBe(false)
-        })
-
-        it('collapses again once the search is cleared', async () => {
-            const { result, store } = await renderPiCardInPivotTable('wei', {
-                searchTerm: 'wei',
-                filter: null,
-                hasResults: true,
-            })
+        it('collapses once the search is cleared', async () => {
+            const { result, store } = await renderPiCardInPivotTable('wei')
             act(() => {
                 store.dispatch(setSearchTerm(''))
             })
             expect(result.current).toBe(true)
         })
 
-        it('leaves a card the user opened open when a new search keeps it collapsible', async () => {
-            const { result, store } = await renderPiCardInPivotTable('', null)
+        it('is left as it is while a filter is set', async () => {
+            const { result, store } = await renderPiCardInPivotTable('')
+            act(() => {
+                store.dispatch(toggleDimensionCardIsCollapsed(PI_CARD))
+            })
+            act(() => {
+                store.dispatch(setFilter('PROGRAM_INDICATOR'))
+            })
+            expect(result.current).toBe(false)
+        })
+
+        it('leaves a card the user opened open when a search starts', async () => {
+            const { result, store } = await renderPiCardInPivotTable('')
             act(() => {
                 store.dispatch(toggleDimensionCardIsCollapsed(PI_CARD))
             })
             act(() => {
                 store.dispatch(setSearchTerm('wei'))
-            })
-            act(() => {
-                store.dispatch(
-                    setDimensionListResults({
-                        cardKey: PI_CARD,
-                        listId: PI_CARD,
-                        results: {
-                            searchTerm: 'wei',
-                            filter: null,
-                            hasResults: false,
-                        },
-                    })
-                )
             })
             expect(result.current).toBe(false)
         })
