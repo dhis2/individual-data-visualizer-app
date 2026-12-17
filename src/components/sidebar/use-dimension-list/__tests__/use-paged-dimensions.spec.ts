@@ -14,7 +14,7 @@ import type {
     DimensionType,
 } from '@types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { DimensionListBaseQuery } from '../query-helpers'
+import type { PagedBaseQuery } from '../query-helpers'
 import { useDimensionListResult } from '../use-dimension-list-result'
 import { usePagedDimensions } from '../use-paged-dimensions'
 import {
@@ -49,7 +49,7 @@ describe('usePagedDimensions', () => {
         vi.useRealTimers()
     })
 
-    const baseQuery: DimensionListBaseQuery = {
+    const baseQuery: PagedBaseQuery = {
         resource: 'analytics/events/query/dimensions',
         params: { paging: true },
     }
@@ -63,7 +63,7 @@ describe('usePagedDimensions', () => {
         fixedDimensions,
     }: {
         store: TestStore
-        query?: DimensionListBaseQuery
+        query?: PagedBaseQuery
         dimensionTypes?: readonly DimensionType[]
         fixedDimensions?: DimensionMetadataItem[]
     }) =>

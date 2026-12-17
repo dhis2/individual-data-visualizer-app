@@ -9,10 +9,7 @@ import type {
     DimensionType,
 } from '@types'
 import { useEffect, useMemo, useRef } from 'react'
-import {
-    getDimensionListRequest,
-    type DimensionListBaseQuery,
-} from './query-helpers'
+import { getDimensionListRequest, type PagedBaseQuery } from './query-helpers'
 import { useClientSideShownCount } from './use-client-side-shown-count'
 import { useIsDelayedFetchingMore } from './use-delayed-is-fetching-more'
 import type { FetchedDimensions } from './use-dimension-list-result'
@@ -22,7 +19,7 @@ import { useSettledValue } from './use-settled-value'
 
 type UsePagedDimensionsOptions = {
     listKey: DimensionListKey
-    baseQuery: DimensionListBaseQuery
+    baseQuery: PagedBaseQuery
     dimensionTypes?: readonly DimensionType[]
 }
 

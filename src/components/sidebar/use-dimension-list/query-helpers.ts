@@ -7,16 +7,21 @@ import type {
 } from '@types'
 import { isFetchEnabledByFilter } from './filter-helpers'
 
-/* `paging: true` lists are searched, filtered and paged by the server.
- * `paging: false` lists are fetched once and searched, filtered and shown
- * 10 at a time on the client. */
-export type DimensionListBaseQuery = Omit<SingleQuery, 'params'> & {
+type DimensionListBaseQuery<Paging extends boolean> = Omit<
+    SingleQuery,
+    'params'
+> & {
     params: SingleQuery['params'] & {
-        paging: boolean
+        paging: Paging
         filter?: never
         page?: never
     }
 }
+
+/* Searched, filtered and paged by the server */
+export type PagedBaseQuery = DimensionListBaseQuery<true>
+/* Fetched once, then searched, filtered and shown 10 at a time on the client */
+export type FetchedOnceBaseQuery = DimensionListBaseQuery<false>
 
 export type SingleQueryWithFilterParam = Omit<SingleQuery, 'params'> & {
     params: Omit<SingleQuery['params'], 'filter' | 'page'> & {
@@ -67,7 +72,7 @@ const getDimensionTypeFilterParams = (
 }
 
 type BuildQueryConfig = {
-    baseQuery: DimensionListBaseQuery
+    baseQuery: PagedBaseQuery
     dimensionTypes?: readonly DimensionType[]
     searchTerm: string
     nameProp: CurrentUser['settings']['displayNameProperty']
@@ -92,7 +97,7 @@ export const buildQuery = ({
 }
 
 type GetDimensionListRequestConfig = {
-    baseQuery: DimensionListBaseQuery
+    baseQuery: PagedBaseQuery
     dimensionTypes?: readonly DimensionType[]
     searchTerm: string
     filter: DataSourceFilter | null
@@ -132,7 +137,7 @@ const createSharedParams = (
 ) => ({
     pageSize: DIMENSION_LIST_PAGE_SIZE,
     order: `${nameProp}:asc`,
-    paging: true,
+    paging: true as const,
 })
 
 const getDataItemFields = (
@@ -145,7 +150,7 @@ const getDataItemFields = (
 export const getEnrollmentProgramIndicatorQuery = (
     programId: string,
     nameProp: CurrentUser['settings']['displayNameProperty']
-): DimensionListBaseQuery => ({
+): PagedBaseQuery => ({
     resource: 'analytics/enrollments/query/dimensions',
     params: {
         ...createSharedParams(nameProp),
@@ -157,7 +162,7 @@ export const getEnrollmentProgramIndicatorQuery = (
 export const getEventProgramIndicatorQuery = (
     programId: string,
     nameProp: CurrentUser['settings']['displayNameProperty']
-): DimensionListBaseQuery => ({
+): PagedBaseQuery => ({
     resource: 'analytics/events/query/dimensions',
     params: {
         ...createSharedParams(nameProp),
@@ -173,7 +178,7 @@ export const getProgramAttributeQuery = (
     programId: string,
     trackedEntityTypeId: string,
     nameProp: CurrentUser['settings']['displayNameProperty']
-): DimensionListBaseQuery => ({
+): PagedBaseQuery => ({
     resource: 'analytics/trackedEntities/query/dimensions',
     params: {
         ...createSharedParams(nameProp),
@@ -186,7 +191,7 @@ export const getProgramAttributeQuery = (
 export const getStageDimensionsQuery = (
     programStageId: string,
     nameProp: CurrentUser['settings']['displayNameProperty']
-): DimensionListBaseQuery => ({
+): PagedBaseQuery => ({
     resource: 'analytics/events/query/dimensions',
     params: {
         ...createSharedParams(nameProp),
@@ -200,7 +205,7 @@ export const getStageDimensionsQuery = (
  */
 export const getOtherDimensionsQuery = (
     nameProp: CurrentUser['settings']['displayNameProperty']
-): DimensionListBaseQuery => ({
+): PagedBaseQuery => ({
     resource: 'dimensions',
     params: {
         ...createSharedParams(nameProp),

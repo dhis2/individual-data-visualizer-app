@@ -7,7 +7,7 @@ import { renderHookWithReduxStoreProvider } from '@test-utils/render-with-redux-
 import { act } from '@testing-library/react'
 import type { DimensionMetadataItem } from '@types'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { DimensionListBaseQuery } from '../query-helpers'
+import type { FetchedOnceBaseQuery } from '../query-helpers'
 import { useDimensionListResult } from '../use-dimension-list-result'
 import { useFetchedOnceDimensions } from '../use-fetched-once-dimensions'
 import {
@@ -40,7 +40,7 @@ describe('useFetchedOnceDimensions', () => {
         vi.useRealTimers()
     })
 
-    const fetchedOnceQuery: DimensionListBaseQuery = {
+    const fetchedOnceQuery: FetchedOnceBaseQuery = {
         resource: 'trackedEntityTypes',
         id: 'tet1',
         params: { paging: false },

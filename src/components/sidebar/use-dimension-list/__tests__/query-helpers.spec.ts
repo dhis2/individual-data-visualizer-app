@@ -9,7 +9,7 @@ import {
     getProgramAttributeQuery,
     getStageDimensionsQuery,
     getOtherDimensionsQuery,
-    type DimensionListBaseQuery,
+    type PagedBaseQuery,
 } from '../query-helpers'
 
 describe('getRequestedDimensionTypes', () => {
@@ -42,7 +42,7 @@ describe('getRequestedDimensionTypes', () => {
 })
 
 describe('getDimensionListRequest', () => {
-    const pagedQuery: DimensionListBaseQuery = {
+    const pagedQuery: PagedBaseQuery = {
         resource: 'analytics/events/query/dimensions',
         params: { paging: true },
     }
@@ -94,7 +94,7 @@ describe('getDimensionListRequest', () => {
 })
 
 describe('buildQuery', () => {
-    const baseQuery: DimensionListBaseQuery = {
+    const baseQuery: PagedBaseQuery = {
         resource: 'dimensions',
         params: { paging: true },
     }

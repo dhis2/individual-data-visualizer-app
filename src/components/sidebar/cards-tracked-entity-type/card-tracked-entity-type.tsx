@@ -6,7 +6,7 @@ import {
     useDimensionListResult,
     useFetchedOnceDimensions,
 } from '@components/sidebar/use-dimension-list'
-import type { DimensionListBaseQuery } from '@components/sidebar/use-dimension-list/query-helpers'
+import type { FetchedOnceBaseQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,
@@ -42,7 +42,7 @@ export const CardTrackedEntityType: FC<CardTrackedEntityTypeProps> = ({
         () => new Set(fixedDimensions.map((dimension) => dimension.id)),
         [fixedDimensions]
     )
-    const baseQuery = useMemo<DimensionListBaseQuery>(
+    const baseQuery = useMemo<FetchedOnceBaseQuery>(
         () => ({
             resource: 'trackedEntityTypes',
             id: trackedEntityType.id,

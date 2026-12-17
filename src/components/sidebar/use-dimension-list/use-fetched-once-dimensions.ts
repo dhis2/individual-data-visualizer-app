@@ -6,7 +6,7 @@ import { getFilter, getSearchTerm } from '@store/dimensions-selection-slice'
 import type { DimensionListKey, DimensionMetadataItem } from '@types'
 import { useEffect, useMemo } from 'react'
 import { filterDimensions } from './filter-helpers'
-import type { DimensionListBaseQuery } from './query-helpers'
+import type { FetchedOnceBaseQuery } from './query-helpers'
 import { useClientSideShownCount } from './use-client-side-shown-count'
 import type { FetchedDimensions } from './use-dimension-list-result'
 import { useRememberRemoteListEmpty } from './use-remember-remote-list-empty'
@@ -15,7 +15,7 @@ import { useSettledValue } from './use-settled-value'
 
 type UseFetchedOnceDimensionsOptions = {
     listKey: DimensionListKey
-    baseQuery: DimensionListBaseQuery
+    baseQuery: FetchedOnceBaseQuery
 }
 
 const NO_DIMENSIONS: DimensionMetadataItem[] = []
