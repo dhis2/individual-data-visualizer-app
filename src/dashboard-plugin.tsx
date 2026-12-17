@@ -17,8 +17,8 @@ import { toCurrentVis } from '@modules/visualization/current-vis'
 import { normalizeApiSavedVisualization } from '@modules/visualization/normalize-legacy'
 import type {
     ApiSavedVisualization,
-    CurrentVisualization,
     DashboardPluginProps,
+    DisplayedVisualization,
     EmptyVisualization,
 } from '@types'
 import { useEffect, useMemo, useState, type FC } from 'react'
@@ -66,11 +66,15 @@ const DashboardPluginContent: FC<DashboardPluginProps> = (props) => {
     }, [savedVisualization, metadataStore])
 
     const currentVisualization = useMemo<
-        CurrentVisualization | EmptyVisualization
+        DisplayedVisualization | EmptyVisualization
     >(
         () =>
             savedVisualization && isMetadataStorePopulated
-                ? toCurrentVis(savedVisualization)
+                ? {
+                      ...toCurrentVis(savedVisualization),
+                      displayTitle: savedVisualization.displayTitle,
+                      displaySubtitle: savedVisualization.displaySubtitle,
+                  }
                 : {},
         [savedVisualization, isMetadataStorePopulated]
     )

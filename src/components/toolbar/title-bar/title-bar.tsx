@@ -27,7 +27,7 @@ const getTitleText = (
             return getTitleUnsaved()
         case 'SAVED':
         case 'DIRTY':
-            return savedVis.name
+            return savedVis.displayName
         default:
             return ''
     }

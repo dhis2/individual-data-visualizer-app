@@ -9,9 +9,13 @@ import { isUnauthorizedError } from '@modules/error/unauthorized-error'
 import { assertNever } from '@modules/utils/guards'
 import { getVisualizationFilterText } from '@modules/visualization/filter-text'
 import { isVisualizationEmpty } from '@modules/visualization/guards'
-import { getVisualizationTitle } from '@modules/visualization/title'
+import {
+    getVisualizationSubtitle,
+    getVisualizationTitle,
+} from '@modules/visualization/title'
 import type {
     CurrentVisualization,
+    DisplayedVisualization,
     EmptyVisualization,
     PluginFilters,
     Sorting,
@@ -47,7 +51,7 @@ const getBaseRequestIdentity = (
 }
 
 type PluginWrapperProps = {
-    visualization: CurrentVisualization | EmptyVisualization
+    visualization: DisplayedVisualization | EmptyVisualization
     filters?: PluginFilters
     isInDashboard?: boolean
     isInModal?: boolean // passed when viewing an intepretation via the InterpretationModal from analytics
@@ -106,6 +110,7 @@ export const PluginWrapper: FC<PluginWrapperProps> = ({
                           visualization,
                           metadataStore
                       ),
+                      subtitle: getVisualizationSubtitle(visualization),
                   },
         [visualization, metadataStore]
     )

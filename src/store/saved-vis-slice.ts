@@ -3,6 +3,7 @@ import { createSlice } from '@reduxjs/toolkit'
 import type {
     SavedVisualization,
     EmptyVisualization,
+    VisualizationDisplayTexts,
     VisualizationNameDescription,
 } from '@types'
 
@@ -22,12 +23,20 @@ export const savedVisSlice = createSlice({
             state,
             action: PayloadAction<VisualizationNameDescription>
         ) => Object.assign(state, action.payload),
+        setSavedVisDisplayTexts: (
+            state,
+            action: PayloadAction<VisualizationDisplayTexts>
+        ) => Object.assign(state, action.payload),
     },
     selectors: {
         getSavedVis: (state) => state,
     },
 })
 
-export const { clearSavedVis, setSavedVis, setSavedVisNameDescription } =
-    savedVisSlice.actions
+export const {
+    clearSavedVis,
+    setSavedVis,
+    setSavedVisDisplayTexts,
+    setSavedVisNameDescription,
+} = savedVisSlice.actions
 export const { getSavedVis } = savedVisSlice.selectors
