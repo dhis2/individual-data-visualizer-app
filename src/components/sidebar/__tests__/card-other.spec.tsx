@@ -52,54 +52,41 @@ const defaultListResult: UseDimensionListResult = {
     resolvedFilter: null,
 }
 
-const OU_GROUP_SET = {
-    id: 'ougs1',
-    dimensionId: 'ougs1',
-    name: 'OU Group Set 1',
-    dimensionType: 'ORGANISATION_UNIT_GROUP_SET',
-    valueType: 'TEXT',
-} as const
-
 describe('CardOther', () => {
     beforeEach(() => {
         mockUseDimensionList.mockReturnValue(defaultListResult)
         mockUseSelectedDimensionCount.mockReturnValue(0)
     })
 
-    it('renders nothing until a response tells whether the list has items', () => {
+    it('renders nothing while the list loads', () => {
+        mockUseDimensionList.mockReturnValue({
+            ...defaultListResult,
+            isLoading: true,
+        })
+
         const { container } = render(<CardOther />)
 
         expect(container.innerHTML).toBe('')
     })
 
-    it('stays hidden and stops requesting once the list turns out to be empty', () => {
+    it('renders nothing when the list has no data', () => {
         mockUseDimensionList.mockReturnValue({
             ...defaultListResult,
             hasNoData: true,
         })
 
-        const { container, rerender } = render(<CardOther />)
-        mockUseDimensionList.mockReturnValue(defaultListResult)
-        rerender(<CardOther />)
+        const { container } = render(<CardOther />)
 
         expect(container.innerHTML).toBe('')
-        expect(mockUseDimensionList).toHaveBeenLastCalledWith(
-            expect.objectContaining({ baseQuery: undefined })
-        )
     })
 
-    it('stays visible when a search finds nothing in a list that has items', () => {
-        mockUseDimensionList.mockReturnValue({
-            ...defaultListResult,
-            dimensions: [OU_GROUP_SET],
-        })
-
-        const { rerender } = render(<CardOther />)
+    it('renders the card when a search finds nothing in a list with data', () => {
         mockUseDimensionList.mockReturnValue({
             ...defaultListResult,
             resolvedSearchTerm: 'no match',
         })
-        rerender(<CardOther />)
+
+        render(<CardOther />)
 
         expect(screen.getByTestId('dimension-card')).toBeInTheDocument()
     })

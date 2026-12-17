@@ -2,10 +2,7 @@ import {
     DimensionCard,
     DimensionList,
 } from '@components/sidebar/dimension-card'
-import {
-    useDimensionList,
-    type UseDimensionListResult,
-} from '@components/sidebar/use-dimension-list'
+import { useDimensionList } from '@components/sidebar/use-dimension-list'
 import { getOtherDimensionsQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import {
     useSelectedDimensionCount,
@@ -14,7 +11,7 @@ import {
 import i18n from '@dhis2/d2-i18n'
 import { useCurrentUser } from '@hooks'
 import type { DimensionType } from '@types'
-import { type FC, useMemo, useState } from 'react'
+import { type FC, useMemo } from 'react'
 
 const CARD_AND_LIST_KEY = 'other'
 const DIMENSION_TYPES: readonly DimensionType[] = [
@@ -25,32 +22,13 @@ const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = (
     selectedDimension
 ) => selectedDimension.dimensionType === 'ORGANISATION_UNIT_GROUP_SET'
 
-const getHasItems = ({
-    dimensions,
-    hasNoData,
-}: UseDimensionListResult): boolean | undefined => {
-    if (dimensions.length > 0) {
-        return true
-    }
-    if (hasNoData) {
-        return false
-    }
-    return undefined
-}
-
-/* The list is the same for every data source, so once a response tells
- * whether it has items, that answer holds for the rest of the session. */
 export const CardOther: FC = () => {
     const {
         settings: { displayNameProperty },
     } = useCurrentUser()
-    const [knownHasItems, setKnownHasItems] = useState<boolean>()
     const baseQuery = useMemo(
-        () =>
-            knownHasItems === false
-                ? undefined
-                : getOtherDimensionsQuery(displayNameProperty),
-        [knownHasItems, displayNameProperty]
+        () => getOtherDimensionsQuery(displayNameProperty),
+        [displayNameProperty]
     )
     const listProps = useDimensionList({
         dimensionListKey: CARD_AND_LIST_KEY,
@@ -59,12 +37,7 @@ export const CardOther: FC = () => {
     })
     const selectedCount = useSelectedDimensionCount(isSelectedMatchFn)
 
-    const hasItems = knownHasItems ?? getHasItems(listProps)
-    if (knownHasItems === undefined && hasItems !== undefined) {
-        setKnownHasItems(hasItems)
-    }
-
-    if (hasItems !== true) {
+    if (listProps.isLoading || listProps.hasNoData) {
         return null
     }
 

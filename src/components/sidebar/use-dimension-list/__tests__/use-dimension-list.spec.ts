@@ -494,6 +494,22 @@ describe('useDimensionList', () => {
                 })
                 expect(list.hasNoData).toBe(false)
             })
+
+            it('stays true and fetches nothing more on a search', async () => {
+                const { store, requests } = setup({
+                    respond: () => createPage([]),
+                })
+                const { result } = renderList({ store })
+                await settle()
+
+                act(() => {
+                    store.dispatch(setSearchTerm('malaria'))
+                })
+                await settle()
+
+                expect(result.current.hasNoData).toBe(true)
+                expect(requests).toHaveLength(1)
+            })
         })
 
         it('reports a failed fetch, also in the store', async () => {

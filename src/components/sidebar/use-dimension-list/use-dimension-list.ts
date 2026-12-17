@@ -81,8 +81,12 @@ export const useDimensionList = ({
     const searchTerm = useAppSelector(getSearchTerm)
     const filter = useAppSelector(getFilter)
     const isFetchedOnce = isFetchedOnceQuery(baseQuery)
+    /* A list's base query does not change while it is mounted, so a list
+     * without data stays without data and is not fetched again. */
+    const [isKnownToHaveNoData, setIsKnownToHaveNoData] = useState(false)
 
-    const fetchableBaseQuery = dimensionListKey ? baseQuery : undefined
+    const fetchableBaseQuery =
+        dimensionListKey && !isKnownToHaveNoData ? baseQuery : undefined
     const request = useMemo(
         () =>
             getDimensionListRequest({
@@ -157,12 +161,16 @@ export const useDimensionList = ({
         }
     })
     const hasNoData =
-        isSettled &&
-        request !== null &&
-        !request.isNarrowed &&
-        !error &&
-        fixedDimensions.length === 0 &&
-        shownList.fetchedDimensions.length === 0
+        isKnownToHaveNoData ||
+        (isSettled &&
+            request !== null &&
+            !request.isNarrowed &&
+            !error &&
+            fixedDimensions.length === 0 &&
+            shownList.fetchedDimensions.length === 0)
+    if (hasNoData && !isKnownToHaveNoData) {
+        setIsKnownToHaveNoData(true)
+    }
 
     const {
         isDelayedFetchingMore,
