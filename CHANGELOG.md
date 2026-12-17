@@ -1,3 +1,9 @@
+## [1.0.2](https://github.com/dhis2/individual-data-visualizer-app/compare/v1.0.1...v1.0.2) (2026-12-16)
+
+### Bug Fixes
+
+* reset the pivot table sort on update and fix the blank band when scrolling (DHIS2-22626, DHIS2-22527, DHIS2-22539) ([#555](https://github.com/dhis2/individual-data-visualizer-app/issues/555)) ([e5ba076](https://github.com/dhis2/individual-data-visualizer-app/commit/e5ba076d82cb5755f754bdc4661a4b7c0e745618)), references [dhis2/analytics#1887](https://github.com/dhis2/analytics/issues/1887) [dhis2/analytics#1887](https://github.com/dhis2/analytics/issues/1887)
+
 ## [1.0.1](https://github.com/dhis2/individual-data-visualizer-app/compare/v1.0.0...v1.0.1) (2026-12-10)
 
 ### Bug Fixes

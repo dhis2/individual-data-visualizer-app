@@ -1,0 +1,23 @@
+name: 'e2e record'
+
+# Adding the `e2e record` label runs the e2e suite again, recorded in Cypress
+# Cloud. Every other label starts a run that skips its job too: no job here
+# may be named like a required check (e2e-success, verify-and-build, ...),
+# because a skipped job passes a required check of the same name.
+on:
+    pull_request:
+        types: ['labeled']
+
+# A run for an ignored label gets a group of its own, so it doesn't cancel a
+# recording
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}${{ github.event.label.name != 'e2e record' && format('-{0}', github.run_id) || '' }}
+    cancel-in-progress: true
+
+jobs:
+    e2e-record:
+        if: ${{ github.event.label.name == 'e2e record' }}
+        uses: ./.github/workflows/e2e.yml
+        with:
+            record: true
+        secrets: inherit
