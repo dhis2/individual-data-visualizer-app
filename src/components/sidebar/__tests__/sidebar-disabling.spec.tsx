@@ -1,3 +1,4 @@
+import type { UseDimensionListResult } from '@components/sidebar/use-dimension-list'
 import {
     useAppSelector,
     useCrossTetMismatch,
@@ -7,10 +8,8 @@ import {
     initialState as dimensionSelectionInitialState,
     dimensionSelectionSlice,
     isDimensionCardCollapsed,
-    setDimensionListResults,
     setSearchTerm,
     toggleDimensionCardIsCollapsed,
-    type DimensionListResults,
 } from '@store/dimensions-selection-slice'
 import {
     initialState as visUiConfigInitialState,
@@ -27,8 +26,11 @@ import type {
 import deepmerge from 'deepmerge'
 import { describe, expect, it } from 'vitest'
 import {
+    combineSearchResults,
     useIsCardCrossTetBlocked,
+    useSearchResults,
     useSyncAutoCollapse,
+    type SearchResults,
 } from '../sidebar-disabling'
 
 const trackerProgramMetadata = {
@@ -271,10 +273,14 @@ describe('useIsCardCrossTetBlocked', () => {
 })
 
 describe('useSyncAutoCollapse', () => {
-    const renderSync = (cardKey: DimensionCardKey, options: unknown) =>
+    const renderSync = (
+        cardKey: DimensionCardKey,
+        options: unknown,
+        getSearchResults: () => SearchResults | undefined = () => undefined
+    ) =>
         renderHookWithAppWrapper(
             () => {
-                useSyncAutoCollapse(cardKey)
+                useSyncAutoCollapse(cardKey, getSearchResults())
                 return useAppSelector((state) =>
                     isDimensionCardCollapsed(state, cardKey)
                 )
@@ -380,8 +386,11 @@ describe('useSyncAutoCollapse', () => {
         const PI_CARD = 'enrollment-program-indicators'
 
         const renderPiCardInPivotTable = (
-            searchTerm: string,
-            listResults: DimensionListResults
+            search: Pick<
+                typeof dimensionSelectionInitialState,
+                'searchTerm' | 'filter'
+            >,
+            getSearchResults: () => SearchResults | undefined
         ) =>
             renderSync(
                 PI_CARD,
@@ -391,87 +400,152 @@ describe('useSyncAutoCollapse', () => {
                         dimensionSelection: {
                             ...dimensionSelectionInitialState,
                             dataSourceId: 'progA',
-                            searchTerm,
+                            ...search,
                             dimensionCardCollapsedStates: { [PI_CARD]: false },
-                            dimensionListResults: {
-                                [PI_CARD]: { [PI_CARD]: listResults },
-                            },
                         },
                         visUiConfig: {
                             ...visUiConfigInitialState,
                             visualizationType: 'PIVOT_TABLE',
                         },
                     },
-                })
+                }),
+                getSearchResults
             )
 
         it('stays open while the search has results in it', async () => {
-            const { result } = await renderPiCardInPivotTable('wei', {
-                searchTerm: 'wei',
-                filter: null,
-                hasResults: true,
-            })
+            const { result } = await renderPiCardInPivotTable(
+                { searchTerm: 'wei', filter: null },
+                () => 'found'
+            )
             expect(result.current).toBe(false)
         })
 
         it('collapses when the search has no results in it', async () => {
-            const { result } = await renderPiCardInPivotTable('wei', {
-                searchTerm: 'wei',
-                filter: null,
-                hasResults: false,
-            })
+            const { result } = await renderPiCardInPivotTable(
+                { searchTerm: 'wei', filter: null },
+                () => 'notFound'
+            )
             expect(result.current).toBe(true)
         })
 
         it('keeps its state while it waits for the results', async () => {
-            const { result } = await renderPiCardInPivotTable('wei', null)
-            expect(result.current).toBe(false)
-        })
-
-        it('ignores results that are for another search', async () => {
-            const { result } = await renderPiCardInPivotTable('weight', {
-                searchTerm: 'wei',
-                filter: null,
-                hasResults: true,
-            })
+            const { result } = await renderPiCardInPivotTable(
+                { searchTerm: 'wei', filter: null },
+                () => 'pending'
+            )
             expect(result.current).toBe(false)
         })
 
         it('collapses again once the search is cleared', async () => {
-            const { result, store } = await renderPiCardInPivotTable('wei', {
-                searchTerm: 'wei',
-                filter: null,
-                hasResults: true,
-            })
+            const { result, store } = await renderPiCardInPivotTable(
+                { searchTerm: 'wei', filter: null },
+                () => 'found'
+            )
             act(() => {
                 store.dispatch(setSearchTerm(''))
             })
             expect(result.current).toBe(true)
         })
 
+        it('collapses when a filter has no results in it', async () => {
+            const { result } = await renderPiCardInPivotTable(
+                { searchTerm: '', filter: 'DATA_ELEMENT' },
+                () => 'notFound'
+            )
+            expect(result.current).toBe(true)
+        })
+
         it('leaves a card the user opened open when a new search keeps it collapsible', async () => {
-            const { result, store } = await renderPiCardInPivotTable('', null)
+            const { result, store } = await renderPiCardInPivotTable(
+                { searchTerm: '', filter: null },
+                () => 'notFound'
+            )
             act(() => {
                 store.dispatch(toggleDimensionCardIsCollapsed(PI_CARD))
             })
             act(() => {
                 store.dispatch(setSearchTerm('wei'))
             })
-            act(() => {
-                store.dispatch(
-                    setDimensionListResults({
-                        cardKey: PI_CARD,
-                        listId: PI_CARD,
-                        results: {
-                            searchTerm: 'wei',
-                            filter: null,
-                            hasResults: false,
-                        },
-                    })
-                )
-            })
             expect(result.current).toBe(false)
         })
+    })
+})
+
+describe('useSearchResults', () => {
+    const renderSearchResults = (
+        list: Partial<UseDimensionListResult>,
+        searchTerm = 'we'
+    ) =>
+        renderHookWithAppWrapper(
+            () =>
+                useSearchResults({
+                    dimensions: [],
+                    isLoading: false,
+                    isFetchingMore: false,
+                    hasMore: false,
+                    hasNoData: false,
+                    loadMore: () => undefined,
+                    isDisabledByFilter: false,
+                    isSettled: true,
+                    resolvedSearchTerm: searchTerm,
+                    resolvedFilter: null,
+                    ...list,
+                }),
+            buildOptions({
+                state: {
+                    dimensionSelection: {
+                        ...dimensionSelectionInitialState,
+                        searchTerm,
+                    },
+                },
+            }) as Parameters<typeof renderHookWithAppWrapper>[1]
+        )
+
+    it('is pending while the list waits for its first response', async () => {
+        const { result } = await renderSearchResults({ isSettled: false })
+        expect(result.current).toBe('pending')
+    })
+
+    it('is pending while the list shows the results of another search', async () => {
+        const { result } = await renderSearchResults(
+            { resolvedSearchTerm: 'we' },
+            'wei'
+        )
+        expect(result.current).toBe('pending')
+    })
+
+    it('is found when the list has results for the current search', async () => {
+        const { result } = await renderSearchResults({
+            dimensions: [makeDim({})],
+        })
+        expect(result.current).toBe('found')
+    })
+
+    it('is notFound when the list has no results for the current search', async () => {
+        const { result } = await renderSearchResults({})
+        expect(result.current).toBe('notFound')
+    })
+})
+
+describe('combineSearchResults', () => {
+    it('is pending before every list has reported', () => {
+        expect(combineSearchResults(['found', undefined])).toBe('pending')
+    })
+
+    it('is pending while any list waits for its results', () => {
+        expect(combineSearchResults(['found', 'pending'])).toBe('pending')
+    })
+
+    it('is pending without lists', () => {
+        expect(combineSearchResults([])).toBe('pending')
+    })
+
+    it('is found when any list has results', () => {
+        expect(combineSearchResults(['notFound', 'found'])).toBe('found')
+    })
+
+    it('is notFound when no list has results', () => {
+        expect(combineSearchResults(['notFound', 'notFound'])).toBe('notFound')
     })
 })
 

@@ -2,6 +2,10 @@ import {
     DimensionList,
     DimensionsCardSubsection,
 } from '@components/sidebar/dimension-card'
+import {
+    useSearchResults,
+    type SearchResults,
+} from '@components/sidebar/sidebar-disabling'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
 import { getStageDimensionsQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import {
@@ -17,12 +21,13 @@ import type {
     DimensionListKey,
     ProgramStage,
 } from '@types'
-import { useCallback, useMemo, type FC } from 'react'
+import { useCallback, useEffect, useMemo, type FC } from 'react'
 
 export const ProgramStageSubsection: FC<{
     program: DataSourceProgramWithRegistration
     programStage: ProgramStage
-}> = ({ program, programStage }) => {
+    onSearchResults: (stageId: string, results: SearchResults) => void
+}> = ({ program, programStage, onSearchResults }) => {
     const {
         settings: { displayNameProperty },
     } = useCurrentUser()
@@ -48,6 +53,10 @@ export const ProgramStageSubsection: FC<{
         [programStage.id]
     )
     const selectedCount = useSelectedDimensionCount(isSelectedMatchFn)
+    const searchResults = useSearchResults(listProps)
+    useEffect(() => {
+        onSearchResults(programStage.id, searchResults)
+    }, [onSearchResults, programStage.id, searchResults])
     return (
         <DimensionsCardSubsection
             dimensionSubsectionKey={programStage.id}

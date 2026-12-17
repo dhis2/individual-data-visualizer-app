@@ -1,4 +1,8 @@
 import { DimensionCard } from '@components/sidebar/dimension-card'
+import {
+    combineSearchResults,
+    type SearchResults,
+} from '@components/sidebar/sidebar-disabling'
 import { computeIsDisabledByFilter } from '@components/sidebar/use-dimension-list'
 import {
     useSelectedDimensionCount,
@@ -14,7 +18,7 @@ import { isStageDimensionType } from '@modules/dimension/dimension-type'
 import { isPopulatedString } from '@modules/utils/guards'
 import { getFilter } from '@store/dimensions-selection-slice'
 import type { DataSourceProgramWithRegistration } from '@types'
-import { type FC, useCallback, useMemo } from 'react'
+import { type FC, useCallback, useMemo, useState } from 'react'
 import { ProgramStageSubsection } from './program-stage-subsection'
 
 const DIMENSION_TYPES = [
@@ -47,6 +51,21 @@ export const CardEvent: FC<CardEventProps> = ({ program }) => {
         [stageIdLookup]
     )
     const selectedCount = useSelectedDimensionCount(isSelectedMatchFn)
+    const [searchResultsByStage, setSearchResultsByStage] = useState<
+        Partial<Record<string, SearchResults>>
+    >({})
+    const handleStageSearchResults = useCallback(
+        (stageId: string, results: SearchResults) =>
+            setSearchResultsByStage((previous) =>
+                previous[stageId] === results
+                    ? previous
+                    : { ...previous, [stageId]: results }
+            ),
+        []
+    )
+    const searchResults = combineSearchResults(
+        program.programStages!.map((stage) => searchResultsByStage[stage.id])
+    )
     return (
         <DimensionCard
             dimensionCardKey="event-with-registration"
@@ -54,11 +73,13 @@ export const CardEvent: FC<CardEventProps> = ({ program }) => {
             withSubSections
             isDisabledByFilter={isDisabledByFilter}
             selectedCount={selectedCount}
+            searchResults={searchResults}
         >
             {program.programStages!.map((stage) => (
                 <ProgramStageSubsection
                     program={program}
                     programStage={stage}
+                    onSearchResults={handleStageSearchResults}
                     key={stage.id}
                 />
             ))}

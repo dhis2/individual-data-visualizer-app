@@ -3,6 +3,7 @@ import {
     DimensionList,
 } from '@components/sidebar/dimension-card'
 import { ProgramIndicatorsNotice } from '@components/sidebar/program-indicators-notice'
+import { useSearchResults } from '@components/sidebar/sidebar-disabling'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
 import { getEnrollmentProgramIndicatorQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import {
@@ -46,11 +47,13 @@ export const CardProgramIndicators: FC<CardProgramIndicatorsProps> = ({
     )
     const selectedCount = useSelectedDimensionCount(isSelectedMatchFn)
 
+    const searchResults = useSearchResults(listProps)
     return (
         <DimensionCard
             dimensionCardKey={CARD_AND_LIST_KEY}
             title={i18n.t('Program indicators')}
             isDisabledByFilter={listProps.isDisabledByFilter}
+            searchResults={searchResults}
             selectedCount={selectedCount}
         >
             <ProgramIndicatorsNotice />

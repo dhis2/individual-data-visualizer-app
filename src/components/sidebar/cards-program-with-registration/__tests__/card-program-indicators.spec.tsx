@@ -13,6 +13,10 @@ vi.mock('@hooks', () => ({
     }),
 }))
 
+vi.mock('@components/sidebar/sidebar-disabling', () => ({
+    useSearchResults: () => 'pending',
+}))
+
 vi.mock('@components/sidebar/use-dimension-list', () => ({
     useDimensionList: (...args: unknown[]) => mockUseDimensionList(...args),
 }))

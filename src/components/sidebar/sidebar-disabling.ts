@@ -1,3 +1,4 @@
+import type { UseDimensionListResult } from '@components/sidebar/use-dimension-list'
 import {
     useAppDispatch,
     useAppSelector,
@@ -10,7 +11,8 @@ import {
 } from '@modules/data-source'
 import {
     getDataSourceId,
-    getDimensionCardSearchResults,
+    getFilter,
+    getSearchTerm,
     setDimensionCardCollapsed,
 } from '@store/dimensions-selection-slice'
 import { getVisUiConfigVisualizationType } from '@store/vis-ui-config-slice'
@@ -75,23 +77,63 @@ const useIsCardCollapsedByVisType = (cardId: DimensionCardKey): boolean => {
     )
 }
 
+export type SearchResults = 'pending' | 'found' | 'notFound'
+
+/* Pending while the list still shows the items of an earlier search or
+ * filter. */
+export const useSearchResults = ({
+    dimensions,
+    isSettled,
+    resolvedSearchTerm,
+    resolvedFilter,
+}: UseDimensionListResult): SearchResults => {
+    const searchTerm = useAppSelector(getSearchTerm)
+    const filter = useAppSelector(getFilter)
+    if (
+        !isSettled ||
+        resolvedSearchTerm !== searchTerm ||
+        resolvedFilter !== filter
+    ) {
+        return 'pending'
+    }
+    return dimensions.length > 0 ? 'found' : 'notFound'
+}
+
+/* The results of a card with several lists: pending until every list has
+ * reported results for the current search and filter. */
+export const combineSearchResults = (
+    results: ReadonlyArray<SearchResults | undefined>
+): SearchResults => {
+    if (
+        results.length === 0 ||
+        results.some((result) => result === undefined || result === 'pending')
+    ) {
+        return 'pending'
+    }
+    return results.includes('found') ? 'found' : 'notFound'
+}
+
 /* Undefined while the card waits for the results of the search or filter:
  * the card then keeps its state, so it doesn't collapse and open again. */
 export const useShouldAutoCollapseCard = (
-    cardId: DimensionCardKey
+    cardId: DimensionCardKey,
+    searchResults: SearchResults | undefined
 ): boolean | undefined => {
     const isCrossTetBlocked = useIsCardCrossTetBlocked(cardId)
     const isCollapsedByVisType = useIsCardCollapsedByVisType(cardId)
-    const searchResults = useAppSelector((state) =>
-        getDimensionCardSearchResults(state, cardId)
+    const isSearchOrFilterActive = useAppSelector(
+        (state) => getSearchTerm(state) !== '' || getFilter(state) !== null
     )
     if (!isCrossTetBlocked && !isCollapsedByVisType) {
         return false
     }
-    if (searchResults === 'pending') {
+    if (!isSearchOrFilterActive) {
+        return true
+    }
+    if (searchResults === undefined || searchResults === 'pending') {
         return undefined
     }
-    return searchResults !== 'found'
+    return searchResults === 'notFound'
 }
 
 /* Syncs a card's collapsed state to whether it is auto-collapsible: collapses
@@ -99,9 +141,12 @@ export const useShouldAutoCollapseCard = (
  * becomes active, and re-expands when all reasons clear. It only dispatches
  * when that outcome changes, so a manual toggle in between is left
  * untouched. */
-export const useSyncAutoCollapse = (cardId: DimensionCardKey): void => {
+export const useSyncAutoCollapse = (
+    cardId: DimensionCardKey,
+    searchResults: SearchResults | undefined
+): void => {
     const dispatch = useAppDispatch()
-    const shouldAutoCollapse = useShouldAutoCollapseCard(cardId)
+    const shouldAutoCollapse = useShouldAutoCollapseCard(cardId, searchResults)
     const appliedRef = useRef<boolean>(undefined)
     useEffect(() => {
         if (

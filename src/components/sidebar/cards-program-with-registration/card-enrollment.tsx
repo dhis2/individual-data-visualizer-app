@@ -2,6 +2,7 @@ import {
     DimensionCard,
     DimensionList,
 } from '@components/sidebar/dimension-card'
+import { useSearchResults } from '@components/sidebar/sidebar-disabling'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
 import {
     useSelectedDimensionCount,
@@ -39,11 +40,13 @@ export const CardEnrollment: FC<CardEnrollmentProps> = ({ program }) => {
         [dimensionTypeLookup, program.id]
     )
     const selectedCount = useSelectedDimensionCount(isSelectedMatchFn)
+    const searchResults = useSearchResults(listProps)
     return (
         <DimensionCard
             dimensionCardKey={dimensionCardKey}
             title={title}
             isDisabledByFilter={listProps.isDisabledByFilter}
+            searchResults={searchResults}
             selectedCount={selectedCount}
         >
             <DimensionList

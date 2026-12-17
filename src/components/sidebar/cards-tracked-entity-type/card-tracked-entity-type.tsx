@@ -2,6 +2,7 @@ import {
     DimensionCard,
     DimensionList,
 } from '@components/sidebar/dimension-card'
+import { useSearchResults } from '@components/sidebar/sidebar-disabling'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
 import type { DimensionListBaseQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import {
@@ -69,11 +70,13 @@ export const CardTrackedEntityType: FC<CardTrackedEntityTypeProps> = ({
     )
     const selectedCount = useSelectedDimensionCount(isSelectedMatchFn)
 
+    const searchResults = useSearchResults(listProps)
     return (
         <DimensionCard
             dimensionCardKey={CARD_AND_LIST_KEY}
             title={title}
             isDisabledByFilter={listProps.isDisabledByFilter}
+            searchResults={searchResults}
             selectedCount={selectedCount}
         >
             <DimensionList
