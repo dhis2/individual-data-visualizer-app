@@ -50,12 +50,12 @@ the view type that you used last in your browser.
 When you change the view type, the app keeps the dimensions in the layout where it can:
 
 - From a line list to a pivot table, organisation units go to **Columns**, periods go to **Rows** and
-  all other dimensions go to **Filter**. A pivot table cannot use program indicators. If the layout
-  has program indicators, the app lists them and asks you to confirm before it removes them. The
-  confirmation also lists **Created by** and **Last updated by**, because a pivot table cannot use
-  them. If an organisation unit or period dimension in **Columns** or **Rows** has no items, the dialog
-  tells you. The app uses the default selection (**User organisation unit** for organisation
-  units, the default relative period for periods). The button then reads **Use defaults and convert**.
+  all other dimensions go to **Filter**. A pivot table cannot use program indicators, **Created by**
+  or **Last updated by**. If the layout has any of these, the app shows them as grey chips and asks
+  you to confirm before it removes them. If an organisation unit or period dimension in **Columns**
+  or **Rows** has no items, the dialog shows it as a green chip with the default selection that the
+  app will use (**User organisation unit** for organisation units, the default relative period for
+  periods). The button then reads **Use defaults and convert**.
 - From a pivot table to a line list, the dimensions in **Rows** move to **Columns**. The app removes
   the data item in the **Value** area, so if you go back to a pivot table, the cells show counts
   again.

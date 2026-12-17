@@ -8,6 +8,7 @@ import { renderWithAppWrapper } from '@test-utils/app-wrapper'
 import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect } from 'vitest'
+import chipClasses from '../styles/dimension-display-chip.module.css'
 import { VisualizationTypeSelector } from '../visualization-type-selector'
 
 const openDropdown = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -22,6 +23,14 @@ const switchToPivotTable = async (user: ReturnType<typeof userEvent.setup>) => {
         ).getByText('Pivot table')
     )
 }
+
+const getChips = (sectionTestId: string) =>
+    within(screen.getByTestId(sectionTestId)).getAllByTestId(
+        'dimension-display-chip'
+    )
+
+const getChipLabels = (sectionTestId: string) =>
+    getChips(sectionTestId).map((chip) => chip.textContent)
 
 const stage = {
     id: 's1',
@@ -182,9 +191,15 @@ describe('VisualizationTypeSelector', () => {
         const modal = await screen.findByTestId('conversion-confirmation-modal')
         expect(
             within(modal).getByText(
-                'My PI will be removed from the layout because program indicators are not supported in pivot tables.'
+                '1 dimension not supported in pivot tables will be removed'
             )
         ).toBeInTheDocument()
+        expect(getChipLabels('conversion-discarded-dimensions')).toEqual([
+            'My PI',
+        ])
+        expect(
+            within(modal).queryByTestId('conversion-defaulted-dimensions')
+        ).not.toBeInTheDocument()
         expect(getVisUiConfigVisualizationType(store.getState())).toBe(
             'LINE_LIST'
         )
@@ -204,7 +219,7 @@ describe('VisualizationTypeSelector', () => {
         })
     })
 
-    it('lists text dimensions and program indicators in separate paragraphs', async () => {
+    it('lists the discarded dimensions as chips in layout order', async () => {
         const user = userEvent.setup()
 
         const { store } = await renderWithAppWrapper(
@@ -234,14 +249,14 @@ describe('VisualizationTypeSelector', () => {
         const modal = await screen.findByTestId('conversion-confirmation-modal')
         expect(
             within(modal).getByText(
-                'My PI will be removed from the layout because program indicators are not supported in pivot tables.'
+                '3 dimensions not supported in pivot tables will be removed'
             )
         ).toBeInTheDocument()
-        expect(
-            within(modal).getByText(
-                'Last updated by and Created by will be removed from the layout because they are not supported in pivot tables.'
-            )
-        ).toBeInTheDocument()
+        expect(getChipLabels('conversion-discarded-dimensions')).toEqual([
+            'Created by',
+            'My PI',
+            'Last updated by',
+        ])
 
         await user.click(within(modal).getByText('Convert'))
 
@@ -250,39 +265,6 @@ describe('VisualizationTypeSelector', () => {
             rows: [],
             filters: ['numericDe'],
         })
-    })
-
-    it('uses the singular for one discarded text dimension', async () => {
-        const user = userEvent.setup()
-
-        const { store } = await renderWithAppWrapper(
-            <VisualizationTypeSelector />,
-            {
-                metadata: { numericDe: numericDataElement, createdBy },
-            }
-        )
-
-        act(() => {
-            store.dispatch(
-                setVisUiConfigLayout({
-                    columns: ['createdBy', 'numericDe'],
-                    rows: [],
-                    filters: [],
-                })
-            )
-        })
-
-        await switchToPivotTable(user)
-
-        const modal = await screen.findByTestId('conversion-confirmation-modal')
-        expect(
-            within(modal).getByText(
-                'Created by will be removed from the layout because it is not supported in pivot tables.'
-            )
-        ).toBeInTheDocument()
-        expect(
-            within(modal).queryByText(/program indicators/)
-        ).not.toBeInTheDocument()
     })
 
     it('leaves state unchanged when the confirmation modal is cancelled', async () => {
@@ -371,11 +353,15 @@ describe('VisualizationTypeSelector', () => {
             )
             expect(
                 within(modal).getByText(
-                    'Event org. unit and Event date have no items. In a pivot table every org unit and period dimension needs at least one item, so the default selection will be used: User organisation unit and Last 12 months.'
+                    '2 dimensions with a missing required selection will use a default'
                 )
             ).toBeInTheDocument()
+            expect(getChipLabels('conversion-defaulted-dimensions')).toEqual([
+                'Event org. unit: User organisation unit',
+                'Event date: Last 12 months',
+            ])
             expect(
-                within(modal).queryByText(/program indicators/)
+                within(modal).queryByTestId('conversion-discarded-dimensions')
             ).not.toBeInTheDocument()
 
             await user.click(
@@ -411,9 +397,12 @@ describe('VisualizationTypeSelector', () => {
             )
             expect(
                 within(modal).getByText(
-                    'Event date has no items. In a pivot table every org unit and period dimension needs at least one item, so the default selection will be used: Last 12 months.'
+                    '1 dimension with a missing required selection will use a default'
                 )
             ).toBeInTheDocument()
+            expect(getChipLabels('conversion-defaulted-dimensions')).toEqual([
+                'Event date: Last 12 months',
+            ])
 
             await user.click(
                 within(modal).getByText('Use defaults and convert')
@@ -424,7 +413,20 @@ describe('VisualizationTypeSelector', () => {
             expect(itemsByDimension['s1.eventDate']).toEqual(['LAST_12_MONTHS'])
         })
 
-        it('shows both paragraphs when a program indicator is dropped and a dimension is empty', async () => {
+        it('mutes the discarded chips and not the defaulted ones', async () => {
+            const user = userEvent.setup()
+            await render({ columns: ['pi', 's1.eventDate'] }, {})
+
+            await switchToPivotTable(user)
+            await screen.findByTestId('conversion-confirmation-modal')
+
+            const [discardedChip] = getChips('conversion-discarded-dimensions')
+            const [defaultedChip] = getChips('conversion-defaulted-dimensions')
+            expect(discardedChip).toHaveClass(chipClasses.muted)
+            expect(defaultedChip).not.toHaveClass(chipClasses.muted)
+        })
+
+        it('shows the discarded dimensions before the defaulted ones', async () => {
             const user = userEvent.setup()
             const { store } = await render(
                 { columns: ['pi', 's1.eventDate'] },
@@ -436,16 +438,20 @@ describe('VisualizationTypeSelector', () => {
             const modal = await screen.findByTestId(
                 'conversion-confirmation-modal'
             )
-            const programIndicatorText = within(modal).getByText(
-                'My PI will be removed from the layout because program indicators are not supported in pivot tables.'
-            )
-            const emptyDimensionsText = within(modal).getByText(
-                'Event date has no items. In a pivot table every org unit and period dimension needs at least one item, so the default selection will be used: Last 12 months.'
-            )
+            expect(getChipLabels('conversion-discarded-dimensions')).toEqual([
+                'My PI',
+            ])
+            expect(getChipLabels('conversion-defaulted-dimensions')).toEqual([
+                'Event date: Last 12 months',
+            ])
             expect(
-                programIndicatorText.compareDocumentPosition(
-                    emptyDimensionsText
-                ) & Node.DOCUMENT_POSITION_FOLLOWING
+                within(modal)
+                    .getByTestId('conversion-discarded-dimensions')
+                    .compareDocumentPosition(
+                        within(modal).getByTestId(
+                            'conversion-defaulted-dimensions'
+                        )
+                    ) & Node.DOCUMENT_POSITION_FOLLOWING
             ).toBeTruthy()
 
             await user.click(
