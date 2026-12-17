@@ -32,10 +32,6 @@ export type DimensionListRequest = {
 
 export const DIMENSION_LIST_PAGE_SIZE = 10
 
-export const isFetchedOnceQuery = (
-    baseQuery: DimensionListBaseQuery | undefined
-): boolean => baseQuery?.params.paging === false
-
 const getDimensionTypeFilter = (
     dimensionTypes: readonly DimensionType[]
 ): string =>
@@ -96,16 +92,14 @@ export const buildQuery = ({
 }
 
 type GetDimensionListRequestConfig = {
-    baseQuery?: DimensionListBaseQuery
+    baseQuery: DimensionListBaseQuery
     dimensionTypes?: readonly DimensionType[]
     searchTerm: string
     filter: DataSourceFilter | null
     nameProp: CurrentUser['settings']['displayNameProperty']
 }
 
-/* A list fetched once always sends its base query, so the request does not
- * change with the search or the filter. A paged list has nothing to fetch
- * for a filter outside its types. */
+/* A paged list has nothing to fetch for a filter outside its types. */
 export const getDimensionListRequest = ({
     baseQuery,
     dimensionTypes,
@@ -113,12 +107,6 @@ export const getDimensionListRequest = ({
     filter,
     nameProp,
 }: GetDimensionListRequestConfig): DimensionListRequest | null => {
-    if (!baseQuery) {
-        return null
-    }
-    if (isFetchedOnceQuery(baseQuery)) {
-        return { query: baseQuery, isNarrowed: false }
-    }
     if (!isFetchEnabledByFilter(dimensionTypes, filter)) {
         return null
     }

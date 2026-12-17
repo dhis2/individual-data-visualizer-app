@@ -9,10 +9,10 @@ import type { SingleQuery } from '@types'
 
 const TEN_MINUTES_IN_SECONDS = 600
 
-const withPage = (query: SingleQuery, page: number): SingleQuery =>
-    query.params?.paging === false
-        ? query
-        : { ...query, params: { ...query.params, page } }
+const withPage = (query: SingleQuery, page: number): SingleQuery => ({
+    ...query,
+    params: { ...query.params, page },
+})
 
 export const dimensionListApi = api.injectEndpoints({
     endpoints: (builder) => ({

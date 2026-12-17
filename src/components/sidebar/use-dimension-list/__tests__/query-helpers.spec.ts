@@ -46,11 +46,6 @@ describe('getDimensionListRequest', () => {
         resource: 'analytics/events/query/dimensions',
         params: { paging: true },
     }
-    const fetchedOnceQuery: DimensionListBaseQuery = {
-        resource: 'trackedEntityTypes',
-        id: 'tet-1',
-        params: { paging: false },
-    }
     const getRequest = (
         config: Partial<Parameters<typeof getDimensionListRequest>[0]>
     ) =>
@@ -62,20 +57,6 @@ describe('getDimensionListRequest', () => {
             nameProp: 'displayName',
             ...config,
         })
-
-    it('has nothing to fetch without a base query', () => {
-        expect(getRequest({ baseQuery: undefined })).toBeNull()
-    })
-
-    it('sends the base query of a list fetched once, whatever the search or filter', () => {
-        expect(
-            getRequest({
-                baseQuery: fetchedOnceQuery,
-                searchTerm: 'name',
-                filter: 'DATA_ELEMENT',
-            })
-        ).toEqual({ query: fetchedOnceQuery, isNarrowed: false })
-    })
 
     it('has nothing to fetch for a filter outside the types of a paged list', () => {
         expect(getRequest({ filter: 'PROGRAM_INDICATOR' })).toBeNull()

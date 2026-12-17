@@ -40,13 +40,15 @@ export const usePagedDimensions = ({
 
     const request = useMemo(
         () =>
-            getDimensionListRequest({
-                baseQuery: isKnownEmpty ? undefined : baseQuery,
-                dimensionTypes,
-                searchTerm,
-                filter,
-                nameProp: displayNameProperty,
-            }),
+            isKnownEmpty
+                ? null
+                : getDimensionListRequest({
+                      baseQuery,
+                      dimensionTypes,
+                      searchTerm,
+                      filter,
+                      nameProp: displayNameProperty,
+                  }),
         [
             isKnownEmpty,
             baseQuery,

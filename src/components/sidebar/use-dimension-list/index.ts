@@ -1,6 +1,3 @@
-// Main hook - primary export
-export { useDimensionList } from './use-dimension-list'
-export type { UseDimensionListOptions } from './use-dimension-list'
 export { useDimensionListResult } from './use-dimension-list-result'
 export type {
     FetchedDimensions,

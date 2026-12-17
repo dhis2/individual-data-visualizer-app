@@ -11,23 +11,18 @@ import type { DimensionListKey } from '@types'
 import { useEffect } from 'react'
 
 export const useReportListLoadState = (
-    listKey: DimensionListKey | undefined,
+    listKey: DimensionListKey,
     { isFetching, error }: { isFetching: boolean; error?: EngineError }
 ): void => {
     const appDispatch = useAppDispatch()
 
     useEffect(() => {
-        if (listKey) {
-            appDispatch(addDimensionListLoadingState(listKey))
-            return () => {
-                appDispatch(removeDimensionListLoadingState(listKey))
-            }
+        appDispatch(addDimensionListLoadingState(listKey))
+        return () => {
+            appDispatch(removeDimensionListLoadingState(listKey))
         }
     }, [appDispatch, listKey])
     useEffect(() => {
-        if (!listKey) {
-            return
-        }
         if (isFetching) {
             appDispatch(setDimensionListLoadStart(listKey))
         } else if (error) {
