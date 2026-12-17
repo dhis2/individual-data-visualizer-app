@@ -111,7 +111,12 @@ const ActionsBarDialog: FC<ActionsBarDialogProps> = ({
             return (
                 <TranslationDialog
                     objectToTranslate={fileObject}
-                    fieldsToTranslate={['name', 'description']}
+                    fieldsToTranslate={[
+                        'name',
+                        'description',
+                        'title',
+                        'subtitle',
+                    ]}
                     onClose={onClose}
                     onTranslationSaved={() => {
                         onClose()
