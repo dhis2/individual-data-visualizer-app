@@ -66,6 +66,23 @@ const analyticsWithPendingRefetch = (
     }) as QueryData[string]
 }
 
+/* Cypress counts an element clipped by an overflow ancestor as visible, so
+ * whether a cell scrolled out of view is checked against the scroll box. */
+const shouldBeScrolledOutOfView = (alias: string) =>
+    cy.getByDataTest('scroll-box-container').then(($scrollBox) => {
+        cy.get(alias).should(($el) => {
+            const box = $scrollBox[0].getBoundingClientRect()
+            const el = $el[0].getBoundingClientRect()
+            const isOutside =
+                el.right <= box.left ||
+                el.left >= box.right ||
+                el.bottom <= box.top ||
+                el.top >= box.bottom
+
+            expect(isOutside, `${alias} is scrolled out of view`).to.equal(true)
+        })
+    })
+
 describe(
     'Line List',
     {
@@ -161,7 +178,7 @@ describe(
                 cy.getByDataTest('scroll-box-container').scrollTo(500, 200, {
                     duration: 0,
                 })
-                cy.get('@firstHeader').should('not.be.visible')
+                shouldBeScrolledOutOfView('@firstHeader')
             })
 
             it('table data cells scroll in both directions', () => {
@@ -177,7 +194,7 @@ describe(
                 cy.getByDataTest('scroll-box-container').scrollTo(0, 300, {
                     duration: 0,
                 })
-                cy.get('@firstCell').should('not.be.visible')
+                shouldBeScrolledOutOfView('@firstCell')
 
                 // Reset and scroll horizontally - first column should go out of view
                 cy.getByDataTest('scroll-box-container').scrollTo(0, 0, {
@@ -186,7 +203,7 @@ describe(
                 cy.getByDataTest('scroll-box-container').scrollTo(500, 0, {
                     duration: 0,
                 })
-                cy.get('@firstCell').should('not.be.visible')
+                shouldBeScrolledOutOfView('@firstCell')
             })
 
             it('pagination is sticky in both directions', () => {
