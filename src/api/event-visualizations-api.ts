@@ -18,6 +18,7 @@ import type {
     CurrentUser,
     SavedVisualization,
     MutationResult,
+    VisualizationDisplayTexts,
     VisualizationNameDescription,
     CurrentVisualization,
     DataEngine,
@@ -286,6 +287,33 @@ export const eventVisualizationsApi = api.injectEndpoints({
                             appCachedData.currentUser.settings
                                 .displayNameProperty
                         ),
+                    }
+                } catch (error) {
+                    return { error: parseEngineError(error) }
+                }
+            },
+        }),
+
+        getVisualizationDisplayTexts: builder.query<
+            VisualizationDisplayTexts,
+            string
+        >({
+            async queryFn(id, apiArg: BaseQueryApiWithExtraArg) {
+                const { engine } = apiArg.extra
+
+                try {
+                    const result = await engine.query({
+                        eventVisualization: {
+                            resource: 'eventVisualizations',
+                            id,
+                            params: {
+                                fields: 'displayName,displayDescription,displayTitle,displaySubtitle',
+                            },
+                        },
+                    })
+
+                    return {
+                        data: result.eventVisualization as VisualizationDisplayTexts,
                     }
                 } catch (error) {
                     return { error: parseEngineError(error) }

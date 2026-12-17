@@ -552,6 +552,70 @@ describe('useToolbarActions', () => {
         })
     })
 
+    describe('onTranslationSaved', () => {
+        afterEach(() => {
+            vi.restoreAllMocks()
+        })
+
+        it('shows the new translations without reloading the visualization', async () => {
+            vi.spyOn(
+                eventVisualizationsApi.endpoints.getVisualizationDisplayTexts,
+                'initiate'
+            ).mockReturnValue((() =>
+                Promise.resolve({
+                    data: {
+                        displayName: 'Oversatt navn',
+                        displayDescription: 'Oversatt beskrivelse',
+                        displayTitle: 'Oversatt tittel',
+                        displaySubtitle: 'Oversatt undertittel',
+                    },
+                })) as unknown as never)
+            const savedVis = makeSavedVis({ name: 'Test vis', title: 'Title' })
+            const currentVis = toCurrentVis({ ...savedVis, title: 'Edited' })
+            const { result, store } = renderToolbarActions({
+                currentVis,
+                savedVis,
+            })
+
+            await act(async () => {
+                await result.current.onTranslationSaved()
+            })
+
+            expect(store.getState().savedVis).toMatchObject({
+                name: 'Test vis',
+                displayName: 'Oversatt navn',
+                displayDescription: 'Oversatt beskrivelse',
+                displayTitle: 'Oversatt tittel',
+                displaySubtitle: 'Oversatt undertittel',
+            })
+            expect(store.getState().currentVis).toEqual(currentVis)
+        })
+
+        it('shows an error when the translations cannot be fetched', async () => {
+            const show = vi.fn()
+            vi.mocked(useAlert).mockReturnValue({ show, hide: vi.fn() })
+            vi.spyOn(
+                eventVisualizationsApi.endpoints.getVisualizationDisplayTexts,
+                'initiate'
+            ).mockReturnValue((() =>
+                Promise.resolve({
+                    error: { type: 'network', message: 'Network error' },
+                })) as unknown as never)
+            const savedVis = makeSavedVis()
+            const { result, store } = renderToolbarActions({
+                currentVis: toCurrentVis(savedVis),
+                savedVis,
+            })
+
+            await act(async () => {
+                await result.current.onTranslationSaved()
+            })
+
+            expect(show).toHaveBeenCalled()
+            expect(store.getState().savedVis).toEqual(savedVis)
+        })
+    })
+
     describe('onError', () => {
         const showErrorAlert = (error: Partial<EngineError>) => {
             const show = vi.fn()

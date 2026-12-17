@@ -19,7 +19,11 @@ import { getSaveableVisualization } from '@modules/visualization/save'
 import { getVisualizationState } from '@modules/visualization/state'
 import { getCurrentVis } from '@store/current-vis-slice'
 import { setNavigationState } from '@store/navigation-slice'
-import { getSavedVis, setSavedVisNameDescription } from '@store/saved-vis-slice'
+import {
+    getSavedVis,
+    setSavedVisDisplayTexts,
+    setSavedVisNameDescription,
+} from '@store/saved-vis-slice'
 import { tLoadSavedVisualization, tRequestNavigation } from '@store/thunks'
 import type { CurrentVisualization, SavedVisualization } from '@types'
 import { useCallback, useMemo, useState } from 'react'
@@ -284,6 +288,25 @@ export const useToolbarActions = () => {
         [currentVis, createCopy]
     )
 
+    const onTranslationSaved = useCallback(async () => {
+        if (!isSavedVisualization(savedVis)) {
+            return
+        }
+
+        const { data, error } = await dispatch(
+            eventVisualizationsApi.endpoints.getVisualizationDisplayTexts.initiate(
+                savedVis.id,
+                { subscribe: false, forceRefetch: true }
+            )
+        )
+
+        if (data) {
+            dispatch(setSavedVisDisplayTexts(data))
+        } else if (error) {
+            onError(error as EngineError)
+        }
+    }, [dispatch, savedVis, onError])
+
     const onCancelLegacyRename = useCallback(
         () => setPendingLegacyRename(null),
         []
@@ -315,5 +338,6 @@ export const useToolbarActions = () => {
         onRename,
         onSave,
         onSaveAs,
+        onTranslationSaved,
     }
 }

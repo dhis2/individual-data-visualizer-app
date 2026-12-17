@@ -74,6 +74,7 @@ const ActionsBarDialog: FC<ActionsBarDialogProps> = ({
         onError,
         onRename,
         onSaveAs,
+        onTranslationSaved,
     } = useToolbarActions()
 
     // RenameDialog closes itself on submit, so the legacy offer shows after it
@@ -120,6 +121,7 @@ const ActionsBarDialog: FC<ActionsBarDialogProps> = ({
                     onClose={onClose}
                     onTranslationSaved={() => {
                         onClose()
+                        void onTranslationSaved()
                     }}
                 />
             )
