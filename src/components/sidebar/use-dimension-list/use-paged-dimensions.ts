@@ -33,10 +33,8 @@ export const usePagedDimensions = ({
     const { displayNameProperty } = useCurrentUser().settings
     const searchTerm = useAppSelector(getSearchTerm)
     const filter = useAppSelector(getFilter)
-    const { isKnownEmpty, remember } = useRememberRemoteListEmpty({
-        baseQuery,
-        dimensionTypes,
-    })
+    const { isKnownEmpty, remember } =
+        useRememberRemoteListEmpty(dimensionTypes)
 
     const request = useMemo(
         () =>

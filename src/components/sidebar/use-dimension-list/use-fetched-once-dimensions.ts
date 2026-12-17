@@ -1,7 +1,6 @@
 import { useDimensionListAllQuery } from '@api/dimension-list-api'
 import type { EngineError } from '@api/parse-engine-error'
 import { useAppSelector, useStableCallback } from '@hooks'
-import { skipToken } from '@reduxjs/toolkit/query/react'
 import { getFilter, getSearchTerm } from '@store/dimensions-selection-slice'
 import type { DimensionListKey, DimensionMetadataItem } from '@types'
 import { useEffect, useMemo } from 'react'
@@ -9,7 +8,6 @@ import { filterDimensions } from './filter-helpers'
 import type { FetchedOnceBaseQuery } from './query-helpers'
 import { useClientSideShownCount } from './use-client-side-shown-count'
 import type { FetchedDimensions } from './use-dimension-list-result'
-import { useRememberRemoteListEmpty } from './use-remember-remote-list-empty'
 import { useReportListLoadState } from './use-report-list-load-state'
 import { useSettledValue } from './use-settled-value'
 
@@ -26,14 +24,9 @@ export const useFetchedOnceDimensions = ({
 }: UseFetchedOnceDimensionsOptions): FetchedDimensions => {
     const searchTerm = useAppSelector(getSearchTerm)
     const filter = useAppSelector(getFilter)
-    const { isKnownEmpty, remember } = useRememberRemoteListEmpty({ baseQuery })
-
-    const result = useDimensionListAllQuery(
-        isKnownEmpty ? skipToken : baseQuery
-    )
+    const result = useDimensionListAllQuery(baseQuery)
     const error = result.error as EngineError | undefined
-    const isSettled =
-        isKnownEmpty || result.currentData !== undefined || result.isError
+    const isSettled = result.currentData !== undefined || result.isError
     const currentList = useMemo(
         () => ({
             searchTerm,
@@ -43,7 +36,9 @@ export const useFetchedOnceDimensions = ({
         [searchTerm, filter, result.currentData]
     )
     const shownList = useSettledValue(currentList, isSettled)
-    const isRemoteListEmpty = remember(result.currentData)
+    /* The list is fetched once, without search or filter, so an empty
+     * response is the whole list. */
+    const isRemoteListEmpty = result.currentData?.dimensions.length === 0
 
     const { shownCount, loadMore } = useClientSideShownCount(
         shownList.searchTerm,

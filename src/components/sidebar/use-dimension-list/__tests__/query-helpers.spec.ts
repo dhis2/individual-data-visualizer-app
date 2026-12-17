@@ -10,7 +10,6 @@ import {
     getProgramAttributeQuery,
     getStageDimensionsQuery,
     getOtherDimensionsQuery,
-    type FetchedOnceBaseQuery,
     type PagedBaseQuery,
 } from '../query-helpers'
 
@@ -79,20 +78,10 @@ describe('getDimensionListRequest', () => {
 })
 
 describe('isDimensionListNarrowed', () => {
-    const pagedQuery: PagedBaseQuery = {
-        resource: 'analytics/events/query/dimensions',
-        params: { paging: true },
-    }
-    const fetchedOnceQuery: FetchedOnceBaseQuery = {
-        resource: 'trackedEntityTypes',
-        id: 'tet-1',
-        params: { paging: false },
-    }
     const isNarrowed = (
         config: Partial<Parameters<typeof isDimensionListNarrowed>[0]>
     ) =>
         isDimensionListNarrowed({
-            baseQuery: pagedQuery,
             dimensionTypes: STAGE_DIMENSION_TYPES,
             searchTerm: '',
             filter: null,
@@ -116,16 +105,6 @@ describe('isDimensionListNarrowed', () => {
             isNarrowed({
                 dimensionTypes: ['DATA_ELEMENT'],
                 filter: 'DATA_ELEMENT',
-            })
-        ).toBe(false)
-    })
-
-    it('is never narrowed for a list fetched once, which is searched and filtered on the client', () => {
-        expect(
-            isNarrowed({
-                baseQuery: fetchedOnceQuery,
-                searchTerm: 'name',
-                filter: 'PROGRAM_ATTRIBUTE',
             })
         ).toBe(false)
     })

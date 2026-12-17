@@ -118,24 +118,20 @@ export const getDimensionListRequest = ({
 }
 
 type IsDimensionListNarrowedConfig = {
-    baseQuery: PagedBaseQuery | FetchedOnceBaseQuery
     dimensionTypes?: readonly DimensionType[]
     searchTerm: string
     filter: DataSourceFilter | null
 }
 
-/* Whether the server is asked for less than the whole list: a paged list is
- * searched and filtered by the server, a list fetched once on the client. */
+/* Whether a paged list asks the server for less than the whole list */
 export const isDimensionListNarrowed = ({
-    baseQuery,
     dimensionTypes,
     searchTerm,
     filter,
 }: IsDimensionListNarrowedConfig): boolean =>
-    baseQuery.params.paging &&
-    (searchTerm !== '' ||
-        getRequestedDimensionTypes(dimensionTypes, filter)?.length !==
-            dimensionTypes?.length)
+    searchTerm !== '' ||
+    getRequestedDimensionTypes(dimensionTypes, filter)?.length !==
+        dimensionTypes?.length
 
 const createSharedParams = (
     nameProp: CurrentUser['settings']['displayNameProperty']
