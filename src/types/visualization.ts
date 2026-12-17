@@ -201,6 +201,9 @@ export type CurrentVisualization = Pick<
         value?: CellValueRef
     }
 
+export type DisplayedVisualization = CurrentVisualization &
+    Partial<Pick<SavedVisualization, 'displayTitle' | 'displaySubtitle'>>
+
 export type VisualizationNameDescription = Pick<
     SavedVisualization,
     'name' | 'displayName' | 'description' | 'displayDescription'

@@ -1,6 +1,14 @@
 import { MetadataStore } from '@modules/metadata/store'
-import { getVisualizationTitle } from '@modules/visualization/title'
-import type { CurrentVisualization, MetadataInputMap } from '@types'
+import {
+    getVisualizationSubtitle,
+    getVisualizationTitle,
+    withDisplayTitles,
+} from '@modules/visualization/title'
+import type {
+    CurrentVisualization,
+    MetadataInputMap,
+    SavedVisualization,
+} from '@types'
 import { describe, expect, it } from 'vitest'
 
 const PROGRAM_ID = 'prg1'
@@ -43,6 +51,28 @@ describe('getVisualizationTitle', () => {
         const vis = buildVis({ title: 'My title' })
 
         expect(getVisualizationTitle(vis, buildStore())).toBe('My title')
+    })
+
+    it('returns the translated title when there is one', () => {
+        const vis = buildVis({ title: 'My title' })
+
+        expect(
+            getVisualizationTitle(
+                { ...vis, displayTitle: 'Min tittel' },
+                buildStore()
+            )
+        ).toBe('Min tittel')
+    })
+
+    it('generates the title when there is a translation but no title', () => {
+        const vis = buildVis({ title: undefined })
+
+        expect(
+            getVisualizationTitle(
+                { ...vis, displayTitle: 'Min tittel' },
+                buildStore()
+            )
+        ).toBe('Events')
     })
 
     it('treats a whitespace-only title as absent and generates instead', () => {
@@ -299,5 +329,83 @@ describe('getVisualizationTitle', () => {
         const vis = buildVis({ programDimensions: [] })
 
         expect(getVisualizationTitle(vis, buildStore())).toBe('Events')
+    })
+})
+
+describe('getVisualizationSubtitle', () => {
+    it('returns the subtitle', () => {
+        expect(getVisualizationSubtitle(buildVis({ subtitle: 'Sub' }))).toBe(
+            'Sub'
+        )
+    })
+
+    it('returns the translated subtitle when there is one', () => {
+        expect(
+            getVisualizationSubtitle({
+                ...buildVis({ subtitle: 'Sub' }),
+                displaySubtitle: 'Undertittel',
+            })
+        ).toBe('Undertittel')
+    })
+
+    it('returns no subtitle when there is a translation but no subtitle', () => {
+        expect(
+            getVisualizationSubtitle({
+                ...buildVis({ subtitle: undefined }),
+                displaySubtitle: 'Undertittel',
+            })
+        ).toBeUndefined()
+    })
+})
+
+describe('withDisplayTitles', () => {
+    const translatedVis = {
+        title: 'My title',
+        displayTitle: 'Min tittel',
+        subtitle: 'Sub',
+        displaySubtitle: 'Undertittel',
+    } as SavedVisualization
+
+    const untranslatedVis = {
+        title: 'My title',
+        displayTitle: 'My title',
+        subtitle: 'Sub',
+        displaySubtitle: 'Sub',
+    } as SavedVisualization
+
+    it('adds the translations of the saved title and subtitle', () => {
+        const vis = buildVis({ title: 'My title', subtitle: 'Sub' })
+
+        expect(withDisplayTitles(vis, translatedVis)).toMatchObject({
+            displayTitle: 'Min tittel',
+            displaySubtitle: 'Undertittel',
+        })
+    })
+
+    it('keeps the translations when the title and subtitle are edited', () => {
+        const vis = buildVis({ title: 'Edited', subtitle: 'Edited sub' })
+
+        expect(withDisplayTitles(vis, translatedVis)).toMatchObject({
+            displayTitle: 'Min tittel',
+            displaySubtitle: 'Undertittel',
+        })
+    })
+
+    it('follows an edited title and subtitle that have no translation', () => {
+        const vis = buildVis({ title: 'Edited', subtitle: 'Edited sub' })
+
+        expect(withDisplayTitles(vis, untranslatedVis)).toMatchObject({
+            displayTitle: 'Edited',
+            displaySubtitle: 'Edited sub',
+        })
+    })
+
+    it('follows the title and subtitle of an unsaved visualization', () => {
+        const vis = buildVis({ title: 'My title', subtitle: 'Sub' })
+
+        expect(withDisplayTitles(vis, {})).toMatchObject({
+            displayTitle: 'My title',
+            displaySubtitle: 'Sub',
+        })
     })
 })
