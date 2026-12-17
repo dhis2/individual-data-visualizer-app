@@ -111,15 +111,15 @@ export const useSyncAutoCollapse = (
 ): void => {
     const dispatch = useAppDispatch()
     const shouldAutoCollapse = useShouldAutoCollapseCard(cardId, searchResults)
-    const appliedRef = useRef<boolean>(undefined)
+    const lastAutoCollapsedStateRef = useRef<boolean>(undefined)
     useEffect(() => {
         if (
             shouldAutoCollapse === undefined ||
-            shouldAutoCollapse === appliedRef.current
+            shouldAutoCollapse === lastAutoCollapsedStateRef.current
         ) {
             return
         }
-        appliedRef.current = shouldAutoCollapse
+        lastAutoCollapsedStateRef.current = shouldAutoCollapse
         dispatch(
             setDimensionCardCollapsed({
                 cardKey: cardId,
