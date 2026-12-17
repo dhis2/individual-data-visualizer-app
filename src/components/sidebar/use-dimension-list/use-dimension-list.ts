@@ -119,6 +119,17 @@ export const useDimensionList = ({
         [searchTerm, filter, result.currentData]
     )
     const shownList = useSettledValue(currentList, isSettled)
+    const hasNoData =
+        isKnownToHaveNoData ||
+        (isSettled &&
+            request !== null &&
+            !request.isNarrowed &&
+            !error &&
+            fixedDimensions.length === 0 &&
+            shownList.fetchedDimensions.length === 0)
+    if (hasNoData && !isKnownToHaveNoData) {
+        setIsKnownToHaveNoData(true)
+    }
 
     const { shownCount, loadMore: loadMoreShown } = useClientSideShownCount(
         shownList.searchTerm,
@@ -160,17 +171,6 @@ export const useDimensionList = ({
             loadMoreShown()
         }
     })
-    const hasNoData =
-        isKnownToHaveNoData ||
-        (isSettled &&
-            request !== null &&
-            !request.isNarrowed &&
-            !error &&
-            fixedDimensions.length === 0 &&
-            shownList.fetchedDimensions.length === 0)
-    if (hasNoData && !isKnownToHaveNoData) {
-        setIsKnownToHaveNoData(true)
-    }
 
     const {
         isDelayedFetchingMore,
