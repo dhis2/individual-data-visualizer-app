@@ -62,12 +62,18 @@ describe('share, translate and get link', () => {
     })
 
     it('changes the public access', () => {
+        /* The dialog saves each change in the background and Close doesn't
+         * wait for it, so the sharing can only be read once the save is done */
+        cy.intercept({ method: /^(PUT|POST)$/, url: '**/sharing?*' }).as(
+            'saveSharing'
+        )
         openFileMenuItem('file-menu-sharing')
 
         /* All users is the copy's only access entry */
         cy.contains('All users').should('be.visible')
         cy.contains('View and edit').click()
         cy.contains('View only').click()
+        cy.wait('@saveSharing')
         cy.contains('button', 'Close').click()
 
         getVisualization(copyId, 'sharing[public]')

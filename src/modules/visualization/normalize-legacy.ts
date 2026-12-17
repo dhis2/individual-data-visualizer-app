@@ -180,6 +180,12 @@ const normalizeLegacyDimension = (
     )
 }
 
+/* Older apps save some filters as top-level fields holding a single item. */
+const legacyFieldToFilter = (
+    dimension: DimensionId,
+    itemId: string | undefined
+): DimensionRecord[] => (itemId ? [{ dimension, items: [{ id: itemId }] }] : [])
+
 type CellValue = NonNullable<SavedVisualization['value']>
 
 /* A legacy pivot table has a single stage, kept at the root, so its data
@@ -211,19 +217,17 @@ const normalizeCellValue = (
 
 type TopLevelFilterFields = Pick<
     ApiSavedVisualization,
-    'orgUnitField' | 'programStatus'
+    'orgUnitField' | 'programStatus' | 'eventStatus'
 >
 
 const getTopLevelFilters = ({
     orgUnitField,
     programStatus,
+    eventStatus,
 }: TopLevelFilterFields): DimensionRecord[] => [
-    ...(orgUnitField
-        ? [{ dimension: 'ou', items: [{ id: orgUnitField }] }]
-        : []),
-    ...(programStatus
-        ? [{ dimension: 'programStatus', items: [{ id: programStatus }] }]
-        : []),
+    ...legacyFieldToFilter('ou', orgUnitField),
+    ...legacyFieldToFilter('programStatus', programStatus),
+    ...legacyFieldToFilter('eventStatus', eventStatus),
 ]
 
 /* Dropping a dimension rewrites the persisted shape, so it flips `legacy`
@@ -338,7 +342,9 @@ const inferLegacyHideFlags = (vis: SavedVisualization): void => {
  * - Rename old dimension IDs (`createdDate`/`completedDate`/`lastUpdatedOn`)
  *   to their canonical form
  * - Convert legacy `orgUnitField` into an `ou` filter
- * - Convert top-level `programStatus` into a `programStatus` filter dimension
+ * - Convert top-level `programStatus` into a `programStatus` filter dimension,
+ *   and top-level `eventStatus` (Event Reports) into an `eventStatus` filter
+ *   dimension on the top-level stage
  * - Drop `timeField` when it holds a known backend enum value (e.g.
  *   `EVENT_DATE`) — the corresponding "which column" information is now
  *   encoded in the concrete time dimension produced above, so leaving
@@ -399,6 +405,7 @@ export const normalizeApiSavedVisualization = (
         timeField,
         legacy,
         programStatus,
+        eventStatus,
         columns = [],
         rows = [],
         filters = [],
@@ -418,14 +425,28 @@ export const normalizeApiSavedVisualization = (
     // Legacy when a top-level signal is present, or a step below upgrades the
     // shape. A legacy vis can't be saved in place — that would rewrite it in
     // the canonical format and break older apps that read the original.
-    if (legacy || program || programStage || orgUnitField || programStatus) {
+    if (
+        legacy ||
+        program ||
+        programStage ||
+        orgUnitField ||
+        programStatus ||
+        eventStatus
+    ) {
         normalizedVis.legacy = true
     }
 
     normalizedVis.columns = normalizeAxis(columns, context, normalizedVis)
     normalizedVis.rows = normalizeAxis(rows, context, normalizedVis)
     normalizedVis.filters = normalizeAxis(
-        [...filters, ...getTopLevelFilters({ orgUnitField, programStatus })],
+        [
+            ...filters,
+            ...getTopLevelFilters({
+                orgUnitField,
+                programStatus,
+                eventStatus,
+            }),
+        ],
         context,
         normalizedVis
     )

@@ -270,7 +270,10 @@ const legacyCases: RoundTripCase[] = [
                 sidebarIds.dataElement(BIRTH, 'wQLfBvPrXqq'),
                 sidebarIds.stage(CHILD_PROGRAMME, BIRTH, 'ou'),
             ],
-            filters: [sidebarIds.enrollment(CHILD_PROGRAMME, 'programStatus')],
+            filters: [
+                sidebarIds.enrollment(CHILD_PROGRAMME, 'programStatus'),
+                sidebarIds.stage(CHILD_PROGRAMME, BIRTH, 'eventStatus'),
+            ],
         },
     },
     {
