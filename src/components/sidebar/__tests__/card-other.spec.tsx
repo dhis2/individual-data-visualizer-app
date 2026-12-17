@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { CardOther } from '../card-other'
 
-const mockUseDimensionList = vi.fn()
+const mockUseDimensionListResult = vi.fn()
 const mockUseSelectedDimensionCount = vi.fn()
 
 vi.mock('@hooks', () => ({
@@ -13,7 +13,9 @@ vi.mock('@hooks', () => ({
 }))
 
 vi.mock('@components/sidebar/use-dimension-list', () => ({
-    useDimensionList: (...args: unknown[]) => mockUseDimensionList(...args),
+    usePagedDimensions: () => ({}),
+    useDimensionListResult: (...args: unknown[]) =>
+        mockUseDimensionListResult(...args),
 }))
 
 vi.mock('@components/sidebar/use-selected-dimension-count', () => ({
@@ -44,7 +46,7 @@ const defaultListResult: UseDimensionListResult = {
     isLoading: false,
     isFetchingMore: false,
     hasMore: false,
-    hasNoData: false,
+    isEntireListEmpty: false,
     loadMore: vi.fn(),
     isDisabledByFilter: false,
     isSettled: true,
@@ -55,12 +57,12 @@ const defaultListResult: UseDimensionListResult = {
 
 describe('CardOther', () => {
     beforeEach(() => {
-        mockUseDimensionList.mockReturnValue(defaultListResult)
+        mockUseDimensionListResult.mockReturnValue(defaultListResult)
         mockUseSelectedDimensionCount.mockReturnValue(0)
     })
 
     it('renders the card while the list loads', () => {
-        mockUseDimensionList.mockReturnValue({
+        mockUseDimensionListResult.mockReturnValue({
             ...defaultListResult,
             isLoading: true,
         })
@@ -70,10 +72,10 @@ describe('CardOther', () => {
         expect(screen.getByTestId('dimension-card')).toBeInTheDocument()
     })
 
-    it('renders nothing when the list has no data', () => {
-        mockUseDimensionList.mockReturnValue({
+    it('renders nothing when the whole list is empty', () => {
+        mockUseDimensionListResult.mockReturnValue({
             ...defaultListResult,
-            hasNoData: true,
+            isEntireListEmpty: true,
         })
 
         const { container } = render(<CardOther />)
@@ -82,7 +84,7 @@ describe('CardOther', () => {
     })
 
     it('renders the card when a search finds nothing in a list with data', () => {
-        mockUseDimensionList.mockReturnValue({
+        mockUseDimensionListResult.mockReturnValue({
             ...defaultListResult,
             resolvedSearchTerm: 'no match',
         })
@@ -93,7 +95,7 @@ describe('CardOther', () => {
     })
 
     it('renders the card when dimensions exist', () => {
-        mockUseDimensionList.mockReturnValue({
+        mockUseDimensionListResult.mockReturnValue({
             ...defaultListResult,
             dimensions: [
                 {
@@ -113,7 +115,7 @@ describe('CardOther', () => {
     })
 
     it('uses the correct dimension card key', () => {
-        mockUseDimensionList.mockReturnValue({
+        mockUseDimensionListResult.mockReturnValue({
             ...defaultListResult,
             dimensions: [
                 {

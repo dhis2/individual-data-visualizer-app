@@ -2,7 +2,10 @@ import {
     DimensionCard,
     DimensionList,
 } from '@components/sidebar/dimension-card'
-import { useDimensionList } from '@components/sidebar/use-dimension-list'
+import {
+    useDimensionListResult,
+    usePagedDimensions,
+} from '@components/sidebar/use-dimension-list'
 import { getStageDimensionsQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import {
     useSelectedDimensionCount,
@@ -49,11 +52,15 @@ export const CardEvent: FC<CardEventProps> = ({ program }) => {
         () => getStageDimensionsQuery(programStage.id, displayNameProperty),
         [programStage.id, displayNameProperty]
     )
-    const listProps = useDimensionList({
-        dimensionListKey: CARD_AND_LIST_KEY,
-        fixedDimensions,
+    const fetched = usePagedDimensions({
+        listKey: CARD_AND_LIST_KEY,
         baseQuery,
         dimensionTypes: STAGE_DIMENSION_TYPES,
+    })
+    const listProps = useDimensionListResult({
+        fixedDimensions,
+        dimensionTypes: STAGE_DIMENSION_TYPES,
+        fetched,
     })
     const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = useCallback(
         (dimension) =>

@@ -2,8 +2,11 @@ import {
     DimensionCard,
     DimensionList,
 } from '@components/sidebar/dimension-card'
-import { useDimensionList } from '@components/sidebar/use-dimension-list'
-import type { DimensionListBaseQuery } from '@components/sidebar/use-dimension-list/query-helpers'
+import {
+    useDimensionListResult,
+    useFetchedOnceDimensions,
+} from '@components/sidebar/use-dimension-list'
+import type { FetchedOnceBaseQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,
@@ -39,7 +42,7 @@ export const CardTrackedEntityType: FC<CardTrackedEntityTypeProps> = ({
         () => new Set(fixedDimensions.map((dimension) => dimension.id)),
         [fixedDimensions]
     )
-    const baseQuery = useMemo<DimensionListBaseQuery>(
+    const baseQuery = useMemo<FetchedOnceBaseQuery>(
         () => ({
             resource: 'trackedEntityTypes',
             id: trackedEntityType.id,
@@ -54,11 +57,14 @@ export const CardTrackedEntityType: FC<CardTrackedEntityTypeProps> = ({
         }),
         [trackedEntityType.id, displayNameProperty]
     )
-    const listProps = useDimensionList({
-        dimensionListKey: CARD_AND_LIST_KEY,
+    const fetched = useFetchedOnceDimensions({
+        listKey: CARD_AND_LIST_KEY,
         baseQuery,
-        dimensionTypes: DIMENSION_TYPES,
+    })
+    const listProps = useDimensionListResult({
         fixedDimensions,
+        dimensionTypes: DIMENSION_TYPES,
+        fetched,
     })
     const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = useCallback(
         (dimension) =>

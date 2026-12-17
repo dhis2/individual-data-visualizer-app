@@ -21,7 +21,7 @@ vi.mock('@store/dimensions-selection-slice', () => ({
     isDimensionCardCollapsed: vi.fn(),
 }))
 
-vi.mock('@components/sidebar/sidebar-disabling', () => ({
+vi.mock('@components/sidebar/sidebar-availability', () => ({
     useSyncAutoCollapse: () => undefined,
 }))
 

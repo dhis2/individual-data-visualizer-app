@@ -60,7 +60,7 @@ const DimensionListContent: FC<DimensionListContentProps> = ({
     isFetchingMore,
     error,
     hasMore,
-    hasNoData,
+    isEntireListEmpty,
     loadMore,
     program,
     programStage,
@@ -73,9 +73,13 @@ const DimensionListContent: FC<DimensionListContentProps> = ({
         return (
             <li
                 data-test="dimension-list-empty-list-item"
-                className={hasNoData ? classes.noData : classes.noResults}
+                className={
+                    isEntireListEmpty ? classes.noData : classes.noResults
+                }
             >
-                {hasNoData ? i18n.t('No data found') : i18n.t('No results')}
+                {isEntireListEmpty
+                    ? i18n.t('No data found')
+                    : i18n.t('No results')}
             </li>
         )
     }

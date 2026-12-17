@@ -1,3 +1,7 @@
+import {
+    useIsCardCrossTetBlocked,
+    useSyncAutoCollapse,
+} from '@components/sidebar/sidebar-availability'
 import type { SearchResults } from '@components/sidebar/use-dimension-list/search-results'
 import {
     useAppSelector,
@@ -25,10 +29,6 @@ import type {
 } from '@types'
 import deepmerge from 'deepmerge'
 import { describe, expect, it } from 'vitest'
-import {
-    useIsCardCrossTetBlocked,
-    useSyncAutoCollapse,
-} from '../sidebar-disabling'
 
 const trackerProgramMetadata = {
     progA: {

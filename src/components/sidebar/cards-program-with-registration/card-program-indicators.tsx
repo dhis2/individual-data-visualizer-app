@@ -3,7 +3,10 @@ import {
     DimensionList,
 } from '@components/sidebar/dimension-card'
 import { ProgramIndicatorsNotice } from '@components/sidebar/program-indicators-notice'
-import { useDimensionList } from '@components/sidebar/use-dimension-list'
+import {
+    useDimensionListResult,
+    usePagedDimensions,
+} from '@components/sidebar/use-dimension-list'
 import { getEnrollmentProgramIndicatorQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import {
     useSelectedDimensionCount,
@@ -33,10 +36,14 @@ export const CardProgramIndicators: FC<CardProgramIndicatorsProps> = ({
             getEnrollmentProgramIndicatorQuery(program.id, displayNameProperty),
         [program.id, displayNameProperty]
     )
-    const listProps = useDimensionList({
-        dimensionListKey: CARD_AND_LIST_KEY,
+    const fetched = usePagedDimensions({
+        listKey: CARD_AND_LIST_KEY,
         baseQuery,
         dimensionTypes: DIMENSION_TYPES,
+    })
+    const listProps = useDimensionListResult({
+        dimensionTypes: DIMENSION_TYPES,
+        fetched,
     })
     const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = useCallback(
         (dimension) =>

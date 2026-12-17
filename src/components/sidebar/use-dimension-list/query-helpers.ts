@@ -7,16 +7,21 @@ import type {
 } from '@types'
 import { isFetchEnabledByFilter } from './filter-helpers'
 
-/* `paging: true` lists are searched, filtered and paged by the server.
- * `paging: false` lists are fetched once and searched, filtered and shown
- * 10 at a time on the client. */
-export type DimensionListBaseQuery = Omit<SingleQuery, 'params'> & {
+type DimensionListBaseQuery<Paging extends boolean> = Omit<
+    SingleQuery,
+    'params'
+> & {
     params: SingleQuery['params'] & {
-        paging: boolean
+        paging: Paging
         filter?: never
         page?: never
     }
 }
+
+/* Searched, filtered and paged by the server */
+export type PagedBaseQuery = DimensionListBaseQuery<true>
+/* Fetched once, then searched, filtered and shown 10 at a time on the client */
+export type FetchedOnceBaseQuery = DimensionListBaseQuery<false>
 
 export type SingleQueryWithFilterParam = Omit<SingleQuery, 'params'> & {
     params: Omit<SingleQuery['params'], 'filter' | 'page'> & {
@@ -24,17 +29,7 @@ export type SingleQueryWithFilterParam = Omit<SingleQuery, 'params'> & {
     }
 }
 
-export type DimensionListRequest = {
-    query: SingleQuery
-    /* A search, or a filter that leaves out some of the list's types */
-    isNarrowed: boolean
-}
-
 export const DIMENSION_LIST_PAGE_SIZE = 10
-
-export const isFetchedOnceQuery = (
-    baseQuery: DimensionListBaseQuery | undefined
-): boolean => baseQuery?.params.paging === false
 
 const getDimensionTypeFilter = (
     dimensionTypes: readonly DimensionType[]
@@ -71,7 +66,7 @@ const getDimensionTypeFilterParams = (
 }
 
 type BuildQueryConfig = {
-    baseQuery: DimensionListBaseQuery
+    baseQuery: PagedBaseQuery
     dimensionTypes?: readonly DimensionType[]
     searchTerm: string
     nameProp: CurrentUser['settings']['displayNameProperty']
@@ -96,55 +91,54 @@ export const buildQuery = ({
 }
 
 type GetDimensionListRequestConfig = {
-    baseQuery?: DimensionListBaseQuery
+    baseQuery: PagedBaseQuery
     dimensionTypes?: readonly DimensionType[]
     searchTerm: string
     filter: DataSourceFilter | null
     nameProp: CurrentUser['settings']['displayNameProperty']
 }
 
-/* A list fetched once always sends its base query, so the request does not
- * change with the search or the filter. A paged list has nothing to fetch
- * for a filter outside its types. */
+/* A paged list has nothing to fetch for a filter outside its types. */
 export const getDimensionListRequest = ({
     baseQuery,
     dimensionTypes,
     searchTerm,
     filter,
     nameProp,
-}: GetDimensionListRequestConfig): DimensionListRequest | null => {
-    if (!baseQuery) {
-        return null
-    }
-    if (isFetchedOnceQuery(baseQuery)) {
-        return { query: baseQuery, isNarrowed: false }
-    }
+}: GetDimensionListRequestConfig): SingleQuery | null => {
     if (!isFetchEnabledByFilter(dimensionTypes, filter)) {
         return null
     }
-    const requestedDimensionTypes = getRequestedDimensionTypes(
-        dimensionTypes,
-        filter
-    )
-    return {
-        query: buildQuery({
-            baseQuery,
-            dimensionTypes: requestedDimensionTypes,
-            searchTerm,
-            nameProp,
-        }),
-        isNarrowed:
-            searchTerm !== '' ||
-            requestedDimensionTypes?.length !== dimensionTypes?.length,
-    }
+    return buildQuery({
+        baseQuery,
+        dimensionTypes: getRequestedDimensionTypes(dimensionTypes, filter),
+        searchTerm,
+        nameProp,
+    })
 }
+
+type IsDimensionListNarrowedConfig = {
+    dimensionTypes?: readonly DimensionType[]
+    searchTerm: string
+    filter: DataSourceFilter | null
+}
+
+/* Whether a paged list asks the server for less than the whole list */
+export const isDimensionListNarrowed = ({
+    dimensionTypes,
+    searchTerm,
+    filter,
+}: IsDimensionListNarrowedConfig): boolean =>
+    searchTerm !== '' ||
+    getRequestedDimensionTypes(dimensionTypes, filter)?.length !==
+        dimensionTypes?.length
 
 const createSharedParams = (
     nameProp: CurrentUser['settings']['displayNameProperty']
 ) => ({
     pageSize: DIMENSION_LIST_PAGE_SIZE,
     order: `${nameProp}:asc`,
-    paging: true,
+    paging: true as const,
 })
 
 const getDataItemFields = (
@@ -157,7 +151,7 @@ const getDataItemFields = (
 export const getEnrollmentProgramIndicatorQuery = (
     programId: string,
     nameProp: CurrentUser['settings']['displayNameProperty']
-): DimensionListBaseQuery => ({
+): PagedBaseQuery => ({
     resource: 'analytics/enrollments/query/dimensions',
     params: {
         ...createSharedParams(nameProp),
@@ -169,7 +163,7 @@ export const getEnrollmentProgramIndicatorQuery = (
 export const getEventProgramIndicatorQuery = (
     programId: string,
     nameProp: CurrentUser['settings']['displayNameProperty']
-): DimensionListBaseQuery => ({
+): PagedBaseQuery => ({
     resource: 'analytics/events/query/dimensions',
     params: {
         ...createSharedParams(nameProp),
@@ -185,7 +179,7 @@ export const getProgramAttributeQuery = (
     programId: string,
     trackedEntityTypeId: string,
     nameProp: CurrentUser['settings']['displayNameProperty']
-): DimensionListBaseQuery => ({
+): PagedBaseQuery => ({
     resource: 'analytics/trackedEntities/query/dimensions',
     params: {
         ...createSharedParams(nameProp),
@@ -198,7 +192,7 @@ export const getProgramAttributeQuery = (
 export const getStageDimensionsQuery = (
     programStageId: string,
     nameProp: CurrentUser['settings']['displayNameProperty']
-): DimensionListBaseQuery => ({
+): PagedBaseQuery => ({
     resource: 'analytics/events/query/dimensions',
     params: {
         ...createSharedParams(nameProp),
@@ -212,7 +206,7 @@ export const getStageDimensionsQuery = (
  */
 export const getOtherDimensionsQuery = (
     nameProp: CurrentUser['settings']['displayNameProperty']
-): DimensionListBaseQuery => ({
+): PagedBaseQuery => ({
     resource: 'dimensions',
     params: {
         ...createSharedParams(nameProp),

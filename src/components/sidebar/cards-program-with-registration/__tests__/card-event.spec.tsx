@@ -9,7 +9,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { CardEvent } from '../card-event'
 
 const mockUseAppSelector = vi.fn()
-const mockUseDimensionList = vi.fn()
+const mockUseDimensionListResult = vi.fn()
 const mockUseSelectedDimensionCount = vi.fn()
 const mockComputeIsDisabledByFilter = vi.fn()
 let mockStageSearchResults: Record<string, SearchResults> = {}
@@ -26,7 +26,9 @@ vi.mock('@store/dimensions-selection-slice', () => ({
 }))
 
 vi.mock('@components/sidebar/use-dimension-list', () => ({
-    useDimensionList: (...args: unknown[]) => mockUseDimensionList(...args),
+    usePagedDimensions: () => ({}),
+    useDimensionListResult: (...args: unknown[]) =>
+        mockUseDimensionListResult(...args),
     computeIsDisabledByFilter: (...args: unknown[]) =>
         mockComputeIsDisabledByFilter(...args),
 }))

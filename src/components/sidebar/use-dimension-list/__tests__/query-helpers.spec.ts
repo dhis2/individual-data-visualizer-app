@@ -4,12 +4,13 @@ import {
     buildQuery,
     getDimensionListRequest,
     getRequestedDimensionTypes,
+    isDimensionListNarrowed,
     getEnrollmentProgramIndicatorQuery,
     getEventProgramIndicatorQuery,
     getProgramAttributeQuery,
     getStageDimensionsQuery,
     getOtherDimensionsQuery,
-    type DimensionListBaseQuery,
+    type PagedBaseQuery,
 } from '../query-helpers'
 
 describe('getRequestedDimensionTypes', () => {
@@ -42,14 +43,9 @@ describe('getRequestedDimensionTypes', () => {
 })
 
 describe('getDimensionListRequest', () => {
-    const pagedQuery: DimensionListBaseQuery = {
+    const pagedQuery: PagedBaseQuery = {
         resource: 'analytics/events/query/dimensions',
         params: { paging: true },
-    }
-    const fetchedOnceQuery: DimensionListBaseQuery = {
-        resource: 'trackedEntityTypes',
-        id: 'tet-1',
-        params: { paging: false },
     }
     const getRequest = (
         config: Partial<Parameters<typeof getDimensionListRequest>[0]>
@@ -63,57 +59,59 @@ describe('getDimensionListRequest', () => {
             ...config,
         })
 
-    it('has nothing to fetch without a base query', () => {
-        expect(getRequest({ baseQuery: undefined })).toBeNull()
-    })
-
-    it('sends the base query of a list fetched once, whatever the search or filter', () => {
-        expect(
-            getRequest({
-                baseQuery: fetchedOnceQuery,
-                searchTerm: 'name',
-                filter: 'DATA_ELEMENT',
-            })
-        ).toEqual({ query: fetchedOnceQuery, isNarrowed: false })
-    })
-
     it('has nothing to fetch for a filter outside the types of a paged list', () => {
         expect(getRequest({ filter: 'PROGRAM_INDICATOR' })).toBeNull()
     })
 
-    it('asks a paged list for every type, not narrowed, without search or filter', () => {
-        const request = getRequest({})
-        expect(request?.query.params?.filter).toEqual([
+    it('asks a paged list for every type without search or filter', () => {
+        expect(getRequest({})?.params?.filter).toEqual([
             'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]',
             'dimensionType:in:[DATA_ELEMENT,CATEGORY,CATEGORY_OPTION_GROUP_SET]',
         ])
-        expect(request?.isNarrowed).toBe(false)
+    })
+
+    it('asks only for the filtered type', () => {
+        expect(getRequest({ filter: 'CATEGORY' })?.params?.filter).toEqual([
+            'dimensionType:eq:CATEGORY',
+        ])
+    })
+})
+
+describe('isDimensionListNarrowed', () => {
+    const isNarrowed = (
+        config: Partial<Parameters<typeof isDimensionListNarrowed>[0]>
+    ) =>
+        isDimensionListNarrowed({
+            dimensionTypes: STAGE_DIMENSION_TYPES,
+            searchTerm: '',
+            filter: null,
+            ...config,
+        })
+
+    it('is not narrowed without search or filter', () => {
+        expect(isNarrowed({})).toBe(false)
     })
 
     it('is narrowed by a search', () => {
-        expect(getRequest({ searchTerm: 'malaria' })?.isNarrowed).toBe(true)
+        expect(isNarrowed({ searchTerm: 'malaria' })).toBe(true)
     })
 
-    it('asks only for the filtered type, narrowed', () => {
-        const request = getRequest({ filter: 'CATEGORY' })
-        expect(request?.query.params?.filter).toEqual([
-            'dimensionType:eq:CATEGORY',
-        ])
-        expect(request?.isNarrowed).toBe(true)
+    it('is narrowed by a filter that leaves out some types of the list', () => {
+        expect(isNarrowed({ filter: 'CATEGORY' })).toBe(true)
     })
 
     it('is not narrowed by a filter for the only type of the list', () => {
         expect(
-            getRequest({
+            isNarrowed({
                 dimensionTypes: ['DATA_ELEMENT'],
                 filter: 'DATA_ELEMENT',
-            })?.isNarrowed
+            })
         ).toBe(false)
     })
 })
 
 describe('buildQuery', () => {
-    const baseQuery: DimensionListBaseQuery = {
+    const baseQuery: PagedBaseQuery = {
         resource: 'dimensions',
         params: { paging: true },
     }

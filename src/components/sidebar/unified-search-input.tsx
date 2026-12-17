@@ -107,7 +107,7 @@ export const UnifiedSearchInput: FC = () => {
         const currentSearchTerm = state.dimensionSelection.searchTerm
 
         /* This blocks searchTerm updates while lists are loading, which
-         * prevents race conditions in the useDimensionList hook.
+         * prevents race conditions in the dimension list hooks.
          * The thinking behind this logic is that it's OK to block the store
          * update while isLoading is true because eventually the fetch will
          * complete and this effect will run again to update the store. */

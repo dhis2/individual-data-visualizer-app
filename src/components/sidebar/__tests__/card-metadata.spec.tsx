@@ -3,11 +3,12 @@ import { render, screen } from '@testing-library/react'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { CardMetadata } from '../card-metadata'
 
-const mockUseDimensionList = vi.fn()
+const mockUseDimensionListResult = vi.fn()
 const mockUseSelectedDimensionCount = vi.fn()
 
 vi.mock('@components/sidebar/use-dimension-list', () => ({
-    useDimensionList: (...args: unknown[]) => mockUseDimensionList(...args),
+    useDimensionListResult: (...args: unknown[]) =>
+        mockUseDimensionListResult(...args),
 }))
 
 vi.mock('@components/sidebar/use-selected-dimension-count', () => ({
@@ -47,7 +48,7 @@ const defaultListResult: UseDimensionListResult = {
     isLoading: false,
     isFetchingMore: false,
     hasMore: false,
-    hasNoData: false,
+    isEntireListEmpty: false,
     loadMore: vi.fn(),
     isDisabledByFilter: false,
     isSettled: true,
@@ -58,7 +59,7 @@ const defaultListResult: UseDimensionListResult = {
 
 describe('CardMetadata', () => {
     beforeEach(() => {
-        mockUseDimensionList.mockReturnValue(defaultListResult)
+        mockUseDimensionListResult.mockReturnValue(defaultListResult)
         mockUseSelectedDimensionCount.mockReturnValue(0)
     })
 
@@ -77,8 +78,8 @@ describe('CardMetadata', () => {
         )
     })
 
-    it('passes isDisabledByFilter from useDimensionList', () => {
-        mockUseDimensionList.mockReturnValue({
+    it('passes isDisabledByFilter from the list', () => {
+        mockUseDimensionListResult.mockReturnValue({
             ...defaultListResult,
             isDisabledByFilter: true,
         })
@@ -102,10 +103,10 @@ describe('CardMetadata', () => {
         )
     })
 
-    it('calls useDimensionList with fixed dimensions', () => {
+    it('builds its list from the fixed dimensions', () => {
         render(<CardMetadata />)
 
-        expect(mockUseDimensionList).toHaveBeenCalledWith(
+        expect(mockUseDimensionListResult).toHaveBeenCalledWith(
             expect.objectContaining({
                 fixedDimensions: expect.arrayContaining([
                     expect.objectContaining({
@@ -136,7 +137,7 @@ describe('CardMetadata', () => {
     it('provides 5 fixed dimensions', () => {
         render(<CardMetadata />)
 
-        const call = mockUseDimensionList.mock.calls[0][0] as {
+        const call = mockUseDimensionListResult.mock.calls[0][0] as {
             fixedDimensions: unknown[]
         }
         expect(call.fixedDimensions).toHaveLength(5)

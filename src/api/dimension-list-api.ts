@@ -9,10 +9,10 @@ import type { SingleQuery } from '@types'
 
 const TEN_MINUTES_IN_SECONDS = 600
 
-const withPage = (query: SingleQuery, page: number): SingleQuery =>
-    query.params?.paging === false
-        ? query
-        : { ...query, params: { ...query.params, page } }
+const withPage = (query: SingleQuery, page: number): SingleQuery => ({
+    ...query,
+    params: { ...query.params, page },
+})
 
 export const dimensionListApi = api.injectEndpoints({
     endpoints: (builder) => ({
@@ -43,7 +43,22 @@ export const dimensionListApi = api.injectEndpoints({
                 }
             },
         }),
+        dimensionListAll: builder.query<DimensionListPage, SingleQuery>({
+            keepUnusedDataFor: TEN_MINUTES_IN_SECONDS,
+            async queryFn(queryArg, apiArg: BaseQueryApiWithExtraArg) {
+                const { engine } = apiArg.extra
+                try {
+                    const response = await engine.query({ data: queryArg })
+                    return {
+                        data: toDimensionListPage(response.data, queryArg),
+                    }
+                } catch (error) {
+                    return { error: parseEngineError(error) }
+                }
+            },
+        }),
     }),
 })
 
-export const { useDimensionListInfiniteQuery } = dimensionListApi
+export const { useDimensionListInfiniteQuery, useDimensionListAllQuery } =
+    dimensionListApi

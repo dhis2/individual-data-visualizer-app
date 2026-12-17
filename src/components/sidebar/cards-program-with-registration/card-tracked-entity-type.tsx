@@ -2,7 +2,10 @@ import {
     DimensionCard,
     DimensionList,
 } from '@components/sidebar/dimension-card'
-import { useDimensionList } from '@components/sidebar/use-dimension-list'
+import {
+    useDimensionListResult,
+    usePagedDimensions,
+} from '@components/sidebar/use-dimension-list'
 import { getProgramAttributeQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import {
     useSelectedDimensionCount,
@@ -46,11 +49,15 @@ export const CardTrackedEntityType: FC<CardTrackedEntityTypeProps> = ({
             ),
         [program.id, program.trackedEntityType.id, displayNameProperty]
     )
-    const listProps = useDimensionList({
-        dimensionListKey: CARD_AND_LIST_KEY,
+    const fetched = usePagedDimensions({
+        listKey: CARD_AND_LIST_KEY,
         baseQuery,
         dimensionTypes: DIMENSION_TYPES,
+    })
+    const listProps = useDimensionListResult({
         fixedDimensions,
+        dimensionTypes: DIMENSION_TYPES,
+        fetched,
     })
     const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = useCallback(
         (selectedDimension) => {

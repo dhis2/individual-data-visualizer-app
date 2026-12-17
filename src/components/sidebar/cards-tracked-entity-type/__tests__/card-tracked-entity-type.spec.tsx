@@ -4,7 +4,8 @@ import type { MetadataItem } from '@types'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { CardTrackedEntityType } from '../card-tracked-entity-type'
 
-const mockUseDimensionList = vi.fn()
+const mockUseDimensionListResult = vi.fn()
+const mockUseFetchedOnceDimensions = vi.fn()
 const mockUseSelectedDimensionCount = vi.fn()
 const mockUseCurrentUser = vi.fn()
 
@@ -13,7 +14,10 @@ vi.mock('@hooks', () => ({
 }))
 
 vi.mock('@components/sidebar/use-dimension-list', () => ({
-    useDimensionList: (...args: unknown[]) => mockUseDimensionList(...args),
+    useFetchedOnceDimensions: (...args: unknown[]) =>
+        mockUseFetchedOnceDimensions(...args),
+    useDimensionListResult: (...args: unknown[]) =>
+        mockUseDimensionListResult(...args),
 }))
 
 vi.mock('@components/sidebar/use-selected-dimension-count', () => ({
@@ -53,7 +57,7 @@ const defaultListResult: UseDimensionListResult = {
     isLoading: false,
     isFetchingMore: false,
     hasMore: false,
-    hasNoData: false,
+    isEntireListEmpty: false,
     loadMore: vi.fn(),
     isDisabledByFilter: false,
     isSettled: true,
@@ -71,7 +75,7 @@ const createTrackedEntityType = (overrides: Partial<MetadataItem> = {}) =>
 
 describe('CardTrackedEntityType', () => {
     beforeEach(() => {
-        mockUseDimensionList.mockReturnValue(defaultListResult)
+        mockUseDimensionListResult.mockReturnValue(defaultListResult)
         mockUseSelectedDimensionCount.mockReturnValue(0)
         mockUseCurrentUser.mockReturnValue({
             settings: { displayNameProperty: 'displayName' as const },
@@ -110,7 +114,7 @@ describe('CardTrackedEntityType', () => {
             />
         )
 
-        const call = mockUseDimensionList.mock.calls[0][0] as {
+        const call = mockUseFetchedOnceDimensions.mock.calls[0][0] as {
             baseQuery: { resource: string; id: string }
         }
         expect(call.baseQuery.resource).toBe('trackedEntityTypes')
@@ -124,7 +128,7 @@ describe('CardTrackedEntityType', () => {
             />
         )
 
-        const call = mockUseDimensionList.mock.calls[0][0] as {
+        const call = mockUseFetchedOnceDimensions.mock.calls[0][0] as {
             baseQuery: { params: { paging: boolean } }
         }
         expect(call.baseQuery.params.paging).toBe(false)
@@ -137,7 +141,7 @@ describe('CardTrackedEntityType', () => {
             />
         )
 
-        const call = mockUseDimensionList.mock.calls[0][0] as {
+        const call = mockUseDimensionListResult.mock.calls[0][0] as {
             dimensionTypes: string[]
         }
         expect(call.dimensionTypes).toEqual(['PROGRAM_ATTRIBUTE'])
@@ -154,7 +158,7 @@ describe('CardTrackedEntityType', () => {
             />
         )
 
-        const call = mockUseDimensionList.mock.calls[0][0] as {
+        const call = mockUseFetchedOnceDimensions.mock.calls[0][0] as {
             baseQuery: { params: { fields: string[] } }
         }
         expect(call.baseQuery.params.fields).toContain(

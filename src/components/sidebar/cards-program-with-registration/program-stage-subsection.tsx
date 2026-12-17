@@ -2,7 +2,10 @@ import {
     DimensionList,
     DimensionsCardSubsection,
 } from '@components/sidebar/dimension-card'
-import { useDimensionList } from '@components/sidebar/use-dimension-list'
+import {
+    useDimensionListResult,
+    usePagedDimensions,
+} from '@components/sidebar/use-dimension-list'
 import { getStageDimensionsQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import type { SearchResults } from '@components/sidebar/use-dimension-list/search-results'
 import {
@@ -37,11 +40,15 @@ export const ProgramStageSubsection: FC<{
         () => getStageFixedDimensions(program, programStage),
         [program, programStage]
     )
-    const listProps = useDimensionList({
-        dimensionListKey,
-        fixedDimensions,
+    const fetched = usePagedDimensions({
+        listKey: dimensionListKey,
         baseQuery,
         dimensionTypes: STAGE_DIMENSION_TYPES,
+    })
+    const listProps = useDimensionListResult({
+        fixedDimensions,
+        dimensionTypes: STAGE_DIMENSION_TYPES,
+        fetched,
     })
     const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = useCallback(
         (dimension) =>
