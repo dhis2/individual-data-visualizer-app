@@ -512,6 +512,55 @@ describe('useDimensionList', () => {
             })
         })
 
+        describe('searchResults', () => {
+            it('is pending while the list waits for its response', () => {
+                const { store } = setup({
+                    respond: () => createPage([dataElement]),
+                    searchTerm: 'de',
+                })
+                const { result } = renderList({ store })
+
+                expect(result.current.searchResults).toBe('pending')
+            })
+
+            it('is found when the search has results in the list', async () => {
+                const { store } = setup({
+                    respond: () => createPage([dataElement]),
+                    searchTerm: 'de',
+                })
+                const { result } = renderList({ store })
+                await settle()
+
+                expect(result.current.searchResults).toBe('found')
+            })
+
+            it('is notFound when the search has no results in the list', async () => {
+                const { store } = setup({
+                    respond: () => createPage([]),
+                    searchTerm: 'de',
+                })
+                const { result } = renderList({ store })
+                await settle()
+
+                expect(result.current.searchResults).toBe('notFound')
+            })
+
+            it('is pending while the list still shows the results of an earlier search', async () => {
+                const { store } = setup({
+                    respond: () => createPage([dataElement]),
+                    searchTerm: 'de',
+                })
+                const { result } = renderList({ store })
+                await settle()
+
+                act(() => {
+                    store.dispatch(setSearchTerm('de-1'))
+                })
+
+                expect(result.current.searchResults).toBe('pending')
+            })
+        })
+
         it('reports a failed fetch, also in the store', async () => {
             const { store } = setup({
                 respond: () => {

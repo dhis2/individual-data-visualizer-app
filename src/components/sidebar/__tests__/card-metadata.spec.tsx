@@ -53,6 +53,7 @@ const defaultListResult: UseDimensionListResult = {
     isSettled: true,
     resolvedSearchTerm: '',
     resolvedFilter: null,
+    searchResults: 'pending',
 }
 
 describe('CardMetadata', () => {

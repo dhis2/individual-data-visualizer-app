@@ -66,6 +66,7 @@ const defaultListResult: UseDimensionListResult = {
     isSettled: true,
     resolvedSearchTerm: '',
     resolvedFilter: null,
+    searchResults: 'pending',
 }
 
 const createProgram = (

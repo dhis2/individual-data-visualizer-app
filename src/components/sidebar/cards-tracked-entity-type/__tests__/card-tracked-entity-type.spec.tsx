@@ -12,10 +12,6 @@ vi.mock('@hooks', () => ({
     useCurrentUser: () => mockUseCurrentUser(),
 }))
 
-vi.mock('@components/sidebar/use-dimension-list/search-results', () => ({
-    useSearchResults: () => 'pending',
-}))
-
 vi.mock('@components/sidebar/use-dimension-list', () => ({
     useDimensionList: (...args: unknown[]) => mockUseDimensionList(...args),
 }))
@@ -63,6 +59,7 @@ const defaultListResult: UseDimensionListResult = {
     isSettled: true,
     resolvedSearchTerm: '',
     resolvedFilter: null,
+    searchResults: 'pending',
 }
 
 const createTrackedEntityType = (overrides: Partial<MetadataItem> = {}) =>

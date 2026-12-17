@@ -29,6 +29,7 @@ import {
     isFetchedOnceQuery,
     type DimensionListBaseQuery,
 } from './query-helpers'
+import type { SearchResults } from './search-results'
 import { useClientSideShownCount } from './use-client-side-shown-count'
 import { useIsDelayedFetchingMore } from './use-delayed-is-fetching-more'
 
@@ -52,6 +53,7 @@ export type UseDimensionListResult = {
     isSettled: boolean
     resolvedSearchTerm: string
     resolvedFilter: DataSourceFilter | null
+    searchResults: SearchResults
 }
 
 const DEFAULT_FIXED_DIMENSIONS: DimensionMetadataItem[] = []
@@ -157,6 +159,13 @@ export const useDimensionList = ({
         ],
         [fixedDimensions, shownList, matchingFetched, shownCount]
     )
+    const getSearchResults = (): SearchResults => {
+        if (!isSettled) {
+            return 'pending'
+        }
+        return dimensions.length > 0 ? 'found' : 'notFound'
+    }
+    const searchResults = getSearchResults()
 
     /* Pages stay cached when the search or filter changes, so the list can
      * hold more fetched items than it shows. */
@@ -250,6 +259,7 @@ export const useDimensionList = ({
             isSettled,
             resolvedSearchTerm: shownList.searchTerm,
             resolvedFilter: shownList.filter,
+            searchResults,
         }),
         [
             dimensions,
@@ -263,6 +273,7 @@ export const useDimensionList = ({
             isDisabledByFilter,
             shownList.searchTerm,
             shownList.filter,
+            searchResults,
         ]
     )
 }

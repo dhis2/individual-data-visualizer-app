@@ -7,10 +7,6 @@ import { CardEnrollment } from '../card-enrollment'
 const mockUseDimensionList = vi.fn()
 const mockUseSelectedDimensionCount = vi.fn()
 
-vi.mock('@components/sidebar/use-dimension-list/search-results', () => ({
-    useSearchResults: () => 'pending',
-}))
-
 vi.mock('@components/sidebar/use-dimension-list', () => ({
     useDimensionList: (...args: unknown[]) => mockUseDimensionList(...args),
 }))
@@ -58,6 +54,7 @@ const defaultListResult: UseDimensionListResult = {
     isSettled: true,
     resolvedSearchTerm: '',
     resolvedFilter: null,
+    searchResults: 'pending',
 }
 
 const createProgram = (

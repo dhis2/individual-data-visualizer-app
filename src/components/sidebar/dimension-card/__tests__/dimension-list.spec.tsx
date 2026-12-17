@@ -41,6 +41,7 @@ const listResult: UseDimensionListResult = {
     isSettled: true,
     resolvedSearchTerm: '',
     resolvedFilter: null,
+    searchResults: 'pending',
 }
 
 type Search = Pick<UseDimensionListResult, 'dimensions'> &

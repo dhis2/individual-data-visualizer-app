@@ -4,10 +4,7 @@ import {
 } from '@components/sidebar/dimension-card'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
 import { getStageDimensionsQuery } from '@components/sidebar/use-dimension-list/query-helpers'
-import {
-    useSearchResults,
-    type SearchResults,
-} from '@components/sidebar/use-dimension-list/search-results'
+import type { SearchResults } from '@components/sidebar/use-dimension-list/search-results'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,
@@ -53,7 +50,7 @@ export const ProgramStageSubsection: FC<{
         [programStage.id]
     )
     const selectedCount = useSelectedDimensionCount(isSelectedMatchFn)
-    const searchResults = useSearchResults(listProps)
+    const { searchResults } = listProps
     useEffect(() => {
         onSearchResults(programStage.id, searchResults)
     }, [onSearchResults, programStage.id, searchResults])

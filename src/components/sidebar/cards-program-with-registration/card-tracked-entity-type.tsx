@@ -4,7 +4,6 @@ import {
 } from '@components/sidebar/dimension-card'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
 import { getProgramAttributeQuery } from '@components/sidebar/use-dimension-list/query-helpers'
-import { useSearchResults } from '@components/sidebar/use-dimension-list/search-results'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,
@@ -67,13 +66,12 @@ export const CardTrackedEntityType: FC<CardTrackedEntityTypeProps> = ({
         [program.trackedEntityType.id]
     )
     const selectedCount = useSelectedDimensionCount(isSelectedMatchFn)
-    const searchResults = useSearchResults(listProps)
     return (
         <DimensionCard
             dimensionCardKey={CARD_AND_LIST_KEY}
             title={title}
             isDisabledByFilter={listProps.isDisabledByFilter}
-            searchResults={searchResults}
+            searchResults={listProps.searchResults}
             selectedCount={selectedCount}
         >
             <DimensionList
