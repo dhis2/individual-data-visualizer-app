@@ -29,12 +29,6 @@ export type SingleQueryWithFilterParam = Omit<SingleQuery, 'params'> & {
     }
 }
 
-export type DimensionListRequest = {
-    query: SingleQuery
-    /* A search, or a filter that leaves out some of the list's types */
-    isNarrowed: boolean
-}
-
 export const DIMENSION_LIST_PAGE_SIZE = 10
 
 const getDimensionTypeFilter = (
@@ -111,26 +105,37 @@ export const getDimensionListRequest = ({
     searchTerm,
     filter,
     nameProp,
-}: GetDimensionListRequestConfig): DimensionListRequest | null => {
+}: GetDimensionListRequestConfig): SingleQuery | null => {
     if (!isFetchEnabledByFilter(dimensionTypes, filter)) {
         return null
     }
-    const requestedDimensionTypes = getRequestedDimensionTypes(
-        dimensionTypes,
-        filter
-    )
-    return {
-        query: buildQuery({
-            baseQuery,
-            dimensionTypes: requestedDimensionTypes,
-            searchTerm,
-            nameProp,
-        }),
-        isNarrowed:
-            searchTerm !== '' ||
-            requestedDimensionTypes?.length !== dimensionTypes?.length,
-    }
+    return buildQuery({
+        baseQuery,
+        dimensionTypes: getRequestedDimensionTypes(dimensionTypes, filter),
+        searchTerm,
+        nameProp,
+    })
 }
+
+type IsDimensionListNarrowedConfig = {
+    baseQuery: PagedBaseQuery | FetchedOnceBaseQuery
+    dimensionTypes?: readonly DimensionType[]
+    searchTerm: string
+    filter: DataSourceFilter | null
+}
+
+/* Whether the server is asked for less than the whole list: a paged list is
+ * searched and filtered by the server, a list fetched once on the client. */
+export const isDimensionListNarrowed = ({
+    baseQuery,
+    dimensionTypes,
+    searchTerm,
+    filter,
+}: IsDimensionListNarrowedConfig): boolean =>
+    baseQuery.params.paging &&
+    (searchTerm !== '' ||
+        getRequestedDimensionTypes(dimensionTypes, filter)?.length !==
+            dimensionTypes?.length)
 
 const createSharedParams = (
     nameProp: CurrentUser['settings']['displayNameProperty']

@@ -26,7 +26,7 @@ export const useFetchedOnceDimensions = ({
 }: UseFetchedOnceDimensionsOptions): FetchedDimensions => {
     const searchTerm = useAppSelector(getSearchTerm)
     const filter = useAppSelector(getFilter)
-    const { isKnownEmpty, remember } = useRememberRemoteListEmpty()
+    const { isKnownEmpty, remember } = useRememberRemoteListEmpty({ baseQuery })
 
     const result = useDimensionListAllQuery(
         isKnownEmpty ? skipToken : baseQuery
@@ -43,7 +43,7 @@ export const useFetchedOnceDimensions = ({
         [searchTerm, filter, result.currentData]
     )
     const shownList = useSettledValue(currentList, isSettled)
-    const isRemoteListEmpty = remember(result.currentData?.dimensions)
+    const isRemoteListEmpty = remember(result.currentData)
 
     const { shownCount, loadMore } = useClientSideShownCount(
         shownList.searchTerm,

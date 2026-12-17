@@ -33,7 +33,10 @@ export const usePagedDimensions = ({
     const { displayNameProperty } = useCurrentUser().settings
     const searchTerm = useAppSelector(getSearchTerm)
     const filter = useAppSelector(getFilter)
-    const { isKnownEmpty, remember } = useRememberRemoteListEmpty()
+    const { isKnownEmpty, remember } = useRememberRemoteListEmpty({
+        baseQuery,
+        dimensionTypes,
+    })
 
     const request = useMemo(
         () =>
@@ -55,7 +58,7 @@ export const usePagedDimensions = ({
             displayNameProperty,
         ]
     )
-    const result = useDimensionListInfiniteQuery(request?.query ?? skipToken)
+    const result = useDimensionListInfiniteQuery(request ?? skipToken)
     const error = result.error as EngineError | undefined
     const isSettled =
         request === null || result.currentData !== undefined || result.isError
@@ -70,11 +73,7 @@ export const usePagedDimensions = ({
         [searchTerm, filter, result.currentData]
     )
     const shownList = useSettledValue(currentList, isSettled)
-    const isRemoteListEmpty = remember(
-        request?.isNarrowed === false
-            ? result.currentData?.pages[0].dimensions
-            : undefined
-    )
+    const isRemoteListEmpty = remember(result.currentData?.pages[0])
 
     const { shownCount, loadMore: loadMoreShown } = useClientSideShownCount(
         shownList.searchTerm,
