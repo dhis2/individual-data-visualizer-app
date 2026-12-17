@@ -8,12 +8,15 @@ import type {
     DimensionMetadataItem,
     DimensionType,
 } from '@types'
-import { useEffect, useMemo, useRef } from 'react'
-import { getDimensionListRequest, type PagedBaseQuery } from './query-helpers'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import {
+    getDimensionListRequest,
+    isDimensionListNarrowed,
+    type PagedBaseQuery,
+} from './query-helpers'
 import { useClientSideShownCount } from './use-client-side-shown-count'
 import { useIsDelayedFetchingMore } from './use-delayed-is-fetching-more'
 import type { FetchedDimensions } from './use-dimension-list-result'
-import { useRememberRemoteListEmpty } from './use-remember-remote-list-empty'
 import { useReportListLoadState } from './use-report-list-load-state'
 import { useSettledValue } from './use-settled-value'
 
@@ -33,12 +36,13 @@ export const usePagedDimensions = ({
     const { displayNameProperty } = useCurrentUser().settings
     const searchTerm = useAppSelector(getSearchTerm)
     const filter = useAppSelector(getFilter)
-    const { isKnownEmpty, remember } =
-        useRememberRemoteListEmpty(dimensionTypes)
+    /* A list's base query does not change while it is mounted, so an empty
+     * remote list stays empty and is not fetched again on a search. */
+    const [isRemoteListKnownEmpty, setIsRemoteListKnownEmpty] = useState(false)
 
     const request = useMemo(
         () =>
-            isKnownEmpty
+            isRemoteListKnownEmpty
                 ? null
                 : getDimensionListRequest({
                       baseQuery,
@@ -48,7 +52,7 @@ export const usePagedDimensions = ({
                       nameProp: displayNameProperty,
                   }),
         [
-            isKnownEmpty,
+            isRemoteListKnownEmpty,
             baseQuery,
             dimensionTypes,
             searchTerm,
@@ -71,7 +75,13 @@ export const usePagedDimensions = ({
         [searchTerm, filter, result.currentData]
     )
     const shownList = useSettledValue(currentList, isSettled)
-    const isRemoteListEmpty = remember(result.currentData?.pages[0])
+    const isRemoteListEmpty =
+        isRemoteListKnownEmpty ||
+        (!isDimensionListNarrowed({ dimensionTypes, searchTerm, filter }) &&
+            result.currentData?.pages[0].dimensions.length === 0)
+    if (isRemoteListEmpty && !isRemoteListKnownEmpty) {
+        setIsRemoteListKnownEmpty(true)
+    }
 
     const { shownCount, loadMore: loadMoreShown } = useClientSideShownCount(
         shownList.searchTerm,
