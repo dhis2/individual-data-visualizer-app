@@ -4,7 +4,6 @@ import { useAppSelector, useCurrentUser, useStableCallback } from '@hooks'
 import { skipToken } from '@reduxjs/toolkit/query/react'
 import { getFilter, getSearchTerm } from '@store/dimensions-selection-slice'
 import type {
-    DataSourceFilter,
     DimensionListKey,
     DimensionMetadataItem,
     DimensionType,
@@ -19,6 +18,7 @@ import {
 import type { SearchResults } from './search-results'
 import { useClientSideShownCount } from './use-client-side-shown-count'
 import { useIsDelayedFetchingMore } from './use-delayed-is-fetching-more'
+import type { UseDimensionListResult } from './use-dimension-list-result'
 import { useRememberRemoteListEmpty } from './use-remember-remote-list-empty'
 import { useReportListLoadState } from './use-report-list-load-state'
 import { useSettledValue } from './use-settled-value'
@@ -28,22 +28,6 @@ export type UseDimensionListOptions = {
     fixedDimensions?: DimensionMetadataItem[]
     baseQuery?: DimensionListBaseQuery
     dimensionTypes?: readonly DimensionType[]
-}
-
-export type UseDimensionListResult = {
-    dimensions: DimensionMetadataItem[]
-    isLoading: boolean
-    isFetchingMore: boolean
-    error?: EngineError
-    hasMore: boolean
-    isEntireListEmpty: boolean
-    loadMore: () => void
-    isDisabledByFilter: boolean
-    /* Whether the shown items are for the current search and filter */
-    isSettled: boolean
-    resolvedSearchTerm: string
-    resolvedFilter: DataSourceFilter | null
-    searchResults: SearchResults
 }
 
 const DEFAULT_FIXED_DIMENSIONS: DimensionMetadataItem[] = []

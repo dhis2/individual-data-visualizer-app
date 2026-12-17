@@ -7,11 +7,13 @@ import type {
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { CardEvent, getProgramStage } from '../card-event'
 
-const mockUseDimensionList = vi.fn()
+const mockUseDimensionListResult = vi.fn()
 const mockUseSelectedDimensionCount = vi.fn()
 
 vi.mock('@components/sidebar/use-dimension-list', () => ({
-    useDimensionList: (...args: unknown[]) => mockUseDimensionList(...args),
+    usePagedDimensions: () => ({}),
+    useDimensionListResult: (...args: unknown[]) =>
+        mockUseDimensionListResult(...args),
 }))
 
 vi.mock('@components/sidebar/use-selected-dimension-count', () => ({
@@ -88,7 +90,7 @@ const createProgram = (
 
 describe('CardEvent (without registration)', () => {
     beforeEach(() => {
-        mockUseDimensionList.mockReturnValue(defaultListResult)
+        mockUseDimensionListResult.mockReturnValue(defaultListResult)
         mockUseSelectedDimensionCount.mockReturnValue(0)
     })
 
@@ -129,8 +131,8 @@ describe('CardEvent (without registration)', () => {
         expect(list).toHaveAttribute('data-has-stage', 'true')
     })
 
-    it('passes isDisabledByFilter from useDimensionList', () => {
-        mockUseDimensionList.mockReturnValue({
+    it('passes isDisabledByFilter from the list', () => {
+        mockUseDimensionListResult.mockReturnValue({
             ...defaultListResult,
             isDisabledByFilter: true,
         })

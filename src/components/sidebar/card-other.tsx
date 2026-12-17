@@ -2,7 +2,10 @@ import {
     DimensionCard,
     DimensionList,
 } from '@components/sidebar/dimension-card'
-import { useDimensionList } from '@components/sidebar/use-dimension-list'
+import {
+    useDimensionListResult,
+    usePagedDimensions,
+} from '@components/sidebar/use-dimension-list'
 import { getOtherDimensionsQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import {
     useSelectedDimensionCount,
@@ -30,10 +33,14 @@ export const CardOther: FC = () => {
         () => getOtherDimensionsQuery(displayNameProperty),
         [displayNameProperty]
     )
-    const listProps = useDimensionList({
-        dimensionListKey: CARD_AND_LIST_KEY,
+    const fetched = usePagedDimensions({
+        listKey: CARD_AND_LIST_KEY,
         baseQuery,
         dimensionTypes: DIMENSION_TYPES,
+    })
+    const listProps = useDimensionListResult({
+        dimensionTypes: DIMENSION_TYPES,
+        fetched,
     })
     const selectedCount = useSelectedDimensionCount(isSelectedMatchFn)
 

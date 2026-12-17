@@ -4,7 +4,7 @@ import type { Program } from '@types'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { CardProgramIndicators } from '../card-program-indicators'
 
-const mockUseDimensionList = vi.fn()
+const mockUseDimensionListResult = vi.fn()
 const mockUseSelectedDimensionCount = vi.fn()
 
 vi.mock('@hooks', () => ({
@@ -14,7 +14,9 @@ vi.mock('@hooks', () => ({
 }))
 
 vi.mock('@components/sidebar/use-dimension-list', () => ({
-    useDimensionList: (...args: unknown[]) => mockUseDimensionList(...args),
+    usePagedDimensions: () => ({}),
+    useDimensionListResult: (...args: unknown[]) =>
+        mockUseDimensionListResult(...args),
 }))
 
 vi.mock('@components/sidebar/program-indicators-notice', () => ({
@@ -69,12 +71,12 @@ const createProgram = (): Program =>
 
 describe('CardProgramIndicators (enrollment)', () => {
     beforeEach(() => {
-        mockUseDimensionList.mockReturnValue(defaultListResult)
+        mockUseDimensionListResult.mockReturnValue(defaultListResult)
         mockUseSelectedDimensionCount.mockReturnValue(0)
     })
 
     it('renders the card when a search leaves the list empty', () => {
-        mockUseDimensionList.mockReturnValue({
+        mockUseDimensionListResult.mockReturnValue({
             ...defaultListResult,
             dimensions: [],
             resolvedSearchTerm: 'no match',
@@ -86,7 +88,7 @@ describe('CardProgramIndicators (enrollment)', () => {
     })
 
     it('renders the card when dimensions exist', () => {
-        mockUseDimensionList.mockReturnValue({
+        mockUseDimensionListResult.mockReturnValue({
             ...defaultListResult,
             dimensions: [
                 {
@@ -108,7 +110,7 @@ describe('CardProgramIndicators (enrollment)', () => {
     })
 
     it('uses the correct dimension card key', () => {
-        mockUseDimensionList.mockReturnValue({
+        mockUseDimensionListResult.mockReturnValue({
             ...defaultListResult,
             dimensions: [
                 {

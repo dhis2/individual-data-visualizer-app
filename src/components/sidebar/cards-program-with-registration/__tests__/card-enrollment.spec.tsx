@@ -4,11 +4,12 @@ import type { DataSourceProgramWithRegistration } from '@types'
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { CardEnrollment } from '../card-enrollment'
 
-const mockUseDimensionList = vi.fn()
+const mockUseDimensionListResult = vi.fn()
 const mockUseSelectedDimensionCount = vi.fn()
 
 vi.mock('@components/sidebar/use-dimension-list', () => ({
-    useDimensionList: (...args: unknown[]) => mockUseDimensionList(...args),
+    useDimensionListResult: (...args: unknown[]) =>
+        mockUseDimensionListResult(...args),
 }))
 
 vi.mock('@components/sidebar/use-selected-dimension-count', () => ({
@@ -71,7 +72,7 @@ const createProgram = (
 
 describe('CardEnrollment', () => {
     beforeEach(() => {
-        mockUseDimensionList.mockReturnValue(defaultListResult)
+        mockUseDimensionListResult.mockReturnValue(defaultListResult)
         mockUseSelectedDimensionCount.mockReturnValue(0)
     })
 
@@ -109,7 +110,7 @@ describe('CardEnrollment', () => {
     it('passes fixed dimensions with program-scoped compound IDs', () => {
         render(<CardEnrollment program={createProgram()} />)
 
-        const call = mockUseDimensionList.mock.calls[0][0] as {
+        const call = mockUseDimensionListResult.mock.calls[0][0] as {
             fixedDimensions: Array<{ id: string; dimensionType: string }>
         }
         const fixedDimensions = call.fixedDimensions
@@ -146,7 +147,7 @@ describe('CardEnrollment', () => {
             />
         )
 
-        const call = mockUseDimensionList.mock.calls[0][0] as {
+        const call = mockUseDimensionListResult.mock.calls[0][0] as {
             fixedDimensions: Array<{ id: string; name: string }>
         }
         const ouDimension = call.fixedDimensions.find(
@@ -164,7 +165,7 @@ describe('CardEnrollment', () => {
             />
         )
 
-        const call = mockUseDimensionList.mock.calls[0][0] as {
+        const call = mockUseDimensionListResult.mock.calls[0][0] as {
             fixedDimensions: Array<{ id: string; name: string }>
         }
         const dateDimension = call.fixedDimensions.find(
@@ -184,12 +185,12 @@ describe('CardEnrollment', () => {
         )
     })
 
-    it('does not pass a baseQuery to useDimensionList', () => {
+    it('builds its list from the fixed dimensions only', () => {
         render(<CardEnrollment program={createProgram()} />)
 
-        const call = mockUseDimensionList.mock.calls[0][0] as {
-            baseQuery?: unknown
+        const call = mockUseDimensionListResult.mock.calls[0][0] as {
+            fetched?: unknown
         }
-        expect(call.baseQuery).toBeUndefined()
+        expect(call.fetched).toBeUndefined()
     })
 })

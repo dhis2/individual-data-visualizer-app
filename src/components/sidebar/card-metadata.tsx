@@ -2,7 +2,7 @@ import {
     DimensionCard,
     DimensionList,
 } from '@components/sidebar/dimension-card'
-import { useDimensionList } from '@components/sidebar/use-dimension-list'
+import { useDimensionListResult } from '@components/sidebar/use-dimension-list'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,
@@ -17,7 +17,7 @@ const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = (dimension) =>
 
 export const CardMetadata: FC = () => {
     const fixedDimensions = useMemo(getFixedMetaDimensions, [])
-    const listProps = useDimensionList({ fixedDimensions })
+    const listProps = useDimensionListResult({ fixedDimensions })
     const selectedCount = useSelectedDimensionCount(isSelectedMatchFn)
 
     return (

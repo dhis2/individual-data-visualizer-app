@@ -2,7 +2,7 @@ import {
     DimensionCard,
     DimensionList,
 } from '@components/sidebar/dimension-card'
-import { useDimensionList } from '@components/sidebar/use-dimension-list'
+import { useDimensionListResult } from '@components/sidebar/use-dimension-list'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,
@@ -30,7 +30,7 @@ export const CardEnrollment: FC<CardEnrollmentProps> = ({ program }) => {
             ),
         [fixedDimensions]
     )
-    const listProps = useDimensionList({ fixedDimensions })
+    const listProps = useDimensionListResult({ fixedDimensions })
     const isSelectedMatchFn: UseSelectedDimensionCountMatchFn = useCallback(
         (dimension) =>
             dimensionTypeLookup.has(dimension.dimensionType) &&
