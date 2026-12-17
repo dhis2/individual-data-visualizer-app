@@ -193,6 +193,31 @@ describe('DimensionList', () => {
         ).toEqual({ enrollment: true })
     })
 
+    it('reports which search its results are for, for its card', async () => {
+        const { store } = await renderList({
+            cardKey: 'event-with-registration',
+            subsectionKey: 'stage1',
+            search: { dimensions: [match], resolvedSearchTerm: 'we' },
+        })
+        expect(
+            store.getState().dimensionSelection.dimensionListResults
+        ).toEqual({
+            'event-with-registration': {
+                stage1: { searchTerm: 'we', filter: null, hasResults: true },
+            },
+        })
+    })
+
+    it('reports no results while it waits for its first response', async () => {
+        const { store } = await renderList({
+            cardKey: 'enrollment',
+            search: { dimensions: [], isSettled: false },
+        })
+        expect(
+            store.getState().dimensionSelection.dimensionListResults
+        ).toEqual({ enrollment: { enrollment: null } })
+    })
+
     it('opens its card again on the next search with matches', async () => {
         const { store } = await renderList({
             cardKey: 'enrollment',

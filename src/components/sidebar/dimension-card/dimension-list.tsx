@@ -5,7 +5,11 @@ import type { UseDimensionListResult } from '@components/sidebar/use-dimension-l
 import i18n from '@dhis2/d2-i18n'
 import { CircularLoader, IconErrorFilled16 } from '@dhis2/ui'
 import { useAppDispatch } from '@hooks'
-import { expandDimensionCardForSearchMatch } from '@store/dimensions-selection-slice'
+import {
+    expandDimensionCardForSearchMatch,
+    removeDimensionListResults,
+    setDimensionListResults,
+} from '@store/dimensions-selection-slice'
 import type { DimensionCardKey, Program, ProgramStage } from '@types'
 import cx from 'classnames'
 import { useEffect, type FC } from 'react'
@@ -131,8 +135,45 @@ export const DimensionList: FC<DimensionListProps> = ({
     const dispatch = useAppDispatch()
     const { dimensions, isSettled, resolvedSearchTerm, resolvedFilter } =
         contentProps
+    const listId = dimensionSubsectionKey ?? dimensionCardKey
+    const hasResults = dimensions.length > 0
     const isNarrowed = resolvedSearchTerm !== '' || resolvedFilter !== null
-    const hasMatches = isSettled && isNarrowed && dimensions.length > 0
+    const hasMatches = isSettled && isNarrowed && hasResults
+
+    useEffect(() => {
+        dispatch(
+            setDimensionListResults({
+                cardKey: dimensionCardKey,
+                listId,
+                results: isSettled
+                    ? {
+                          searchTerm: resolvedSearchTerm,
+                          filter: resolvedFilter,
+                          hasResults,
+                      }
+                    : null,
+            })
+        )
+    }, [
+        dispatch,
+        dimensionCardKey,
+        listId,
+        isSettled,
+        resolvedSearchTerm,
+        resolvedFilter,
+        hasResults,
+    ])
+    useEffect(
+        () => () => {
+            dispatch(
+                removeDimensionListResults({
+                    cardKey: dimensionCardKey,
+                    listId,
+                })
+            )
+        },
+        [dispatch, dimensionCardKey, listId]
+    )
 
     /* A search or filter opens the collapsed card (and subsection) holding
      * its matches, but never collapses one. */
