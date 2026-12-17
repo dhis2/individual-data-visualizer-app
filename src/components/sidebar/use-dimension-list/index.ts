@@ -6,6 +6,7 @@ export type {
     FetchedDimensions,
     UseDimensionListResult,
 } from './use-dimension-list-result'
+export { useFetchedOnceDimensions } from './use-fetched-once-dimensions'
 export { usePagedDimensions } from './use-paged-dimensions'
 
 // Helper function used externally (card-event.tsx)
