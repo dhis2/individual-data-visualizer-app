@@ -83,12 +83,12 @@ export const useDimensionList = ({
     const searchTerm = useAppSelector(getSearchTerm)
     const filter = useAppSelector(getFilter)
     const isFetchedOnce = isFetchedOnceQuery(baseQuery)
-    /* A list's base query does not change while it is mounted, so a list
-     * without data stays without data and is not fetched again. */
-    const [isKnownToBeEmpty, setIsKnownToBeEmpty] = useState(false)
+    /* A list's base query does not change while it is mounted, so an empty
+     * remote list stays empty and is not fetched again. */
+    const [isRemoteListKnownEmpty, setIsRemoteListKnownEmpty] = useState(false)
 
     const fetchableBaseQuery =
-        dimensionListKey && !isKnownToBeEmpty ? baseQuery : undefined
+        dimensionListKey && !isRemoteListKnownEmpty ? baseQuery : undefined
     const request = useMemo(
         () =>
             getDimensionListRequest({
@@ -121,17 +121,17 @@ export const useDimensionList = ({
         [searchTerm, filter, result.currentData]
     )
     const shownList = useSettledValue(currentList, isSettled)
-    const isEntireListEmpty =
-        isKnownToBeEmpty ||
+    const isRemoteListEmpty =
+        isRemoteListKnownEmpty ||
         (isSettled &&
             request !== null &&
             !request.isNarrowed &&
             !error &&
-            fixedDimensions.length === 0 &&
             shownList.fetchedDimensions.length === 0)
-    if (isEntireListEmpty && !isKnownToBeEmpty) {
-        setIsKnownToBeEmpty(true)
+    if (isRemoteListEmpty && !isRemoteListKnownEmpty) {
+        setIsRemoteListKnownEmpty(true)
     }
+    const isEntireListEmpty = isRemoteListEmpty && fixedDimensions.length === 0
 
     const { shownCount, loadMore: loadMoreShown } = useClientSideShownCount(
         shownList.searchTerm,

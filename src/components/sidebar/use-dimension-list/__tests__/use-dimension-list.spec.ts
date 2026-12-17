@@ -512,6 +512,28 @@ describe('useDimensionList', () => {
                 expect(result.current.isEntireListEmpty).toBe(true)
                 expect(requests).toHaveLength(1)
             })
+
+            it('answers a search at once, without a request, when only the fixed items have data', async () => {
+                const { store, requests } = setup({
+                    respond: () => createPage([]),
+                })
+                const { result } = renderList({
+                    store,
+                    fixedDimensions: [
+                        createDimension('fixed', 'PERIOD', 'Event date'),
+                    ],
+                })
+                await settle()
+
+                act(() => {
+                    store.dispatch(setSearchTerm('date'))
+                })
+
+                expect(result.current.searchResults).toBe('found')
+                expect(ids(result.current.dimensions)).toEqual(['fixed'])
+                expect(result.current.isEntireListEmpty).toBe(false)
+                expect(requests).toHaveLength(1)
+            })
         })
 
         describe('searchResults', () => {
