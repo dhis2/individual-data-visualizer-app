@@ -57,10 +57,10 @@ export const useDimensionListResult = ({
 }: UseDimensionListResultOptions): UseDimensionListResult => {
     const searchTerm = useAppSelector(getSearchTerm)
     const filter = useAppSelector(getFilter)
-    const isSettled = fetched?.isSettled ?? true
-    const resolvedSearchTerm = fetched?.resolvedSearchTerm ?? searchTerm
+    const isSettled = fetched ? fetched.isSettled : true
+    const resolvedSearchTerm = fetched ? fetched.resolvedSearchTerm : searchTerm
     const resolvedFilter = fetched ? fetched.resolvedFilter : filter
-    const fetchedDimensions = fetched?.dimensions ?? NO_DIMENSIONS
+    const fetchedDimensions = fetched ? fetched.dimensions : NO_DIMENSIONS
 
     const dimensions = useMemo(
         () => [
@@ -81,7 +81,8 @@ export const useDimensionListResult = ({
     }
     const searchResults = getSearchResults()
     const isEntireListEmpty =
-        fixedDimensions.length === 0 && (fetched?.isRemoteListEmpty ?? false)
+        fixedDimensions.length === 0 &&
+        (fetched ? fetched.isRemoteListEmpty : false)
     const isDisabledByFilter = useMemo(
         () =>
             computeIsDisabledByFilter(filter, [
@@ -91,11 +92,11 @@ export const useDimensionListResult = ({
         [dimensionTypes, filter, fixedDimensions]
     )
 
-    const isLoading = fetched?.isLoading ?? false
-    const isFetchingMore = fetched?.isFetchingMore ?? false
+    const isLoading = fetched ? fetched.isLoading : false
+    const isFetchingMore = fetched ? fetched.isFetchingMore : false
     const error = fetched?.error
-    const hasMore = fetched?.hasMore ?? false
-    const loadMore = fetched?.loadMore ?? loadNothingMore
+    const hasMore = fetched ? fetched.hasMore : false
+    const loadMore = fetched ? fetched.loadMore : loadNothingMore
 
     return useMemo(
         () => ({
