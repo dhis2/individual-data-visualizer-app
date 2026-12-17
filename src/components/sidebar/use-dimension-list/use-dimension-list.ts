@@ -1,28 +1,15 @@
 import { useDimensionListInfiniteQuery } from '@api/dimension-list-api'
 import type { EngineError } from '@api/parse-engine-error'
-import {
-    useAppDispatch,
-    useAppSelector,
-    useCurrentUser,
-    useStableCallback,
-} from '@hooks'
+import { useAppSelector, useCurrentUser, useStableCallback } from '@hooks'
 import { skipToken } from '@reduxjs/toolkit/query/react'
-import {
-    addDimensionListLoadingState,
-    getFilter,
-    getSearchTerm,
-    removeDimensionListLoadingState,
-    setDimensionListLoadError,
-    setDimensionListLoadStart,
-    setDimensionListLoadSuccess,
-} from '@store/dimensions-selection-slice'
+import { getFilter, getSearchTerm } from '@store/dimensions-selection-slice'
 import type {
     DataSourceFilter,
     DimensionListKey,
     DimensionMetadataItem,
     DimensionType,
 } from '@types'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { computeIsDisabledByFilter, filterDimensions } from './filter-helpers'
 import {
     getDimensionListRequest,
@@ -32,6 +19,9 @@ import {
 import type { SearchResults } from './search-results'
 import { useClientSideShownCount } from './use-client-side-shown-count'
 import { useIsDelayedFetchingMore } from './use-delayed-is-fetching-more'
+import { useRememberRemoteListEmpty } from './use-remember-remote-list-empty'
+import { useReportListLoadState } from './use-report-list-load-state'
+import { useSettledValue } from './use-settled-value'
 
 export type UseDimensionListOptions = {
     dimensionListKey?: DimensionListKey
@@ -59,33 +49,18 @@ export type UseDimensionListResult = {
 const DEFAULT_FIXED_DIMENSIONS: DimensionMetadataItem[] = []
 const NO_DIMENSIONS: DimensionMetadataItem[] = []
 
-/* The value while it is settled, otherwise the last value that was: a list
- * keeps showing what it showed until the data for a new search or filter is
- * in. */
-const useSettledValue = <T>(value: T, isSettled: boolean): T => {
-    const [settledValue, setSettledValue] = useState(value)
-    useEffect(() => {
-        if (isSettled) {
-            setSettledValue(value)
-        }
-    }, [isSettled, value])
-    return isSettled ? value : settledValue
-}
-
 export const useDimensionList = ({
     dimensionListKey,
     fixedDimensions = DEFAULT_FIXED_DIMENSIONS,
     baseQuery,
     dimensionTypes,
 }: UseDimensionListOptions): UseDimensionListResult => {
-    const appDispatch = useAppDispatch()
     const { displayNameProperty } = useCurrentUser().settings
     const searchTerm = useAppSelector(getSearchTerm)
     const filter = useAppSelector(getFilter)
     const isFetchedOnce = isFetchedOnceQuery(baseQuery)
-    /* A list's base query does not change while it is mounted, so an empty
-     * remote list stays empty and is not fetched again. */
-    const [isRemoteListKnownEmpty, setIsRemoteListKnownEmpty] = useState(false)
+    const { isKnownEmpty: isRemoteListKnownEmpty, remember } =
+        useRememberRemoteListEmpty()
 
     const fetchableBaseQuery =
         dimensionListKey && !isRemoteListKnownEmpty ? baseQuery : undefined
@@ -121,16 +96,13 @@ export const useDimensionList = ({
         [searchTerm, filter, result.currentData]
     )
     const shownList = useSettledValue(currentList, isSettled)
-    const isRemoteListEmpty =
-        isRemoteListKnownEmpty ||
-        (isSettled &&
+    const isRemoteListEmpty = remember(
+        isSettled &&
             request !== null &&
             !request.isNarrowed &&
             !error &&
-            shownList.fetchedDimensions.length === 0)
-    if (isRemoteListEmpty && !isRemoteListKnownEmpty) {
-        setIsRemoteListKnownEmpty(true)
-    }
+            shownList.fetchedDimensions.length === 0
+    )
     const isEntireListEmpty = isRemoteListEmpty && fixedDimensions.length === 0
 
     const { shownCount, loadMore: loadMoreShown } = useClientSideShownCount(
@@ -214,28 +186,10 @@ export const useDimensionList = ({
         refetchAfterError()
     }, [searchTerm, refetchAfterError])
 
-    useEffect(() => {
-        if (dimensionListKey) {
-            appDispatch(addDimensionListLoadingState(dimensionListKey))
-            return () => {
-                appDispatch(removeDimensionListLoadingState(dimensionListKey))
-            }
-        }
-    }, [appDispatch, dimensionListKey])
-    useEffect(() => {
-        if (!dimensionListKey) {
-            return
-        }
-        if (result.isFetching) {
-            appDispatch(setDimensionListLoadStart(dimensionListKey))
-        } else if (error) {
-            appDispatch(
-                setDimensionListLoadError({ id: dimensionListKey, error })
-            )
-        } else {
-            appDispatch(setDimensionListLoadSuccess(dimensionListKey))
-        }
-    }, [appDispatch, dimensionListKey, result.isFetching, error])
+    useReportListLoadState(dimensionListKey, {
+        isFetching: result.isFetching,
+        error,
+    })
 
     const isDisabledByFilter = useMemo(
         () =>
