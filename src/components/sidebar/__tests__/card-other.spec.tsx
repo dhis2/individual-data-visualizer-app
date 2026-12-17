@@ -59,15 +59,15 @@ describe('CardOther', () => {
         mockUseSelectedDimensionCount.mockReturnValue(0)
     })
 
-    it('renders nothing while the list loads', () => {
+    it('renders the card while the list loads', () => {
         mockUseDimensionList.mockReturnValue({
             ...defaultListResult,
             isLoading: true,
         })
 
-        const { container } = render(<CardOther />)
+        render(<CardOther />)
 
-        expect(container.innerHTML).toBe('')
+        expect(screen.getByTestId('dimension-card')).toBeInTheDocument()
     })
 
     it('renders nothing when the list has no data', () => {
