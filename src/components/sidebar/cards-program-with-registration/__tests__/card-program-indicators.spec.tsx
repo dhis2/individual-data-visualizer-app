@@ -13,7 +13,7 @@ vi.mock('@hooks', () => ({
     }),
 }))
 
-vi.mock('@components/sidebar/sidebar-disabling', () => ({
+vi.mock('@components/sidebar/use-dimension-list/search-results', () => ({
     useSearchResults: () => 'pending',
 }))
 

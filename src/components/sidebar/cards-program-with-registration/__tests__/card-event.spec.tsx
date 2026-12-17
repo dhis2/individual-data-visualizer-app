@@ -1,4 +1,4 @@
-import type { SearchResults } from '@components/sidebar/sidebar-disabling'
+import type { SearchResults } from '@components/sidebar/use-dimension-list/search-results'
 import { render, screen } from '@testing-library/react'
 import type {
     DataSourceProgramWithRegistration,

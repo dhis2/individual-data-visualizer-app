@@ -1,9 +1,9 @@
 import { DimensionCard } from '@components/sidebar/dimension-card'
+import { computeIsDisabledByFilter } from '@components/sidebar/use-dimension-list'
 import {
     combineSearchResults,
     type SearchResults,
-} from '@components/sidebar/sidebar-disabling'
-import { computeIsDisabledByFilter } from '@components/sidebar/use-dimension-list'
+} from '@components/sidebar/use-dimension-list/search-results'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,

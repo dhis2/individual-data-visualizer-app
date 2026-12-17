@@ -2,8 +2,8 @@ import {
     DimensionCard,
     DimensionList,
 } from '@components/sidebar/dimension-card'
-import { useSearchResults } from '@components/sidebar/sidebar-disabling'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
+import { useSearchResults } from '@components/sidebar/use-dimension-list/search-results'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,

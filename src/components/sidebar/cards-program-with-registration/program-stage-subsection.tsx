@@ -2,12 +2,12 @@ import {
     DimensionList,
     DimensionsCardSubsection,
 } from '@components/sidebar/dimension-card'
+import { useDimensionList } from '@components/sidebar/use-dimension-list'
+import { getStageDimensionsQuery } from '@components/sidebar/use-dimension-list/query-helpers'
 import {
     useSearchResults,
     type SearchResults,
-} from '@components/sidebar/sidebar-disabling'
-import { useDimensionList } from '@components/sidebar/use-dimension-list'
-import { getStageDimensionsQuery } from '@components/sidebar/use-dimension-list/query-helpers'
+} from '@components/sidebar/use-dimension-list/search-results'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,

@@ -1,7 +1,5 @@
-import {
-    useSyncAutoCollapse,
-    type SearchResults,
-} from '@components/sidebar/sidebar-disabling'
+import { useSyncAutoCollapse } from '@components/sidebar/sidebar-disabling'
+import type { SearchResults } from '@components/sidebar/use-dimension-list/search-results'
 import { useAppDispatch, useAppSelector } from '@hooks'
 import {
     addDimensionCardCollapsedState,

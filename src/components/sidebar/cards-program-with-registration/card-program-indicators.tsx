@@ -3,9 +3,9 @@ import {
     DimensionList,
 } from '@components/sidebar/dimension-card'
 import { ProgramIndicatorsNotice } from '@components/sidebar/program-indicators-notice'
-import { useSearchResults } from '@components/sidebar/sidebar-disabling'
 import { useDimensionList } from '@components/sidebar/use-dimension-list'
 import { getEnrollmentProgramIndicatorQuery } from '@components/sidebar/use-dimension-list/query-helpers'
+import { useSearchResults } from '@components/sidebar/use-dimension-list/search-results'
 import {
     useSelectedDimensionCount,
     type UseSelectedDimensionCountMatchFn,
