@@ -71,11 +71,9 @@ export const usePagedDimensions = ({
     )
     const shownList = useSettledValue(currentList, isSettled)
     const isRemoteListEmpty = remember(
-        isSettled &&
-            request !== null &&
-            !request.isNarrowed &&
-            !error &&
-            shownList.fetchedDimensions.length === 0
+        request?.isNarrowed === false
+            ? result.currentData?.pages[0].dimensions
+            : undefined
     )
 
     const { shownCount, loadMore: loadMoreShown } = useClientSideShownCount(

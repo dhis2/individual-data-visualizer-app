@@ -43,9 +43,7 @@ export const useFetchedOnceDimensions = ({
         [searchTerm, filter, result.currentData]
     )
     const shownList = useSettledValue(currentList, isSettled)
-    const isRemoteListEmpty = remember(
-        isSettled && !error && shownList.fetchedDimensions.length === 0
-    )
+    const isRemoteListEmpty = remember(result.currentData?.dimensions)
 
     const { shownCount, loadMore } = useClientSideShownCount(
         shownList.searchTerm,
