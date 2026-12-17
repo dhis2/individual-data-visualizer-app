@@ -2,3 +2,9 @@
     margin-block: var(--spacers-dp12);
     margin-block-end: var(--spacers-dp16);
 }
+
+.label {
+    display: inline-flex;
+    gap: var(--spacers-dp8);
+    align-items: center;
+}
