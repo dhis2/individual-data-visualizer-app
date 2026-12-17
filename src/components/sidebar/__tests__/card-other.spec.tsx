@@ -44,7 +44,7 @@ const defaultListResult: UseDimensionListResult = {
     isLoading: false,
     isFetchingMore: false,
     hasMore: false,
-    hasNoData: false,
+    isEntireListEmpty: false,
     loadMore: vi.fn(),
     isDisabledByFilter: false,
     isSettled: true,
@@ -70,10 +70,10 @@ describe('CardOther', () => {
         expect(screen.getByTestId('dimension-card')).toBeInTheDocument()
     })
 
-    it('renders nothing when the list has no data', () => {
+    it('renders nothing when the whole list is empty', () => {
         mockUseDimensionList.mockReturnValue({
             ...defaultListResult,
-            hasNoData: true,
+            isEntireListEmpty: true,
         })
 
         const { container } = render(<CardOther />)

@@ -49,7 +49,7 @@ const defaultListResult: UseDimensionListResult = {
     isLoading: false,
     isFetchingMore: false,
     hasMore: false,
-    hasNoData: false,
+    isEntireListEmpty: false,
     loadMore: vi.fn(),
     isDisabledByFilter: false,
     isSettled: true,

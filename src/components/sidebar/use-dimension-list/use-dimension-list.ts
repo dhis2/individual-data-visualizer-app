@@ -46,7 +46,7 @@ export type UseDimensionListResult = {
     isFetchingMore: boolean
     error?: EngineError
     hasMore: boolean
-    hasNoData: boolean
+    isEntireListEmpty: boolean
     loadMore: () => void
     isDisabledByFilter: boolean
     /* Whether the shown items are for the current search and filter */
@@ -85,10 +85,10 @@ export const useDimensionList = ({
     const isFetchedOnce = isFetchedOnceQuery(baseQuery)
     /* A list's base query does not change while it is mounted, so a list
      * without data stays without data and is not fetched again. */
-    const [isKnownToHaveNoData, setIsKnownToHaveNoData] = useState(false)
+    const [isKnownToBeEmpty, setIsKnownToBeEmpty] = useState(false)
 
     const fetchableBaseQuery =
-        dimensionListKey && !isKnownToHaveNoData ? baseQuery : undefined
+        dimensionListKey && !isKnownToBeEmpty ? baseQuery : undefined
     const request = useMemo(
         () =>
             getDimensionListRequest({
@@ -121,16 +121,16 @@ export const useDimensionList = ({
         [searchTerm, filter, result.currentData]
     )
     const shownList = useSettledValue(currentList, isSettled)
-    const hasNoData =
-        isKnownToHaveNoData ||
+    const isEntireListEmpty =
+        isKnownToBeEmpty ||
         (isSettled &&
             request !== null &&
             !request.isNarrowed &&
             !error &&
             fixedDimensions.length === 0 &&
             shownList.fetchedDimensions.length === 0)
-    if (hasNoData && !isKnownToHaveNoData) {
-        setIsKnownToHaveNoData(true)
+    if (isEntireListEmpty && !isKnownToBeEmpty) {
+        setIsKnownToBeEmpty(true)
     }
 
     const { shownCount, loadMore: loadMoreShown } = useClientSideShownCount(
@@ -253,7 +253,7 @@ export const useDimensionList = ({
             isFetchingMore: isDelayedFetchingMore,
             error: isSettled ? error : undefined,
             hasMore,
-            hasNoData,
+            isEntireListEmpty,
             loadMore,
             isDisabledByFilter,
             isSettled,
@@ -268,7 +268,7 @@ export const useDimensionList = ({
             isSettled,
             error,
             hasMore,
-            hasNoData,
+            isEntireListEmpty,
             loadMore,
             isDisabledByFilter,
             shownList.searchTerm,

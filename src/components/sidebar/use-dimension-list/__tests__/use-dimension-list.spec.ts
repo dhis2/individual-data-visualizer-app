@@ -438,7 +438,7 @@ describe('useDimensionList', () => {
             expect(requests).toHaveLength(0)
         })
 
-        describe('hasNoData', () => {
+        describe('isEntireListEmpty', () => {
             const fetchEmptyList = async ({
                 dimensionTypes = ['DATA_ELEMENT'],
                 fixedDimensions,
@@ -465,12 +465,13 @@ describe('useDimensionList', () => {
             }
 
             it('is true when an empty list was fetched without search or filter', async () => {
-                expect((await fetchEmptyList()).hasNoData).toBe(true)
+                expect((await fetchEmptyList()).isEntireListEmpty).toBe(true)
             })
 
             it('is true when the filter is the only type of the list', async () => {
                 expect(
-                    (await fetchEmptyList({ filter: 'DATA_ELEMENT' })).hasNoData
+                    (await fetchEmptyList({ filter: 'DATA_ELEMENT' }))
+                        .isEntireListEmpty
                 ).toBe(true)
             })
 
@@ -479,12 +480,13 @@ describe('useDimensionList', () => {
                     dimensionTypes: STAGE_DIMENSION_TYPES,
                     filter: 'DATA_ELEMENT',
                 })
-                expect(list.hasNoData).toBe(false)
+                expect(list.isEntireListEmpty).toBe(false)
             })
 
             it('is false when an empty list was fetched with a search', async () => {
                 expect(
-                    (await fetchEmptyList({ searchTerm: 'malaria' })).hasNoData
+                    (await fetchEmptyList({ searchTerm: 'malaria' }))
+                        .isEntireListEmpty
                 ).toBe(false)
             })
 
@@ -492,7 +494,7 @@ describe('useDimensionList', () => {
                 const list = await fetchEmptyList({
                     fixedDimensions: [createDimension('fixed')],
                 })
-                expect(list.hasNoData).toBe(false)
+                expect(list.isEntireListEmpty).toBe(false)
             })
 
             it('stays true and fetches nothing more on a search', async () => {
@@ -507,7 +509,7 @@ describe('useDimensionList', () => {
                 })
                 await settle()
 
-                expect(result.current.hasNoData).toBe(true)
+                expect(result.current.isEntireListEmpty).toBe(true)
                 expect(requests).toHaveLength(1)
             })
         })
@@ -573,7 +575,7 @@ describe('useDimensionList', () => {
             expect(result.current.error?.message).toBe(
                 'Failed to fetch dimensions'
             )
-            expect(result.current.hasNoData).toBe(false)
+            expect(result.current.isEntireListEmpty).toBe(false)
             expect(getAllDimensionListLoadErrors(store.getState())).toEqual([
                 {
                     listKey: 'event-program-indicators',
@@ -862,7 +864,7 @@ describe('useDimensionList', () => {
             ])
         })
 
-        it('reports hasNoData when nothing was fetched and there are no fixed items, also during a search', async () => {
+        it('reports isEntireListEmpty when nothing was fetched and there are no fixed items, also during a search', async () => {
             const { store } = setup({
                 respond: respondWith([]),
                 searchTerm: 'name',
@@ -870,7 +872,7 @@ describe('useDimensionList', () => {
             const { result } = renderFetchedOnceList({ store })
             await settle()
 
-            expect(result.current.hasNoData).toBe(true)
+            expect(result.current.isEntireListEmpty).toBe(true)
         })
 
         it('reports a failed fetch and fetches again on the next search', async () => {

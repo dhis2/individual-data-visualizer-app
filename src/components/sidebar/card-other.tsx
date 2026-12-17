@@ -37,7 +37,7 @@ export const CardOther: FC = () => {
     })
     const selectedCount = useSelectedDimensionCount(isSelectedMatchFn)
 
-    if (listProps.hasNoData) {
+    if (listProps.isEntireListEmpty) {
         return null
     }
 
