@@ -9,7 +9,7 @@ import {
     getVisUiConfigLayout,
     getVisUiConfigVisualizationType,
 } from '@store/vis-ui-config-slice'
-import type { DimensionType, Layout, VisualizationType } from '@types'
+import type { DimensionMetadataItem, Layout, VisualizationType } from '@types'
 import { useState } from 'react'
 
 type Conversion = {
@@ -18,12 +18,15 @@ type Conversion = {
     defaultItemsByDimension: Record<string, string[]>
 }
 
-type PendingConversion = Conversion & {
-    discardedProgramIndicatorNames: string[]
-    discardedUserDimensionNames: string[]
-    emptyDimensionNames: string[]
-    defaultItemNames: string[]
+export type ConversionChanges = {
+    discardedDimensions: DimensionMetadataItem[]
+    defaultedDimensions: {
+        dimension: DimensionMetadataItem
+        defaultItemNames: string[]
+    }[]
 }
+
+type PendingConversion = Conversion & ConversionChanges
 
 export const useVisTypeConversion = () => {
     const dispatch = useAppDispatch()
@@ -54,9 +57,10 @@ export const useVisTypeConversion = () => {
         if (targetVisType === getVisUiConfigVisualizationType(state)) {
             return
         }
+        const layout = getVisUiConfigLayout(state)
         const { convertedLayout, invalidDimensionIds, emptyDimensionIds } =
             convertLayoutForVisType({
-                layout: getVisUiConfigLayout(state),
+                layout,
                 itemsByDimension: state.visUiConfig.itemsByDimension,
                 targetVisType,
                 getDimension: metadataStore.getDimensionMetadataItemOrThrow,
@@ -73,39 +77,33 @@ export const useVisTypeConversion = () => {
             convertedLayout,
             defaultItemsByDimension,
         }
-        const emptyDimensionIdsWithDefaults = Object.keys(
-            defaultItemsByDimension
+        const defaultedDimensions = Object.entries(defaultItemsByDimension).map(
+            ([dimensionId, itemIds]) => ({
+                dimension:
+                    metadataStore.getDimensionMetadataItemOrThrow(dimensionId),
+                defaultItemNames: itemIds.map(
+                    (itemId) =>
+                        metadataStore.getMetadataItemOrThrow(itemId).name
+                ),
+            })
         )
         if (
             invalidDimensionIds.length === 0 &&
-            emptyDimensionIdsWithDefaults.length === 0
+            defaultedDimensions.length === 0
         ) {
             applyConversion(conversion)
             return
         }
-        const defaultItemIds = [
-            ...new Set(Object.values(defaultItemsByDimension).flat()),
-        ]
-        const discardedDimensions = invalidDimensionIds.map(
-            metadataStore.getDimensionMetadataItemOrThrow
-        )
-        const getDiscardedNames = (dimensionType: DimensionType) =>
-            discardedDimensions
-                .filter(
-                    (dimension) => dimension.dimensionType === dimensionType
-                )
-                .map((dimension) => dimension.name)
         setPendingConversion({
             ...conversion,
-            discardedProgramIndicatorNames:
-                getDiscardedNames('PROGRAM_INDICATOR'),
-            discardedUserDimensionNames: getDiscardedNames('USER'),
-            emptyDimensionNames: emptyDimensionIdsWithDefaults.map(
-                (id) => metadataStore.getDimensionMetadataItemOrThrow(id).name
-            ),
-            defaultItemNames: defaultItemIds.map(
-                (id) => metadataStore.getMetadataItemOrThrow(id).name
-            ),
+            discardedDimensions: [
+                ...layout.columns,
+                ...layout.rows,
+                ...layout.filters,
+            ]
+                .filter((id) => invalidDimensionIds.includes(id))
+                .map(metadataStore.getDimensionMetadataItemOrThrow),
+            defaultedDimensions,
         })
     }
 
