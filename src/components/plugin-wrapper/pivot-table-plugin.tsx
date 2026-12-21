@@ -9,6 +9,49 @@ import type { CurrentUser, CurrentVisualization, DimensionArray } from '@types'
 import { type FC, useEffect, useMemo } from 'react'
 import { usePivotTableAnalyticsData } from './hooks/use-pivot-table-analytics-data'
 
+type PivotTableResponseData = {
+    headers: Array<{ name: string }>
+    rows: Array<Array<string>>
+    metaData: { dimensions: Record<string, Array<string>> }
+}
+
+/* With a sort order, analytics returns the rows sorted by value, but the pivot
+ * table engine lays out the items of a row dimension in the order of
+ * `metaData.dimensions`, such as the option set order. Each row dimension's
+ * items are put in the order they first appear in the response rows, followed
+ * by the items without data. */
+export const orderRowItemsByResponseRows = <T extends PivotTableResponseData>(
+    data: T,
+    rowDimensionIds: Array<string>
+): T => {
+    const dimensions = { ...data.metaData.dimensions }
+
+    rowDimensionIds.forEach((dimensionId) => {
+        const headerIndex = data.headers.findIndex(
+            ({ name }) => name === dimensionId
+        )
+        const itemIds = dimensions[dimensionId]
+
+        if (headerIndex === -1 || !itemIds) {
+            return
+        }
+
+        const itemIdSet = new Set(itemIds)
+        const itemIdsWithData = new Set(
+            data.rows
+                .map((row) => row[headerIndex])
+                .filter((itemId) => itemIdSet.has(itemId))
+        )
+
+        dimensions[dimensionId] = [
+            ...itemIdsWithData,
+            ...itemIds.filter((itemId) => !itemIdsWithData.has(itemId)),
+        ]
+    })
+
+    return { ...data, metaData: { ...data.metaData, dimensions } }
+}
+
 const formatVisualizationForPivotTableEngine = (
     visualization: CurrentVisualization
 ): CurrentVisualization => {
@@ -85,17 +128,28 @@ export const PivotTablePlugin: FC<PivotTablePluginProps> = ({
         fetchAnalyticsData,
     ])
 
-    logger.debug('PT eventVisualization', eventVisualization)
-    logger.debug('PT analytics data', data)
+    const orderedData = useMemo(
+        () =>
+            data && visualization.sortOrder
+                ? orderRowItemsByResponseRows(
+                      data,
+                      eventVisualization.rows.map(({ dimension }) => dimension)
+                  )
+                : data,
+        [data, visualization.sortOrder, eventVisualization.rows]
+    )
 
-    if (!data) {
+    logger.debug('PT eventVisualization', eventVisualization)
+    logger.debug('PT analytics data', orderedData)
+
+    if (!orderedData) {
         return null
     }
 
     return (
         <PivotTable
             visualization={eventVisualization}
-            data={data}
+            data={orderedData}
             filterText={filterText}
         />
     )
