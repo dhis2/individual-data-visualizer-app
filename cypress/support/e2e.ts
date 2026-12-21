@@ -111,4 +111,17 @@ beforeEach(() => {
         expect(cookie).to.haveOwnProperty('name', 'JSESSIONID')
         expect(localStorage.getItem(LOCAL_STORAGE_KEY)).to.equal(baseUrl)
     })
+
+    /* Cypress clears service workers only when a spec starts, so each later
+     * test in a spec inherits the worker the app registered in the test before.
+     * A page that loads under that worker installs a new one, and the app shell
+     * reloads the page when the new one takes control. Most tests recover from
+     * that reload, but a test that has already typed or clicked loses it.
+     * Unregistering here makes every test start like the first one in a spec. */
+    cy.wrap(null, { log: false }).then(async () => {
+        const registrations = await navigator.serviceWorker.getRegistrations()
+        await Promise.all(
+            registrations.map((registration) => registration.unregister())
+        )
+    })
 })
