@@ -4,6 +4,7 @@ import eventPivotTableAttributeValue from '@modules/visualization/__fixtures__/r
 import { getLastUsedVisualizationTypeFromLocalStorage } from '@modules/visualization/local-storage'
 import { getCurrentVis } from '@store/current-vis-slice'
 import {
+    getIsVisualizationLoading,
     getUnauthorizedError,
     getVisualizationLoadError,
 } from '@store/loader-slice'
@@ -361,6 +362,85 @@ describe('tLoadSavedVisualization', () => {
         await store.dispatch(tLoadSavedVisualization({ id: 'TIuOzZ0ID0V' }))
 
         expect(getSavedVis(store.getState()).title).toBeUndefined()
+    })
+
+    describe('when the visualization is cleared while it loads', () => {
+        const renderWithPendingResponse = async (
+            response: () => unknown = () => lineListWithoutSort
+        ) => {
+            let respond = () => {}
+            const { store } = await renderHookWithAppWrapper(() => null, {
+                queryData: {
+                    eventVisualizations: () =>
+                        new Promise((resolve, reject) => {
+                            respond = () => {
+                                try {
+                                    resolve(response())
+                                } catch (error) {
+                                    reject(error)
+                                }
+                            }
+                        }),
+                },
+            } as unknown as MockOptions)
+            const load = store.dispatch(
+                tLoadSavedVisualization({ id: 'TIuOzZ0ID0V' })
+            )
+            await waitFor(() =>
+                expect(getIsVisualizationLoading(store.getState())).toBe(true)
+            )
+
+            store.dispatch(tClearVisualization())
+            respond()
+            await load
+
+            return { store }
+        }
+
+        it('leaves the cleared visualization on screen', async () => {
+            const { store } = await renderWithPendingResponse()
+
+            expect(getCurrentVis(store.getState())).toEqual({})
+            expect(getSavedVis(store.getState())).toEqual({})
+            expect(getIsVisualizationLoading(store.getState())).toBe(false)
+        })
+
+        it('does not show the load error', async () => {
+            const { store } = await renderWithPendingResponse(() => {
+                throw new FetchError({
+                    type: 'unknown',
+                    message: 'Server Error (500)',
+                    details: { httpStatusCode: 500 },
+                })
+            })
+
+            expect(getVisualizationLoadError(store.getState())).toBeNull()
+        })
+    })
+
+    it('shows the visualization loaded last', async () => {
+        const responders: Array<(response: unknown) => void> = []
+        const { store } = await renderHookWithAppWrapper(() => null, {
+            queryData: {
+                eventVisualizations: () =>
+                    new Promise((resolve) => responders.push(resolve)),
+            },
+        } as unknown as MockOptions)
+        const firstLoad = store.dispatch(
+            tLoadSavedVisualization({ id: 'first' })
+        )
+        await waitFor(() => expect(responders).toHaveLength(1))
+        const secondLoad = store.dispatch(
+            tLoadSavedVisualization({ id: 'second' })
+        )
+        await waitFor(() => expect(responders).toHaveLength(2))
+
+        responders[1]({ ...lineListWithoutSort, title: 'Second' })
+        await secondLoad
+        responders[0]({ ...lineListWithoutSort, title: 'First' })
+        await firstLoad
+
+        expect(getSavedVis(store.getState()).title).toBe('Second')
     })
 
     it('keeps a failed fetch as a fetch error instead of a runtime one', async () => {
