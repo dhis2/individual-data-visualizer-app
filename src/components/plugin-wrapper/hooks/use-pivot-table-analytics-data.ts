@@ -91,6 +91,8 @@ export const fetchAnalyticsDataForPT = async ({
 type Row = Array<string>
 
 export type PivotTableAnalyticsData = {
+    headers: Array<{ name: string }>
+    metaData: { dimensions: Record<string, Array<string>> }
     rows: Array<Row>
     pager: {
         page: number
