@@ -5,7 +5,7 @@ import meData from '@test-utils/__fixtures__/me.json'
 import { render, screen, waitFor } from '@testing-library/react'
 import type { CurrentVisualization, DashboardPluginProps } from '@types'
 import { useEffect, type FC } from 'react'
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, onTestFinished, vi } from 'vitest'
 import DashboardPlugin from '../dashboard-plugin'
 
 const CELL_VALUE_ID = 'de1'
@@ -34,7 +34,7 @@ const queryResult = vi.hoisted(() => ({
                 aggregationType: 'SUM',
                 valueType: 'NUMBER',
             },
-        },
+        } as Record<string, unknown>,
     },
 }))
 
@@ -130,6 +130,26 @@ describe('DashboardPlugin', () => {
 
         expect((await screen.findByRole('heading')).textContent).toBe(
             'Weight · Sum'
+        )
+    })
+
+    it('renders the translated title', async () => {
+        const { data } = queryResult
+        queryResult.data = {
+            eventVisualization: {
+                ...data.eventVisualization,
+                title: 'Weight by gender',
+                displayTitle: 'Vekt etter kjønn',
+            },
+        }
+        onTestFinished(() => {
+            queryResult.data = data
+        })
+
+        renderDashboardPlugin()
+
+        expect((await screen.findByRole('heading')).textContent).toBe(
+            'Vekt etter kjønn'
         )
     })
 })

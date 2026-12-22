@@ -58,6 +58,21 @@ describe('TitleBar', () => {
         expect(screen.getByText(eventVisualization1.name)).toBeInTheDocument()
     })
 
+    it('should render the translated visualization title', async () => {
+        const translatedVisualization = {
+            ...eventVisualization1,
+            displayName: 'Hospitalisés : cas de 5 à 15 ans cette année',
+        } as unknown as SavedVisualization
+        const { store } = await renderWithAppWrapper(<TitleBar />)
+
+        act(() => store.dispatch(setSavedVis(translatedVisualization)))
+        act(() => store.dispatch(setCurrentVis(translatedVisualization)))
+
+        expect(screen.getByTestId('title-text')).toHaveTextContent(
+            'Hospitalisés : cas de 5 à 15 ans cette année'
+        )
+    })
+
     it('should render the visualization title with the Edited label when editing a loaded visualization', async () => {
         const { store } = await renderWithAppWrapper(<TitleBar />)
 
