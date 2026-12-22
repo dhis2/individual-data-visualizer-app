@@ -357,10 +357,14 @@ export const formatCellValue = ({
         listFormatter,
     })
 
+    /* Analytics adds untranslated status names to the response metadata when
+     * the status is filtered, so the name is looked up by the raw status. */
     if (dimensionId && STATUS_HEADER_NAMES.has(dimensionId)) {
         return {
             value,
-            formattedValue: isStatus(value) ? getStatusName(value) : value,
+            formattedValue: isStatus(rawValue)
+                ? getStatusName(rawValue)
+                : value,
         }
     }
 
