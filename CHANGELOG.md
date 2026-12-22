@@ -1,3 +1,9 @@
+## [1.0.5](https://github.com/dhis2/individual-data-visualizer-app/compare/v1.0.4...v1.0.5) (2026-12-21)
+
+### Bug Fixes
+
+* show dimensions as chips in the conversion dialog ([#568](https://github.com/dhis2/individual-data-visualizer-app/issues/568)) ([c333922](https://github.com/dhis2/individual-data-visualizer-app/commit/c333922c6f0baeffccef038ee5c80e54362b793f))
+
 ## [1.0.4](https://github.com/dhis2/individual-data-visualizer-app/compare/v1.0.3...v1.0.4) (2026-12-17)
 
 ### Bug Fixes

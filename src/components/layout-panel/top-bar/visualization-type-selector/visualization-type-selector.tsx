@@ -193,14 +193,8 @@ export const VisualizationTypeSelector: FC = () => {
             {pendingConversion && (
                 <ConversionConfirmationModal
                     targetVisType={pendingConversion.targetVisType}
-                    discardedProgramIndicatorNames={
-                        pendingConversion.discardedProgramIndicatorNames
-                    }
-                    discardedUserDimensionNames={
-                        pendingConversion.discardedUserDimensionNames
-                    }
-                    emptyDimensionNames={pendingConversion.emptyDimensionNames}
-                    defaultItemNames={pendingConversion.defaultItemNames}
+                    discardedDimensions={pendingConversion.discardedDimensions}
+                    defaultedDimensions={pendingConversion.defaultedDimensions}
                     onConfirm={confirmConversion}
                     onCancel={cancelConversion}
                 />

@@ -10,14 +10,26 @@ import {
 } from '@dhis2/ui'
 import { useListFormatter } from '@hooks'
 import type { VisualizationType } from '@types'
-import type { FC } from 'react'
+import type { FC, ReactNode } from 'react'
+import { DimensionDisplayChip } from './dimension-display-chip'
+import classes from './styles/conversion-confirmation-modal.module.css'
+import type { ConversionChanges } from './use-vis-type-conversion'
 
-type ConversionConfirmationModalProps = {
+type ChipSectionProps = {
+    heading: string
+    dataTest: string
+    children: ReactNode
+}
+
+const ChipSection: FC<ChipSectionProps> = ({ heading, dataTest, children }) => (
+    <section className={classes.section} data-test={dataTest}>
+        <h2 className={classes.heading}>{heading}</h2>
+        <div className={classes.chips}>{children}</div>
+    </section>
+)
+
+type ConversionConfirmationModalProps = ConversionChanges & {
     targetVisType: VisualizationType
-    discardedProgramIndicatorNames: string[]
-    discardedUserDimensionNames: string[]
-    emptyDimensionNames: string[]
-    defaultItemNames: string[]
     onConfirm: () => void
     onCancel: () => void
 }
@@ -26,15 +38,43 @@ export const ConversionConfirmationModal: FC<
     ConversionConfirmationModalProps
 > = ({
     targetVisType,
-    discardedProgramIndicatorNames,
-    discardedUserDimensionNames,
-    emptyDimensionNames,
-    defaultItemNames,
+    discardedDimensions,
+    defaultedDimensions,
     onConfirm,
     onCancel,
 }) => {
     const listFormatter = useListFormatter({ type: 'conjunction' })
-    const hasEmptyDimensions = emptyDimensionNames.length > 0
+    const hasDefaultedDimensions = defaultedDimensions.length > 0
+
+    const discardedHeading = i18n.t(
+        '{{count}} dimension not supported in pivot tables will be removed',
+        {
+            count: discardedDimensions.length,
+            defaultValue:
+                '{{count}} dimension not supported in pivot tables will be removed',
+            defaultValue_plural:
+                '{{count}} dimensions not supported in pivot tables will be removed',
+        }
+    )
+    const defaultedHeading = i18n.t(
+        '{{count}} dimension with a missing required selection will use a default',
+        {
+            count: defaultedDimensions.length,
+            defaultValue:
+                '{{count}} dimension with a missing required selection will use a default',
+            defaultValue_plural:
+                '{{count}} dimensions with a missing required selection will use a default',
+        }
+    )
+    const getDefaultedLabel = ({
+        dimension,
+        defaultItemNames,
+    }: ConversionChanges['defaultedDimensions'][number]) =>
+        i18n.t('{{- dimensionName}}: {{- selection}}', {
+            dimensionName: dimension.name,
+            selection: listFormatter.format(defaultItemNames),
+            nsSeparator: '^^',
+        })
 
     return (
         <Modal
@@ -48,56 +88,39 @@ export const ConversionConfirmationModal: FC<
                 })}
             </ModalTitle>
             <ModalContent>
-                {discardedProgramIndicatorNames.length > 0 && (
-                    <p>
-                        {i18n.t(
-                            '{{- names}} will be removed from the layout because program indicators are not supported in pivot tables.',
-                            {
-                                names: listFormatter.format(
-                                    discardedProgramIndicatorNames
-                                ),
-                            }
-                        )}
-                    </p>
-                )}
-                {discardedUserDimensionNames.length > 0 && (
-                    <p>
-                        {i18n.t(
-                            '{{- names}} will be removed from the layout because it is not supported in pivot tables.',
-                            {
-                                names: listFormatter.format(
-                                    discardedUserDimensionNames
-                                ),
-                                count: discardedUserDimensionNames.length,
-                                nsSeparator: '^^',
-                                defaultValue:
-                                    '{{- names}} will be removed from the layout because it is not supported in pivot tables.',
-                                defaultValue_plural:
-                                    '{{- names}} will be removed from the layout because they are not supported in pivot tables.',
-                            }
-                        )}
-                    </p>
-                )}
-                {hasEmptyDimensions && (
-                    <p>
-                        {i18n.t(
-                            '{{- names}} has no items. In a pivot table every org unit and period dimension needs at least one item, so the default selection will be used: {{- defaults}}.',
-                            {
-                                names: listFormatter.format(
-                                    emptyDimensionNames
-                                ),
-                                defaults:
-                                    listFormatter.format(defaultItemNames),
-                                count: emptyDimensionNames.length,
-                                nsSeparator: '^^',
-                                defaultValue:
-                                    '{{- names}} has no items. In a pivot table every org unit and period dimension needs at least one item, so the default selection will be used: {{- defaults}}.',
-                                defaultValue_plural:
-                                    '{{- names}} have no items. In a pivot table every org unit and period dimension needs at least one item, so the default selection will be used: {{- defaults}}.',
-                            }
-                        )}
-                    </p>
-                )}
+                <div className={classes.summary}>
+                    {discardedDimensions.length > 0 && (
+                        <ChipSection
+                            heading={discardedHeading}
+                            dataTest="conversion-discarded-dimensions"
+                        >
+                            {discardedDimensions.map((dimension) => (
+                                <DimensionDisplayChip
+                                    key={dimension.id}
+                                    dimensionType={dimension.dimensionType}
+                                    label={dimension.name}
+                                    isMuted
+                                />
+                            ))}
+                        </ChipSection>
+                    )}
+                    {hasDefaultedDimensions && (
+                        <ChipSection
+                            heading={defaultedHeading}
+                            dataTest="conversion-defaulted-dimensions"
+                        >
+                            {defaultedDimensions.map((defaulted) => (
+                                <DimensionDisplayChip
+                                    key={defaulted.dimension.id}
+                                    dimensionType={
+                                        defaulted.dimension.dimensionType
+                                    }
+                                    label={getDefaultedLabel(defaulted)}
+                                />
+                            ))}
+                        </ChipSection>
+                    )}
+                </div>
             </ModalContent>
             <ModalActions>
                 <ButtonStrip>
@@ -105,7 +128,7 @@ export const ConversionConfirmationModal: FC<
                         {i18n.t('Cancel')}
                     </Button>
                     <Button type="button" primary onClick={onConfirm}>
-                        {hasEmptyDimensions
+                        {hasDefaultedDimensions
                             ? i18n.t('Use defaults and convert')
                             : i18n.t('Convert')}
                     </Button>
