@@ -8,6 +8,7 @@ import {
     getOrgUnitConditionMetadataIds,
     getOperatorConditionTexts,
     isIsCaseSensitive,
+    isNullValueCondition,
     addCaseSensitivePrefix,
     removeCaseSensitivePrefix,
     getConditionsFromVisualization,
@@ -327,6 +328,26 @@ describe('getOperatorConditionTexts', () => {
             condition: 'EQ:NV',
             expected: ['Is empty / null'],
         },
+        {
+            dimensionValueType: 'TEXT',
+            condition: 'ILIKE:NV',
+            expected: ['Contains: NV'],
+        },
+        {
+            dimensionValueType: 'TEXT',
+            condition: '!ILIKE:NV',
+            expected: ['Does not contain: NV'],
+        },
+        {
+            dimensionValueType: 'TEXT',
+            condition: 'IEQ:ENVELOPE',
+            expected: ['Exactly: ENVELOPE'],
+        },
+        {
+            dimensionValueType: 'TEXT',
+            condition: 'NE:NV:ILIKE:NV',
+            expected: ['Is not empty / not null', 'Contains: NV'],
+        },
     ]
 
     tests.forEach((t) => {
@@ -392,6 +413,19 @@ describe('getOperatorConditionTexts', () => {
             })
         ).toEqual(['İs empty / null'])
     })
+})
+
+describe('isNullValueCondition', () => {
+    it.each(['EQ:NV', 'NE:NV'])('is true for %s', (condition) => {
+        expect(isNullValueCondition(condition)).toBe(true)
+    })
+
+    it.each(['ILIKE:NV', '!ILIKE:NV', 'IEQ:NV', 'EQ:NVX', 'LIKE:ENVELOPE', ''])(
+        'is false for %s',
+        (condition) => {
+            expect(isNullValueCondition(condition)).toBe(false)
+        }
+    )
 })
 
 describe('checkIsCaseSensitive', () => {

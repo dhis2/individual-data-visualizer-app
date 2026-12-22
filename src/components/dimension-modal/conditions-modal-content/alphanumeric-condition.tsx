@@ -6,13 +6,11 @@ import {
     SingleSelectOption,
 } from '@dhis2/ui'
 import {
-    NULL_VALUE,
-    OPERATOR_EMPTY,
-    OPERATOR_NOT_EMPTY,
     PREFIX_CASE_INSENSITIVE,
     addCaseSensitivePrefix,
     removeCaseSensitivePrefix,
     isIsCaseSensitive,
+    isNullValueCondition,
     getAlphaNumericOperators,
     type QueryOperator,
 } from '@modules/conditions'
@@ -35,7 +33,7 @@ const BaseCondition: FC<
     }
 > = ({ condition, onChange, onRemove, allowCaseSensitive, valueClassName }) => {
     const [operator, value, isCaseSensitive] = useMemo(() => {
-        if (condition.includes(NULL_VALUE)) {
+        if (isNullValueCondition(condition)) {
             return [condition as QueryOperator, '', false]
         } else {
             const parts = condition.split(':')
@@ -49,11 +47,11 @@ const BaseCondition: FC<
 
     const { valueInputId, focusValueInput } = useValueInputFocus()
 
-    const hasValueInput = Boolean(operator && !operator.includes(NULL_VALUE))
+    const hasValueInput = Boolean(operator && !isNullValueCondition(operator))
 
     const setOperator = useCallback(
         (input: QueryOperator) => {
-            if (input.includes(NULL_VALUE)) {
+            if (isNullValueCondition(input)) {
                 onChange(`${input}`)
             } else {
                 onChange(
@@ -118,18 +116,16 @@ const BaseCondition: FC<
                     dense
                 />
             )}
-            {allowCaseSensitive &&
-                operator &&
-                ![OPERATOR_EMPTY, OPERATOR_NOT_EMPTY].includes(operator) && (
-                    <Checkbox
-                        checked={isCaseSensitive}
-                        label={i18n.t('Case sensitive')}
-                        onChange={({ checked }) => toggleCaseSensitive(checked)}
-                        dense
-                        className={classes.caseSensitiveCheckbox}
-                        dataTest="condition-case-sensitive-checkbox"
-                    />
-                )}
+            {allowCaseSensitive && hasValueInput && (
+                <Checkbox
+                    checked={isCaseSensitive}
+                    label={i18n.t('Case sensitive')}
+                    onChange={({ checked }) => toggleCaseSensitive(checked)}
+                    dense
+                    className={classes.caseSensitiveCheckbox}
+                    dataTest="condition-case-sensitive-checkbox"
+                />
+            )}
             <ConditionRemoveButton onClick={onRemove} />
         </div>
     )
