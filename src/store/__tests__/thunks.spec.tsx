@@ -286,6 +286,26 @@ describe('tClearVisualization', () => {
         )
     })
 
+    it('clears the error of a visualization that failed to load', async () => {
+        const { store } = await renderHookWithAppWrapper(() => null, {
+            queryData: {
+                eventVisualizations: () => {
+                    throw new FetchError({
+                        type: 'unknown',
+                        message: 'Not Found',
+                        details: { httpStatusCode: 404 },
+                    })
+                },
+            },
+        } as unknown as MockOptions)
+        await store.dispatch(tLoadSavedVisualization({ id: 'AAAAAAAAAAA' }))
+        expect(getVisualizationLoadError(store.getState())).not.toBeNull()
+
+        store.dispatch(tClearVisualization())
+
+        expect(getVisualizationLoadError(store.getState())).toBeNull()
+    })
+
     it('carries the separator into the rebuilt currentVis', async () => {
         const { store } = await renderHookWithAppWrapper(
             () => null,

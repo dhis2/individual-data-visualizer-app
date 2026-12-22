@@ -24,6 +24,7 @@ import { clearCurrentVis, setCurrentVis } from './current-vis-slice'
 import { setDataSourceId } from './dimensions-selection-slice'
 import {
     clearUnauthorizedError,
+    clearVisualizationLoadError,
     setIsVisualizationLoading,
     setVisualizationLoadError,
 } from './loader-slice'
@@ -62,6 +63,7 @@ export const tClearVisualization: AppThunk = () => (dispatch) => {
     dispatch(clearSavedVis())
     dispatch(clearCurrentVis())
     dispatch(clearVisUiConfig())
+    dispatch(clearVisualizationLoadError())
 }
 
 type LoadSavedVisualizationPayload = {
