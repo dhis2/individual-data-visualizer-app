@@ -23,9 +23,12 @@ import type { AppDispatch, RootState, Sorting } from '@types'
 import { clearCurrentVis, setCurrentVis } from './current-vis-slice'
 import { setDataSourceId } from './dimensions-selection-slice'
 import {
+    cancelVisualizationLoad,
     clearUnauthorizedError,
+    getActiveVisualizationLoadId,
     setIsVisualizationLoading,
     setVisualizationLoadError,
+    startVisualizationLoad,
 } from './loader-slice'
 import {
     setNavigationState,
@@ -58,6 +61,7 @@ type AppThunk = () => (
 ) => void
 
 export const tClearVisualization: AppThunk = () => (dispatch) => {
+    dispatch(cancelVisualizationLoad())
     dispatch(clearUi())
     dispatch(clearSavedVis())
     dispatch(clearCurrentVis())
@@ -75,8 +79,11 @@ export const tLoadSavedVisualization = createAsyncThunk<
     AppAsyncThunkConfig
 >(
     'visualization/load',
-    async ({ id, updateStatistics = false }, { dispatch, getState, extra }) => {
-        dispatch(setIsVisualizationLoading(true))
+    async (
+        { id, updateStatistics = false },
+        { dispatch, getState, extra, requestId }
+    ) => {
+        dispatch(startVisualizationLoad(requestId))
 
         const { data, error } = await dispatch(
             eventVisualizationsApi.endpoints.getVisualization.initiate(id, {
@@ -84,6 +91,17 @@ export const tLoadSavedVisualization = createAsyncThunk<
                 forceRefetch: true,
             })
         )
+
+        /* On a slow connection the user can start a new visualization or open
+         * another one before this one arrives; its result must not replace
+         * what they moved on to. */
+        const isSuperseded =
+            getActiveVisualizationLoadId(getState()) !== requestId
+
+        if (isSuperseded) {
+            return
+        }
+
         if (data) {
             try {
                 const currentVis = toCurrentVis(data)
