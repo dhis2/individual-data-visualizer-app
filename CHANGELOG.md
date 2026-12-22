@@ -1,3 +1,9 @@
+## [1.0.7](https://github.com/dhis2/individual-data-visualizer-app/compare/v1.0.6...v1.0.7) (2026-12-22)
+
+### Bug Fixes
+
+* clear loading error when clicking New (DHIS2-22756) ([#572](https://github.com/dhis2/individual-data-visualizer-app/issues/572)) ([74e6c03](https://github.com/dhis2/individual-data-visualizer-app/commit/74e6c035a7602182ce9e8bdc98f413e1bb0f680e))
+
 ## [1.0.6](https://github.com/dhis2/individual-data-visualizer-app/compare/v1.0.5...v1.0.6) (2026-12-22)
 
 ### Bug Fixes
