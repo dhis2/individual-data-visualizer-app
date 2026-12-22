@@ -173,6 +173,9 @@ export const getNoValueOptionName = (): string => i18n.t('No value')
 export const OPERATOR_EQUAL: QueryOperator = 'EQ'
 export const OPERATOR_EMPTY = `EQ:${NULL_VALUE}`
 export const OPERATOR_NOT_EMPTY = `NE:${NULL_VALUE}`
+
+export const isNullValueCondition = (condition: string): boolean =>
+    condition === OPERATOR_EMPTY || condition === OPERATOR_NOT_EMPTY
 export const PREFIX_CASE_INSENSITIVE: QueryPrefix = 'I'
 export const PREFIX_NOT: QueryPrefix = '!'
 
@@ -414,7 +417,7 @@ export const getOperatorConditionTexts = ({
         let operator: string = ''
         let value: string = ''
 
-        if (condition.includes(NULL_VALUE)) {
+        if (isNullValueCondition(condition)) {
             operator = condition
         } else {
             const parts = condition.split(':')
