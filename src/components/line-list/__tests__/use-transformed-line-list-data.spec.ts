@@ -2,6 +2,7 @@ import type {
     LineListAnalyticsData,
     LineListAnalyticsDataHeader,
 } from '@components/plugin-wrapper/hooks/use-line-list-analytics-data'
+import i18n from '@dhis2/d2-i18n'
 import { createMetadataStoreStub } from '@test-utils/metadata-store-stub'
 import type {
     CurrentVisualization,
@@ -9,7 +10,7 @@ import type {
     MetadataItem,
     Program,
 } from '@types'
-import { describe, it, expect } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import {
     formatCellValue,
     getHeaderDisplayText,
@@ -299,6 +300,78 @@ describe('formatCellValue', () => {
         expect(
             formatUserValue('Zj7UnCAulEk.someDataElement', ',  ()').value
         ).toBe(',  ()')
+    })
+
+    describe('status columns', () => {
+        const translations: Record<string, string> = {
+            Active: 'Aktiv',
+            Cancelled: 'Kansellert',
+            Completed: 'Fullført',
+            Scheduled: 'Planlagt',
+        }
+
+        const analyticsStatusItems = {
+            ACTIVE: { name: 'Active' },
+            CANCELLED: { name: 'Cancelled' },
+            COMPLETED: { name: 'Completed' },
+            SCHEDULE: { name: 'Scheduled' },
+        } as unknown as FormatCellValueMetaDataItems
+
+        const formatStatusValue = (
+            name: string,
+            rawValue: string,
+            metaDataItems: FormatCellValueMetaDataItems
+        ) =>
+            formatCellValue({
+                rawValue,
+                header: { name, valueType: 'TEXT' } as FormatCellValueHeader,
+                visualization,
+                metaDataItems,
+                isUndefined: false,
+                listFormatter,
+            }).formattedValue
+
+        beforeEach(() => {
+            vi.spyOn(i18n, 't').mockImplementation(
+                (key) => translations[String(key)] ?? key
+            )
+        })
+
+        afterEach(() => {
+            vi.restoreAllMocks()
+        })
+
+        const statusCases = [
+            ['eventstatus', 'ACTIVE', 'Aktiv'],
+            ['Zj7UnCAulEk.eventstatus', 'ACTIVE', 'Aktiv'],
+            ['Zj7UnCAulEk.eventstatus', 'COMPLETED', 'Fullført'],
+            ['Zj7UnCAulEk.eventstatus', 'SCHEDULE', 'Planlagt'],
+            ['programstatus', 'ACTIVE', 'Aktiv'],
+            ['programstatus', 'COMPLETED', 'Fullført'],
+            ['IpHINAT79UW.programstatus', 'CANCELLED', 'Kansellert'],
+        ]
+
+        it.each(statusCases)(
+            'translates the %s value %s when the response metadata has no status names',
+            (name, rawValue, expected) => {
+                expect(formatStatusValue(name, rawValue, {})).toBe(expected)
+            }
+        )
+
+        it.each(statusCases)(
+            'translates the %s value %s when the response metadata names the statuses',
+            (name, rawValue, expected) => {
+                expect(
+                    formatStatusValue(name, rawValue, analyticsStatusItems)
+                ).toBe(expected)
+            }
+        )
+
+        it('shows the raw value of a status the app has no name for', () => {
+            expect(formatStatusValue('eventstatus', 'SKIPPED', {})).toBe(
+                'SKIPPED'
+            )
+        })
     })
 
     const formatDateValue = (name: string) =>
